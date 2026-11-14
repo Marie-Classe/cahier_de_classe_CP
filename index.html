@@ -360,10 +360,16 @@
   .bilan-head{ font-family:-apple-system,sans-serif; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin:6px 0 10px; font-size:0.85rem; }
   .bilan-head small{ color:var(--ink-soft); }
   .bilan-matiere{ font-family:-apple-system,sans-serif; font-weight:700; margin:12px 0 6px; }
-  .bilan-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; }
+  .bilan-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; }
   .bilan-tile{ border:1px solid var(--line); border-radius:12px; background:white; padding:10px 12px; font-family:-apple-system,sans-serif; font-size:0.78rem; }
   .bilan-tile h4{ margin:0 0 6px; font-size:0.9rem; display:flex; justify-content:space-between; gap:6px; }
   .bilan-tile h4 span{ font-weight:400; color:var(--ink-soft); font-size:0.72rem; }
+  .bilan-leg{ display:flex; flex-wrap:wrap; gap:4px 14px; font-family:-apple-system,sans-serif; font-size:0.74rem; margin:2px 0 6px; }
+  .bilan-leg i, .bilan-nums i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+  .bilan-stack{ display:flex; height:8px; border-radius:5px; overflow:hidden; background:#eee; margin:2px 0 8px; gap:1px; }
+  .bilan-nums{ display:flex; gap:14px; font-size:0.9rem; }
+  .bilan-nums span{ display:inline-flex; align-items:center; cursor:pointer; }
+  .bilan-subs{ margin-top:6px; font-size:0.68rem; color:var(--ink-soft); line-height:1.35; }
   .bilan-st{ display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; }
   .bilan-st i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
   .bilan-box{ border:1px solid var(--line); border-radius:12px; background:white; padding:12px 14px; margin-top:12px; font-family:-apple-system,sans-serif; font-size:0.8rem; }
@@ -1313,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-14 19h20 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-14 21h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -4271,6 +4277,25 @@ function openCompetenceTimeline(discipline, titre, label, student){
 // ---------- Bilan de la classe entière ----------
 const BILAN_SEUIL = 5;        // 5 et plus = compétence validée
 const BILAN_COLLECTIF = 0.8;  // 80 % de la classe
+// Regroupe les rubriques en grands domaines (les anciennes rubriques deviennent des sous-parties)
+function bilanDom(c){
+  const d = String(c.domaine || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  switch (c.discipline){
+    case 'Lecture': return 'Lecture';
+    case 'Graphie': return 'Écriture';
+    case 'Dictée': return 'Dictée';
+    case 'EDL': return 'Étude de la langue';
+    case 'Calcul mental': return 'Calcul mental';
+    case 'Problèmes': return 'Problèmes';
+  }
+  if (/calcul mental/.test(d)) return 'Calcul mental';
+  if (/probl/.test(d)) return 'Problèmes';
+  if (/mesure|grandeur/.test(d)) return 'Grandeurs et mesures';
+  if (/geom|espace/.test(d)) return 'Espace et géométrie';
+  if (/donnee|ogd/.test(d)) return 'Organisation et gestion de données';
+  if (/nombre|calcul/.test(d) || !d) return 'Nombres et calculs';
+  return c.domaine;
+}
 const BILAN_GROUPE = { 'Lecture': 'Français', 'Graphie': 'Français', 'Dictée': 'Français', 'EDL': 'Français', 'Maths': 'Maths', 'Problèmes': 'Maths', 'Calcul mental': 'Maths' };
 
 function computeBilanClasse(){
@@ -4338,7 +4363,7 @@ const BILAN_STATUS = [
 let bilanDrill = null; // { group, domaine, status|null }
 function renderBilanDrill(container, list){
   const goStudent = name => { const sel = document.getElementById('suiviStudent'); sel.value = name; bilanDrill = null; renderSuivi(); window.scrollTo(0, 0); };
-  const items = list.filter(c => (BILAN_GROUPE[c.discipline] || c.discipline) === bilanDrill.group && (c.domaine || c.discipline) === bilanDrill.domaine);
+  const items = list.filter(c => (BILAN_GROUPE[c.discipline] || c.discipline) === bilanDrill.group && bilanDom(c) === bilanDrill.domaine);
   const back = document.createElement('button');
   back.textContent = '← Retour au bilan de la classe';
   back.style.cssText = 'font-family:-apple-system,sans-serif;font-size:0.8rem;border:1px solid var(--ink);background:white;border-radius:9px;padding:6px 12px;cursor:pointer;margin:6px 0 10px;';
@@ -4396,7 +4421,7 @@ function renderBilanDrill(container, list){
     group.sort((a, b) => a.pct - b.pct).forEach(c => {
       const it = document.createElement('div'); it.className = 'bilan-item';
       const pc = Math.round(c.pct * 100);
-      it.innerHTML = `<div class="l1"><span>${escHtml(c.label)}</span><span>${pc} %</span></div><div class="l2">${c.nDates} date(s) d'évaluation passée(s) · ${c.mastered.length}/${STUDENTS.length} à ${BILAN_SEUIL}+</div>`;
+      it.innerHTML = `<div class="l1"><span>${escHtml(c.label)}</span><span>${pc} %</span></div><div class="l2">${c.domaine && c.domaine !== bilanDrill.domaine ? escHtml(c.domaine) + ' · ' : ''}${c.nDates} date(s) d'évaluation passée(s) · ${c.mastered.length}/${STUDENTS.length} à ${BILAN_SEUIL}+</div>`;
       makeTitleClickable(it.querySelector('.l1 span'), c.discipline, c.titre, c.label, null);
       const below = STUDENTS.filter(n => c.totals[n] < BILAN_SEUIL);
       const line = document.createElement('div'); line.style.cssText = 'line-height:1.7;font-size:0.78rem;margin-top:3px;';
@@ -4427,11 +4452,14 @@ function renderBilanClasse(container){
     container.appendChild(n); return;
   }
 
+  const leg = document.createElement('div'); leg.className = 'bilan-leg';
+  leg.innerHTML = BILAN_STATUS.map(s => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join('') + '<span style="color:var(--ink-soft)">· touche une tuile ou un chiffre pour le détail</span>';
+  container.appendChild(leg);
   // --- tuiles par matière puis domaine ---
   const groups = {};
   list.forEach(c => {
     const g = BILAN_GROUPE[c.discipline] || c.discipline;
-    const d = c.domaine || c.discipline;
+    const d = bilanDom(c);
     ((groups[g] = groups[g] || {})[d] = groups[g][d] || []).push(c);
   });
   Object.keys(groups).sort().forEach(g => {
@@ -4442,8 +4470,12 @@ function renderBilanClasse(container){
       const tile = document.createElement('div'); tile.className = 'bilan-tile'; tile.style.cursor = 'pointer';
       tile.title = 'Voir le détail (élèves à suivre, compétences)';
       const counts = {}; BILAN_STATUS.forEach(s => counts[s.key] = items.filter(c => c.status === s.key).length);
-      tile.innerHTML = `<h4>${escHtml(d)}<span>${items.length} comp. ›</span></h4><div class="bilan-st">` +
-        BILAN_STATUS.map(s => `<div data-st="${s.key}" style="cursor:pointer"><i style="background:${s.color}"></i>${counts[s.key]} ${s.label}</div>`).join('') + '</div>';
+      const subs = {}; items.forEach(c => { const k = c.domaine || c.discipline; const nz = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (nz(k) !== nz(d)) subs[k] = (subs[k] || 0) + 1; });
+      const subTxt = Object.keys(subs).sort().map(k => `${k} (${subs[k]})`).join(' · ');
+      tile.innerHTML = `<h4>${escHtml(d)}<span>${items.length} comp. ›</span></h4>` +
+        `<div class="bilan-stack">` + BILAN_STATUS.map(s => counts[s.key] ? `<div data-st="${s.key}" title="${s.label} : ${counts[s.key]}" style="flex:${counts[s.key]};background:${s.color}"></div>` : '').join('') + `</div>` +
+        `<div class="bilan-nums">` + BILAN_STATUS.map(s => `<span data-st="${s.key}" title="${s.label}" style="${counts[s.key] ? '' : 'opacity:.35'}"><i style="background:${s.color}"></i><b>${counts[s.key]}</b></span>`).join('') + `</div>` +
+        (subTxt ? `<div class="bilan-subs">dont ${escHtml(subTxt)}</div>` : '');
       tile.addEventListener('click', e => {
         const stEl = e.target.closest('[data-st]');
         bilanDrill = { group: g, domaine: d, status: stEl ? stEl.dataset.st : null };
@@ -4582,7 +4614,7 @@ function buildStudentAcquis(student){
   sum.textContent = `● ${nOk} maîtrisée(s) · ● ${nCours} en construction (1 à ${BILAN_SEUIL - 1}) · ? ${nNone} sans donnée — « sans donnée » ne veut pas dire « non maîtrisé ».`;
   wrap.appendChild(sum);
   const groups = {};
-  list.forEach(c => { const g = BILAN_GROUPE[c.discipline] || c.discipline; const d = c.domaine || c.discipline; ((groups[g] = groups[g] || {})[d] = groups[g][d] || []).push(c); });
+  list.forEach(c => { const g = BILAN_GROUPE[c.discipline] || c.discipline; const d = bilanDom(c); ((groups[g] = groups[g] || {})[d] = groups[g][d] || []).push(c); });
   Object.keys(groups).sort().forEach(g => {
     const gt = document.createElement('div'); gt.className = 'bilan-matiere'; gt.textContent = g; wrap.appendChild(gt);
     Object.keys(groups[g]).sort().forEach(d => {
