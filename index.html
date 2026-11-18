@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-14 21h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-18 11h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2880,6 +2880,7 @@ function getFrMathsEvaluationsForDate(targetDateStr){
     const cell = row.cells[col];
     if (!(cell && cell.c === 'FFFFA500')) return;
     const disc = frMathsDisciplineFor(row);
+    if (disc === 'Calcul mental') return; // le calcul mental se lit dans l'onglet source « Calcul mental »
     if (disc === 'Lecture'){
       splitSounds(row.title).forEach(snd => out.push({ subjectKey: 'Lecture', domaine: 'Lecture', titre: `${snd} (écrite)`, label: snd }));
     } else if (disc === 'Graphie'){
@@ -3117,11 +3118,11 @@ function renderEvaluations(dateStr){
   // Liste des colonnes à afficher : une par évaluation active ce jour-là. Pour la
   // Lecture, toutes les évaluations écrites sont groupées ensemble, puis toutes les
   // orales ensemble (plutôt que d'alterner écrite/orale par titre).
-  // Sources de la liste : Dictée, Graphie, puis Français-Maths (jamais les onglets Maths ni Lecture).
+  // Sources de la liste : Dictée, Graphie, Calcul mental (onglet source), puis Français-Maths (jamais les onglets Maths ni Lecture).
   const columns = [];
   const seenCols = new Set();
   const pushCol = col => { const k = col.subjectKey + '||' + col.titre; if (!seenCols.has(k)){ seenCols.add(k); columns.push(col); } };
-  ['Dictée', 'Graphie'].forEach(subjectKey => {
+  ['Dictée', 'Graphie', 'Calcul mental'].forEach(subjectKey => {
     getEvaluationsForDate(subjectKey, dateStr).forEach(found => {
       let displayTitle = found.title;
       if (/^\d{4}-\d{2}-\d{2}/.test(displayTitle)) displayTitle = displayTitle.replace(' 00:00:00','');
@@ -3952,7 +3953,7 @@ function livretColumns(subjectKey){
   }
   // Graphie, Maths, Calcul mental, Problèmes, EDL : les rubriques viennent de la progression Français-Maths
   // (même rubrique et même titre que les évaluations du jour, donc mêmes totaux partout)
-  if (['Graphie', 'Maths', 'Calcul mental', 'Problèmes', 'EDL'].includes(subjectKey)){
+  if (['Graphie', 'Maths', 'Problèmes', 'EDL'].includes(subjectKey)){
     const fm = SUBJECT_DATA['Français-Maths'];
     if (fm){
       const seen = new Set(), cols = [];
