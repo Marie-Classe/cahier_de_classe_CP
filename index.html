@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-18 11h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-19 22h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1475,7 +1475,8 @@
     </div>
     <div id="hwContent"></div>
     <div class="actions">
-      <button class="primary" id="copyHw">Copier pour coller dans le Google Sheet</button>
+      <button class="primary" id="copyHwDoc">📋 Copier la semaine pour le porte-vues (Google Doc)</button>
+      <button id="copyHw">Copier pour coller dans le Google Sheet</button>
     </div>
   </section>
 
@@ -2485,6 +2486,96 @@ function adjustToSchoolDay(dateStr, direction){
 }
 
 // ---------- Devoirs ----------
+// Devoirs au format du porte-vues : tableau Matière | Durée | Contenu, un bloc par jour
+const HW_STORE_KEY = 'cahier_de_classe_devoirs_portevues_v1';
+function loadHwStore(){ try{ return JSON.parse(localStorage.getItem(HW_STORE_KEY) || '{}') || {}; }catch(e){ return {}; } }
+function saveHwStore(o){ try{ localStorage.setItem(HW_STORE_KEY, JSON.stringify(o)); }catch(e){} }
+const HW_MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function hwDayTitle(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  const n = d.getDate();
+  return `Devoirs pour le ${weekdayNameFr(dateStr)} ${n === 1 ? '1er' : n} ${HW_MONTHS[d.getMonth()]}`;
+}
+function hwSeen(sub, due, from, to){
+  let all = [];
+  for (let w = from; w <= to; w++) all = all.concat(lessonsSeenInWeek(sub, due, w));
+  return all.map(e => String(e.title).trim()).filter((t, i, arr) => t && arr.indexOf(t) === i);
+}
+function hwDefaultRows(due){
+  const wd = weekdayNameFr(due);
+  const monThu = wd === 'lundi' || wd === 'jeudi';
+  const session = adjustToSchoolDay(addDays(due, -1), -1);
+  const sons = hwSeen('Lecture', due, monThu ? 1 : 2, monThu ? 1 : 2);
+  const lecture = sons.length ? 'Sons : ' + sons.join(', ') : '';
+  if (monThu){
+    const maths = hwSeen('Maths', due, 1, HW_MATHS_REVIEW_WEEKS);
+    const dict = getAllEntriesForModality('Dictée', session, 'Modelage').map(e => String(e.title).trim()).filter(Boolean);
+    return [
+      { m: 'Maths', d: '2 minutes', t: maths.join(', ') },
+      { m: 'Lecture', d: '10 minutes', t: lecture },
+      { m: 'Dictée', d: '3 minutes', t: dict.join(' / ') }
+    ];
+  }
+  const cm = hwSeen('Calcul mental', due, 1, HW_MATHS_REVIEW_WEEKS);
+  const gr = hwSeen('Graphie', due, 1, 1);
+  return [
+    { m: 'Calcul', d: '2 minutes', t: cm.join(', ') },
+    { m: 'Lecture', d: '7 minutes', t: lecture },
+    { m: 'Graphie', d: '3 minutes', t: gr.join(', ') }
+  ];
+}
+function hwRowsFor(due){
+  const st = loadHwStore();
+  return Array.isArray(st[due]) ? st[due] : hwDefaultRows(due);
+}
+function hwSaveRows(due, rows){ const st = loadHwStore(); st[due] = rows; saveHwStore(st); }
+function hwEsc(x){ return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function hwBuildCopy(dues){
+  const cell = 'border:1px solid #000;padding:4px 8px;vertical-align:top;';
+  let html = '<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:11pt;"><colgroup><col style="width:18%"><col style="width:18%"><col style="width:64%"></colgroup><tbody>';
+  const lines = [];
+  dues.forEach(due => {
+    html += `<tr><td colspan="3" style="${cell}background:#f3f3f3;"><b>${hwEsc(hwDayTitle(due))}</b></td></tr>`;
+    lines.push(hwDayTitle(due));
+    hwRowsFor(due).forEach(r => {
+      if (r.note !== undefined){
+        html += `<tr><td colspan="3" style="${cell}"><b>${hwEsc(r.note)}</b></td></tr>`;
+        lines.push(r.note);
+      } else {
+        if (!String(r.m || '').trim() && !String(r.t || '').trim()) return;
+        html += `<tr><td style="${cell}">${hwEsc(r.m)}</td><td style="${cell}text-align:center;">${hwEsc(r.d)}</td><td style="${cell}">${hwEsc(r.t)}</td></tr>`;
+        lines.push([r.m, r.d, r.t].join('\t'));
+      }
+    });
+  });
+  html += '</tbody></table>';
+  return { html, text: lines.join('\n') };
+}
+function hwCopyRich(dues){
+  const { html, text } = hwBuildCopy(dues);
+  const done = () => showToast('Copié — colle dans ton Google Doc (le tableau garde le format).');
+  const fallback = () => {
+    try{
+      const div = document.createElement('div');
+      div.contentEditable = 'true'; div.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      div.innerHTML = html; document.body.appendChild(div);
+      const r = document.createRange(); r.selectNodeContents(div);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      const ok = document.execCommand('copy');
+      sel.removeAllRanges(); div.remove();
+      if (ok) done(); else safeCopyText(text, 'Copié en texte simple (tabulations).');
+    }catch(e){ safeCopyText(text, 'Copié en texte simple (tabulations).'); }
+  };
+  try{
+    if (navigator.clipboard && window.ClipboardItem){
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, fallback);
+      return;
+    }
+  }catch(e){}
+  fallback();
+}
+
 function renderDevoirs(mondayStr){
   const fridayStr = addDays(mondayStr, 4);
   const labelEl = document.getElementById('hwWeekLabel');
@@ -2493,39 +2584,59 @@ function renderDevoirs(mondayStr){
   const container = document.getElementById('hwContent');
   container.innerHTML = '';
 
-  // Devoirs dus chaque jour de classe (donnés la veille du dernier jour d'école)
+  const intro = document.createElement('div');
+  intro.className = 'empty-note'; intro.style.margin = '0 0 10px';
+  intro.textContent = "Proposition pré-remplie d'après tes progressions (sons, leçons, dictées) : modifie directement les cases, ajoute ou retire des lignes. Le bouton 📋 copie un tableau au format du porte-vues, à coller dans ton Google Doc.";
+  container.appendChild(intro);
+
   const dueDates = [0,1,3,4].map(off => addDays(mondayStr, off));
-
-  dueDates.forEach(dueDateStr => {
-    const sessionDateStr = adjustToSchoolDay(addDays(dueDateStr, -1), -1);
-    const items = devoirsForSession(sessionDateStr, dueDateStr);
-
+  dueDates.forEach(due => {
+    const rows = hwRowsFor(due);
     const block = document.createElement('div');
     block.className = 'apc-domain';
     const h3 = document.createElement('h3');
-    h3.textContent = 'Devoirs pour le ' + dayLabelFr(dueDateStr);
+    h3.textContent = hwDayTitle(due);
     block.appendChild(h3);
-
-    if (items.length === 0){
-      const note = document.createElement('div');
-      note.className = 'empty-note';
-      note.style.margin = '10px 16px';
-      note.textContent = "Aucun devoir détecté automatiquement pour cette date.";
-      block.appendChild(note);
-    } else {
-      items.forEach(it => {
-        const div = document.createElement('div');
-        div.className = 'homework-item';
-        const h4 = document.createElement('h4');
-        h4.textContent = it.subject;
-        const p = document.createElement('p');
-        p.textContent = it.text;
-        div.appendChild(h4); div.appendChild(p);
-        block.appendChild(div);
-      });
-    }
+    const body = document.createElement('div'); body.style.cssText = 'padding:6px 12px 10px;';
+    const save = () => hwSaveRows(due, rows);
+    const inp = (val, ph, w, on) => {
+      const i = document.createElement('input'); i.type = 'text'; i.value = val || ''; i.placeholder = ph;
+      i.style.cssText = `padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;min-width:0;${w}`;
+      i.addEventListener('input', () => on(i.value)); return i;
+    };
+    const dl = 'hwSubjects';
+    rows.forEach((r, idx) => {
+      const line = document.createElement('div'); line.style.cssText = 'display:flex;gap:6px;margin:5px 0;align-items:center;flex-wrap:wrap;';
+      if (r.note !== undefined){
+        const n = inp(r.note, 'Note (ex. Les vendredis : handball 8h30…)', 'flex:1;font-weight:700;', v => { r.note = v; save(); });
+        line.appendChild(n);
+      } else {
+        const m = inp(r.m, 'Matière', 'width:96px;', v => { r.m = v; save(); }); m.setAttribute('list', dl);
+        const d = inp(r.d, 'Durée', 'width:92px;text-align:center;', v => { r.d = v; save(); });
+        const t = inp(r.t, 'Contenu', 'flex:1;min-width:150px;', v => { r.t = v; save(); });
+        line.appendChild(m); line.appendChild(d); line.appendChild(t);
+      }
+      const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Retirer la ligne';
+      x.style.cssText = 'border:none;background:transparent;color:#a33;cursor:pointer;font-size:0.95rem;';
+      x.addEventListener('click', () => { rows.splice(idx, 1); save(); renderDevoirs(mondayStr); });
+      line.appendChild(x);
+      body.appendChild(line);
+    });
+    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;';
+    const mkBtn = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:1px solid var(--line);background:white;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:0.78rem;'; b.addEventListener('click', fn); bar.appendChild(b); };
+    mkBtn('＋ Ligne', () => { rows.push({ m: '', d: '2 minutes', t: '' }); save(); renderDevoirs(mondayStr); });
+    mkBtn('＋ Note', () => { rows.push({ note: '' }); save(); renderDevoirs(mondayStr); });
+    mkBtn('↺ Recalculer', () => { const st = loadHwStore(); delete st[due]; saveHwStore(st); renderDevoirs(mondayStr); });
+    mkBtn('📋 Copier ce jour', () => hwCopyRich([due]));
+    body.appendChild(bar);
+    block.appendChild(body);
     container.appendChild(block);
   });
+  if (!document.getElementById('hwSubjects')){
+    const dl = document.createElement('datalist'); dl.id = 'hwSubjects';
+    ['Maths','Nombres','Calcul','Mesures','Lecture','Dictée','Graphie','EDL','Problèmes','EPS','Cahier rouge','PARENTS'].forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); });
+    document.body.appendChild(dl);
+  }
 }
 
 // ---------- Paramétrage des devoirs ----------
@@ -7105,6 +7216,7 @@ function rerenderAfterProgressionRefresh(){
   document.getElementById('prevWeekHw').addEventListener('click', ()=>shiftHwWeek(-1));
   document.getElementById('nextWeekHw').addEventListener('click', ()=>shiftHwWeek(1));
   document.getElementById('copyHw').addEventListener('click', copyHwToClipboard);
+  document.getElementById('copyHwDoc').addEventListener('click', () => { const m = document.getElementById('hwWeekLabel').dataset.monday; hwCopyRich([0,1,3,4].map(o => addDays(m, o))); });
 
   renderEvaluations(defaultDate);
   document.getElementById('evalDate').addEventListener('change', e => renderEvaluations(e.target.value));
