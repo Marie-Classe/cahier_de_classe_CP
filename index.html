@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-19 22h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-20 18h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1718,24 +1718,16 @@ function findActiveColumn(sheet, targetDateStr){
 // Entraînement/Évaluation) le lien de la case Modelage de la même ligne, sinon le
 // lien historique posé sur le titre (colonne A).
 function resolveCellLink(row, cell, modalityName){
-  if (cell.l) return cell.l;                       // 1. le lien de la case elle-même
-  if (modalityName === 'Entraînement' || modalityName === 'Évaluation'){
-    for (const c of Object.values(row.cells)){
-      if (c.c === 'FFF5DEB3' && c.l) return c.l;   // 2. le modelage de la même ligne
-    }
-  }
-  // 3. on remonte sur la ligne : dernier lien posé AVANT cette date
+  // 1. le lien de la case de la date ; 2. sinon on lit la ligne vers la gauche (lien le plus proche,
+  //    y compris colonnes B, C et hors dates) ; 3. enfin le lien du titre (colonne A)
+  if (cell.l) return cell.l;
   const myEntry = Object.entries(row.cells).find(([k, v]) => v === cell);
-  if (myEntry){
-    const myCol = parseInt(myEntry[0], 10);
-    let bestCol = -1, bestLink = null;
-    Object.entries(row.cells).forEach(([k, v]) => {
-      const c = parseInt(k, 10);
-      if (v && v.l && c < myCol && c > bestCol){ bestCol = c; bestLink = v.l; }
-    });
-    if (bestLink) return bestLink;
-  }
-  return row.link || null;                         // 4. enfin le lien du titre
+  const myCol = myEntry ? parseInt(myEntry[0], 10) : Infinity;
+  let bestCol = -1, bestLink = null;
+  const consider = (col, l) => { if (l && col < myCol && col > bestCol){ bestCol = col; bestLink = l; } };
+  Object.entries(row.cells).forEach(([k, v]) => consider(parseInt(k, 10), v && v.l));
+  Object.entries(row.links || {}).forEach(([k, l]) => consider(parseInt(k, 10), l));
+  return bestLink || row.link || null;
 }
 
 // Titres de lecture "f, d, è ê" : un son par élément, séparés par des virgules
@@ -2860,7 +2852,7 @@ function getExactColoredEntries(subjectKey, targetDateStr, colorHex){
   for (const row of sheet.rows){
     const cell = row.cells[col];
     if (cell && cell.c === colorHex){
-      out.push({ title: row.title, domain: row.domain, link: row.link, extra: row.extra, rawValue: cell.v });
+      out.push({ title: row.title, domain: row.domain, link: resolveCellLink(row, cell, 'Leçon'), extra: row.extra, rawValue: cell.v });
     }
   }
   return out;
@@ -3013,7 +3005,7 @@ function getEvaluationsForDate(subjectKey, targetDateStr){
   for (const row of sheet.rows){
     const cell = row.cells[col];
     if (cell && cell.c === 'FFFFA500' && !isExcludedTitle(subjectKey, row.title)){ // orange = Évaluation
-      out.push({ title: row.title, domain: row.domain, link: row.link });
+      out.push({ title: row.title, domain: row.domain, link: resolveCellLink(row, cell, 'Évaluation') });
     }
   }
   return out;
