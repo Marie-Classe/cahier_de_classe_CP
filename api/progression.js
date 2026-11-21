@@ -29,6 +29,15 @@ const EXTRA_SHEETS = [
   { key: "Français-Maths", matches: title => { const n = norm(title); return /francais/.test(n) && /math/.test(n); } }
 ];
 
+// Lien d'une case : lien de toute la case, ou à défaut lien d'une partie du texte (texte enrichi)
+function linkOf(cell){
+  if (!cell) return null;
+  if (cell.hyperlink) return cell.hyperlink;
+  const runs = cell.textFormatRuns || [];
+  for (const r of runs){ if (r && r.format && r.format.link && r.format.link.uri) return r.format.link.uri; }
+  return null;
+}
+
 function norm(s){
   return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
@@ -82,7 +91,7 @@ async function extractSheet(sheets, spreadsheetId, sheetName){
   const resp = await sheets.spreadsheets.get({
     spreadsheetId,
     ranges: [`'${sheetName}'`],
-    fields: 'sheets.data.rowData.values(formattedValue,effectiveValue,userEnteredFormat.backgroundColor,effectiveFormat.backgroundColor,hyperlink)'
+    fields: 'sheets.data.rowData.values(formattedValue,effectiveValue,userEnteredFormat.backgroundColor,effectiveFormat.backgroundColor,hyperlink,textFormatRuns.format.link)'
   });
   const sheetData = resp.data.sheets && resp.data.sheets[0] && resp.data.sheets[0].data && resp.data.sheets[0].data[0];
   const rowData = (sheetData && sheetData.rowData) || [];
@@ -117,7 +126,7 @@ async function extractSheet(sheets, spreadsheetId, sheetName){
     }
     if (!title) continue;
     const domain = rowValues[1] ? (rowValues[1].formattedValue || null) : null;
-    const link = titleCell.hyperlink || null;
+    const link = linkOf(titleCell);
     let extra = null;
     if (!col3IsDate && rowValues[2] && rowValues[2].formattedValue){
       extra = rowValues[2].formattedValue;
@@ -131,15 +140,21 @@ async function extractSheet(sheets, spreadsheetId, sheetName){
       if (!hex) hex = rgbToHex(cell.effectiveFormat && cell.effectiveFormat.backgroundColor); // couleurs issues d'une mise en forme conditionnelle
       if (sheetName === 'Français-Maths' || /^fran/i.test(sheetName) && /maths/i.test(sheetName)) hex = snapColor(hex);
       const val = cell.formattedValue;
-      const cellLink = cell.hyperlink || null;
+      const cellLink = linkOf(cell);
       if (hex || (val !== undefined && val !== null && val !== '') || cellLink){
         const entry = { v: val || '', c: hex };
         if (cellLink) entry.l = cellLink;
         cells[idx + 1] = entry; // clé = colonne 1-indexée, comme le reste de l'app
       }
     });
+    // Tous les liens de la ligne (colonnes B, C, colonnes hors dates, dates…) : permet de « lire vers la gauche »
+    const links = {};
+    for (let ci = 1; ci < rowValues.length; ci++){
+      const l = linkOf(rowValues[ci]);
+      if (l) links[ci + 1] = l;
+    }
     // On garde aussi les lignes titrées sans case colorée (elles servent au livret de réussites)
-    rows.push({ title, domain, link, extra, cells, rowNum: r + 1 });
+    rows.push({ title, domain, link, extra, cells, links, rowNum: r + 1 });
   }
 
   const date_cols = {};
