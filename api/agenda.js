@@ -30,7 +30,7 @@ function toParisParts(date){
 module.exports = async (req, res) => {
   // Autorise l'app (n'importe quelle origine) à appeler cette fonction
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate'); // petit cache pour ne pas re-télécharger l'agenda à chaque appel
+  res.setHeader('Cache-Control', 'no-store, max-age=0'); // toujours la version la plus récente de l'agenda
 
   const { date } = req.query; // format attendu : YYYY-MM-DD
   const icsUrl = process.env.ICS_URL;
@@ -49,46 +49,52 @@ module.exports = async (req, res) => {
     const pad = n => String(n).padStart(2, '0');
     const events = [];
 
+    const push = (it, startD, endD) => {
+      if (String(it.status || '').toUpperCase() === 'CANCELLED') return;
+      const st = toParisParts(startD), en = toParisParts(endD || startD);
+      events.push({
+        title: it.summary || '',
+        description: it.description || '',
+        start: `${st.hour}h${pad(st.minute)}`,
+        end: `${en.hour}h${pad(en.minute)}`,
+        startMinutes: st.hour * 60 + st.minute,
+        endMinutes: en.hour * 60 + en.minute
+      });
+    };
+    const sameInstant = (x, y) => Math.abs(new Date(x).getTime() - new Date(y).getTime()) < 1000;
+
     Object.values(data).forEach(item => {
       if (item.type !== 'VEVENT' || !item.start) return;
+      const dur = (new Date(item.end || item.start)) - (new Date(item.start));
 
-      // L'heure de début/fin est TOUJOURS calculée depuis l'horaire d'origine de
-      // l'événement (fiable, correctement converti en heure de Paris). Pour un
-      // événement récurrent, seule la DATE de l'occurrence change, jamais l'heure —
-      // ça évite un bug de décalage horaire que la librairie de récurrence peut
-      // introduire sur les occurrences générées.
-      const originalStart = toParisParts(new Date(item.start));
-      const originalEnd = toParisParts(new Date(item.end || item.start));
-
-      const occurrenceDates = [];
-      if (item.rrule) {
-        try {
-          // Fenêtre volontairement large (fuseau serveur ≠ Europe/Paris) ; le filtre
-          // exact sur le jour se fait ensuite via toParisParts().dateStr === date
-          const windowStart = new Date(date + 'T00:00:00Z');
-          windowStart.setUTCDate(windowStart.getUTCDate() - 1);
-          const windowEnd = new Date(date + 'T23:59:59Z');
-          windowEnd.setUTCDate(windowEnd.getUTCDate() + 1);
-          item.rrule.between(windowStart, windowEnd, true).forEach(d => occurrenceDates.push(d));
-        } catch (e) { /* règle de récurrence non gérée, on ignore */ }
-      } else {
-        occurrenceDates.push(new Date(item.start));
-      }
-
-      occurrenceDates.forEach(occDate => {
-        // On ne se sert de la date d'occurrence QUE pour savoir quel jour c'est,
-        // jamais pour l'heure (voir commentaire ci-dessus).
-        const occDay = toParisParts(occDate).dateStr;
-        if (occDay !== date) return;
-        events.push({
-          title: item.summary || '',
-          description: item.description || '',
-          start: `${originalStart.hour}h${pad(originalStart.minute)}`,
-          end: `${originalEnd.hour}h${pad(originalEnd.minute)}`,
-          startMinutes: originalStart.hour * 60 + originalStart.minute,
-          endMinutes: originalEnd.hour * 60 + originalEnd.minute
+      if (item.rrule){
+        let occ = [];
+        try{
+          const windowStart = new Date(date + 'T00:00:00Z'); windowStart.setUTCDate(windowStart.getUTCDate() - 1);
+          const windowEnd = new Date(date + 'T23:59:59Z'); windowEnd.setUTCDate(windowEnd.getUTCDate() + 1);
+          occ = item.rrule.between(windowStart, windowEnd, true);
+        }catch(e){ /* règle non gérée */ }
+        const exdates = Object.values(item.exdate || {});
+        const overrides = Object.values(item.recurrences || {});
+        occ.forEach(d => {
+          if (exdates.some(x => sameInstant(x, d))) return;                 // occurrence supprimée
+          const ov = overrides.find(o => sameInstant(o.recurrenceid || o.start, d));
+          if (ov) return;                                                   // occurrence modifiée : traitée ci-dessous
+          // heure d'origine de la série, appliquée au jour de l'occurrence
+          const o = toParisParts(new Date(item.start));
+          const day = toParisParts(d).dateStr;
+          if (day !== date) return;
+          const startD = new Date(item.start), endD = new Date(item.end || item.start);
+          // on garde l'heure d'origine (Paris) : décalage = jour d'occurrence - jour d'origine
+          const dayShift = Math.round((Date.parse(day + 'T00:00:00Z') - Date.parse(o.dateStr + 'T00:00:00Z')) / 86400000);
+          const s2 = new Date(startD.getTime() + dayShift * 86400000);
+          push(item, s2, new Date(s2.getTime() + dur));
         });
-      });
+        // occurrences modifiées (déplacées, renommées) : on prend leurs propres horaires
+        overrides.forEach(o => { if (o.start && toParisParts(new Date(o.start)).dateStr === date) push(o, new Date(o.start), new Date(o.end || o.start)); });
+      } else {
+        if (toParisParts(new Date(item.start)).dateStr === date) push(item, new Date(item.start), new Date(item.end || item.start));
+      }
     });
 
     events.sort((a, b) => a.startMinutes - b.startMinutes);
