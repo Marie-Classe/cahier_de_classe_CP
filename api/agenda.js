@@ -63,8 +63,19 @@ module.exports = async (req, res) => {
     };
     const sameInstant = (x, y) => Math.abs(new Date(x).getTime() - new Date(y).getTime()) < 1000;
 
+    // Occurrences modifiées (déplacées / renommées) : selon la version de la librairie, elles sont
+    // rattachées à la série (item.recurrences) ou listées à part avec un RECURRENCE-ID. On les réunit.
+    const allOverrides = new Map();
+    Object.values(data).forEach(item => {
+      if (item.type !== 'VEVENT') return;
+      if (item.recurrenceid && item.start) allOverrides.set((item.uid || '') + '|' + new Date(item.recurrenceid).getTime() + '|' + new Date(item.start).getTime(), item);
+      Object.values(item.recurrences || {}).forEach(o => { if (o && o.start) allOverrides.set((o.uid || item.uid || '') + '|' + new Date(o.recurrenceid || o.start).getTime() + '|' + new Date(o.start).getTime(), Object.assign({ uid: item.uid }, o)); });
+    });
+    const overrideList = Array.from(allOverrides.values());
+
     Object.values(data).forEach(item => {
       if (item.type !== 'VEVENT' || !item.start) return;
+      if (item.recurrenceid) return; // traité via overrideList
       const dur = (new Date(item.end || item.start)) - (new Date(item.start));
 
       if (item.rrule){
@@ -75,7 +86,7 @@ module.exports = async (req, res) => {
           occ = item.rrule.between(windowStart, windowEnd, true);
         }catch(e){ /* règle non gérée */ }
         const exdates = Object.values(item.exdate || {});
-        const overrides = Object.values(item.recurrences || {});
+        const overrides = overrideList.filter(o => !o.uid || !item.uid || o.uid === item.uid);
         occ.forEach(d => {
           if (exdates.some(x => sameInstant(x, d))) return;                 // occurrence supprimée
           const ov = overrides.find(o => sameInstant(o.recurrenceid || o.start, d));
@@ -90,12 +101,12 @@ module.exports = async (req, res) => {
           const s2 = new Date(startD.getTime() + dayShift * 86400000);
           push(item, s2, new Date(s2.getTime() + dur));
         });
-        // occurrences modifiées (déplacées, renommées) : on prend leurs propres horaires
-        overrides.forEach(o => { if (o.start && toParisParts(new Date(o.start)).dateStr === date) push(o, new Date(o.start), new Date(o.end || o.start)); });
       } else {
         if (toParisParts(new Date(item.start)).dateStr === date) push(item, new Date(item.start), new Date(item.end || item.start));
       }
     });
+
+    overrideList.forEach(o => { if (toParisParts(new Date(o.start)).dateStr === date) push(o, new Date(o.start), new Date(o.end || o.start)); });
 
     events.sort((a, b) => a.startMinutes - b.startMinutes);
     res.status(200).json({ events });
