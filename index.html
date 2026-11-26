@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-26 21h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-26 22h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1931,8 +1931,8 @@ async function fetchAgendaEvents(dateStr){
   if (!AGENDA_API_URL) return [];
   try{
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    const resp = await fetch(`${AGENDA_API_URL}?date=${dateStr}`, { signal: controller.signal });
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    const resp = await fetch(`${AGENDA_API_URL}?date=${dateStr}&_=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
     clearTimeout(timeout);
     if (!resp.ok) return [];
     const data = await resp.json();
