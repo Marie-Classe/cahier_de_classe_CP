@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-20 18h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-26 21h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1380,6 +1380,18 @@
     <div class="comport-subtabs">
       <button class="appel-subtab-btn active" data-asub="jour">Vue du jour</button>
       <button class="appel-subtab-btn" data-asub="bilan">Bilan du mois</button>
+      <button class="appel-subtab-btn" data-asub="groupes">Mes groupes (lun/mar)</button>
+    </div>
+    <div id="appelGroupesView" style="display:none;">
+      <div class="datebar">
+        <button class="navbtn" id="prevGrp">←</button>
+        <input type="date" id="grpDate">
+        <button class="navbtn" id="nextGrp">→</button>
+      </div>
+      <div class="day-label" id="grpDayLabel"></div>
+      <div class="empty-note" style="margin:6px 0;">Appel perso (pas l'appel officiel), groupes lus dans l'onglet « Groupe » du Sheet : touche un prénom pour le marquer présent, retouche-le pour annuler.</div>
+      <div id="grpContent"></div>
+      <div id="grpEdit"></div>
     </div>
 
     <div id="appelJourView">
@@ -1519,6 +1531,18 @@
     <div class="datebar" style="gap:8px;">
       <button id="evalModeDate" class="eval-mode-btn eval-mode-active" style="flex:1;">Par date</button>
       <button id="evalModeDomaine" class="eval-mode-btn" style="flex:1;">Par domaine (livret)</button>
+      <button id="evalModeOral" class="eval-mode-btn" style="flex:1;">🎤 Lecture orale</button>
+    </div>
+
+    <div id="evalOralMode" style="display:none;">
+      <div class="empty-note" style="margin:6px 0 10px;">Note qui est passé, sur quel son, quelle page : touche un prénom → ✓ validé → ✗ à revoir → (retouche) efface.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <input type="date" id="oralDate" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;">
+        <select id="oralSon" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;min-width:120px;"></select>
+        <input type="text" id="oralPage" placeholder="Page (ex. p 32)" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:130px;">
+      </div>
+      <div id="oralGrid"></div>
+      <div id="oralBilan"></div>
     </div>
 
     <div id="evalDateMode">
@@ -2479,7 +2503,7 @@ function adjustToSchoolDay(dateStr, direction){
 
 // ---------- Devoirs ----------
 // Devoirs au format du porte-vues : tableau Matière | Durée | Contenu, un bloc par jour
-const HW_STORE_KEY = 'cahier_de_classe_devoirs_portevues_v1';
+const HW_STORE_KEY = 'cahier_de_classe_devoirs_portevues_v2';
 function loadHwStore(){ try{ return JSON.parse(localStorage.getItem(HW_STORE_KEY) || '{}') || {}; }catch(e){ return {}; } }
 function saveHwStore(o){ try{ localStorage.setItem(HW_STORE_KEY, JSON.stringify(o)); }catch(e){} }
 const HW_MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -2493,28 +2517,87 @@ function hwSeen(sub, due, from, to){
   for (let w = from; w <= to; w++) all = all.concat(lessonsSeenInWeek(sub, due, w));
   return all.map(e => String(e.title).trim()).filter((t, i, arr) => t && arr.indexOf(t) === i);
 }
+// Leçons (cases bleues) de la progression Français-Maths, filtrées par rubrique (Lecture, Maths, Calcul mental…)
+function hwFmOn(dateStr, discs){
+  return getExactColoredEntries('Français-Maths', dateStr, LECON_COLOR_HEX)
+    .filter(e => discs.includes(frMathsDisciplineFor({ title: e.title, domain: e.domain, extra: e.extra })))
+    .map(e => String(e.title).trim()).filter(Boolean);
+}
+function hwFmWeek(anyDate, weeksBack, discs){
+  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack);
+  const out = [];
+  for (let i = 0; i < 5; i++) hwFmOn(addDays(monday, i), discs).forEach(t => { if (!out.includes(t)) out.push(t); });
+  return out;
+}
+function hwClassDayBefore(dateStr, n){
+  let d = dateStr;
+  for (let i = 0; i < n; i++) d = adjustToSchoolDay(addDays(d, -1), -1);
+  return d;
+}
+const HW_VOWELS = ['a','e','i','o','u','é','è','ê','ou','on','an','in','eu','au','oi','ai','ei','é'];
+function hwSyllables(sounds){
+  const out = [];
+  sounds.forEach(sn => {
+    String(sn).split(/\s+/).forEach(tok => {
+      tok = tok.replace(/[^a-zéèêàùçôîâ-]/gi, '');
+      if (!tok) return;
+      if (HW_VOWELS.includes(tok)) { if (!out.includes(tok)) out.push(tok); return; }
+      ['a','i','o'].forEach(v => { const sy = tok + v; if (!out.includes(sy)) out.push(sy); });
+    });
+  });
+  return out.slice(0, 9);
+}
+// Type d'une dictée d'après son texte : phrase (se termine par un point), syllabes (tirets ou lettres/sons isolés), sinon mots
+function hwDicteeType(title){
+  const t = String(title || '').trim();
+  if (/[.!?]\s*$/.test(t)) return 'phrase';
+  if (/-/.test(t)) return 'syllabes';
+  const toks = t.split(/\s+/).filter(Boolean);
+  if (toks.length && toks.every(x => x.length <= 2)) return 'syllabes';
+  return 'mots';
+}
+// Dictées (onglet Dictée) apparaissant dans la semaine (lundi→vendredi), "weeksBack" semaines avant celle de la date
+function hwDicteesWeek(anyDate, weeksBack, type){
+  const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
+  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack), friday = addDays(monday, 4);
+  const out = [];
+  sh.rows.forEach(row => {
+    const hit = Object.entries(row.cells || {}).some(([c, cell]) => { const d = sh.date_cols[c]; return cell && cell.c && COLOR_MAP[cell.c] && d && d >= monday && d <= friday; });
+    const t = String(row.title || '').trim();
+    if (hit && t && hwDicteeType(t) === type && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
 function hwDefaultRows(due){
   const wd = weekdayNameFr(due);
   const monThu = wd === 'lundi' || wd === 'jeudi';
-  const session = adjustToSchoolDay(addDays(due, -1), -1);
-  const sons = hwSeen('Lecture', due, monThu ? 1 : 2, monThu ? 1 : 2);
+  const J = hwClassDayBefore(due, 1);                 // jour de classe où les devoirs sont donnés
+  // Lecture : lundi/jeudi = lecture de la semaine ; mardi/vendredi = lecture de la semaine précédente
+  const sons = hwFmWeek(J, monThu ? 0 : 1, ['Lecture']).reduce((acc, t) => acc.concat(splitSounds(t)), []).filter((t, i, a) => a.indexOf(t) === i);
   const lecture = sons.length ? 'Sons : ' + sons.join(', ') : '';
-  if (monThu){
-    const maths = hwSeen('Maths', due, 1, HW_MATHS_REVIEW_WEEKS);
-    const dict = getAllEntriesForModality('Dictée', session, 'Modelage').map(e => String(e.title).trim()).filter(Boolean);
-    return [
-      { m: 'Maths', d: '2 minutes', t: maths.join(', ') },
-      { m: 'Lecture', d: '10 minutes', t: lecture },
-      { m: 'Dictée', d: '3 minutes', t: dict.join(' / ') }
-    ];
+  // Maths : leçons faites à J+2 => tests « je m'entraîne » (5 questions, 1 min) ; révisions de la semaine d'avant => rapidité
+  const L = hwClassDayBefore(due, 2);
+  const lecons = hwFmOn(L, ['Maths', 'Calcul mental']);
+  const revis = hwFmOn(addDays(L, -7), ['Maths', 'Calcul mental']);
+  const rows = [];
+  rows.push({ m: monThu ? 'Maths' : 'Calcul', d: '1 minute', t: lecons.length ? `Test « Je m'entraîne » (5 questions) : ${lecons.join(', ')}` : '' });
+  if (revis.length) rows.push({ m: monThu ? 'Maths' : 'Calcul', d: '1 minute', t: `Test « Rapidité » (le plus possible en 1 minute) : ${revis.join(', ')}` });
+  rows.push({ m: 'Lecture', d: monThu ? '10 minutes' : '7 minutes', t: lecture });
+  // Dictées : lundi = phrase d'il y a 2 semaines ; mardi et vendredi = mots de la semaine précédente ; jeudi = syllabes
+  const dRow = (label, list) => ({ m: 'Dictée', d: '3 minutes', t: label + ' : ' + list.join(' / ') });
+  if (wd === 'lundi') rows.push(dRow('Dictée de phrase', hwDicteesWeek(due, 2, 'phrase')));
+  else if (wd === 'jeudi'){
+    let syl = hwDicteesWeek(due, 0, 'syllabes');
+    if (!syl.length) syl = [hwSyllables(hwFmWeek(J, 0, ['Lecture']).reduce((acc, t) => acc.concat(splitSounds(t)), [])).join(', ')].filter(Boolean);
+    rows.push(dRow('Dictée de syllabes', syl));
+  } else {
+    rows.push(dRow('Dictée de mots', hwDicteesWeek(due, 1, 'mots')));
+    rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
   }
-  const cm = hwSeen('Calcul mental', due, 1, HW_MATHS_REVIEW_WEEKS);
-  const gr = hwSeen('Graphie', due, 1, 1);
-  return [
-    { m: 'Calcul', d: '2 minutes', t: cm.join(', ') },
-    { m: 'Lecture', d: '7 minutes', t: lecture },
-    { m: 'Graphie', d: '3 minutes', t: gr.join(', ') }
-  ];
+  // Facultatif : chapitres de maths faits il y a 4 semaines (progression de maths)
+  const fac = getExactColoredEntries('Maths', addDays(L, -28), LECON_COLOR_HEX).map(e => String(e.title).trim()).filter(Boolean);
+  if (fac.length) rows.push({ m: 'Facultatif', d: '', t: 'Maths, revoir les chapitres vus il y a 4 semaines : ' + fac.join(', ') });
+  return rows;
 }
 function hwRowsFor(due){
   const st = loadHwStore();
@@ -2626,7 +2709,7 @@ function renderDevoirs(mondayStr){
   });
   if (!document.getElementById('hwSubjects')){
     const dl = document.createElement('datalist'); dl.id = 'hwSubjects';
-    ['Maths','Nombres','Calcul','Mesures','Lecture','Dictée','Graphie','EDL','Problèmes','EPS','Cahier rouge','PARENTS'].forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); });
+    ['Maths','Nombres','Calcul','Mesures','Lecture','Dictée','Graphie','EDL','Problèmes','Facultatif','EPS','Cahier rouge','PARENTS'].forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); });
     document.body.appendChild(dl);
   }
 }
@@ -3516,11 +3599,76 @@ function renderEvalDomaine(){
   container.appendChild(table);
 }
 
+// ---------- Lecture orale : passages (date, élève, son, page, validation) ----------
+const ORAL_KEY = 'cahier_de_classe_lecture_orale_v1';
+function loadOral(){ try{ return JSON.parse(localStorage.getItem(ORAL_KEY) || '[]') || []; }catch(e){ return []; } }
+function saveOral(a){ try{ localStorage.setItem(ORAL_KEY, JSON.stringify(a)); }catch(e){} }
+function oralSounds(){
+  const list = frMathsSounds().map(x => x.sound);
+  return list.length ? list : ['a','i','o','u','é','l','r','s','t','n','m','p','v','c','ch'];
+}
+function oralSave(rec){
+  const all = loadOral();
+  const i = all.findIndex(r => r.date === rec.date && r.eleve === rec.eleve && r.son === rec.son);
+  if (!rec.res){ if (i >= 0) all.splice(i, 1); } else if (i >= 0) all[i] = rec; else all.push(rec);
+  saveOral(all);
+  debouncedSheetSaveRow(`LectureOrale|${rec.date}|${rec.eleve}|${rec.son}`, 'Lecture orale',
+    [rec.date, rec.eleve, rec.son, rec.page || '', rec.res === 'ok' ? 'Validé' : (rec.res === 'revoir' ? 'À revoir' : '')], [0, 1, 2]);
+}
+function renderOral(){
+  const dEl = document.getElementById('oralDate');
+  if (!dEl.value) dEl.value = fmtDate(new Date());
+  const sel = document.getElementById('oralSon');
+  if (!sel.options.length){
+    oralSounds().forEach(sn => { const o = document.createElement('option'); o.value = sn; o.textContent = sn; sel.appendChild(o); });
+  }
+  const date = dEl.value, son = sel.value, page = document.getElementById('oralPage').value.trim();
+  const all = loadOral();
+  const grid = document.getElementById('oralGrid'); grid.innerHTML = '';
+  const g = document.createElement('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;';
+  STUDENTS.forEach(n => {
+    const cur = all.find(r => r.date === date && r.eleve === n && r.son === son);
+    const last = all.filter(r => r.eleve === n).sort((a, b) => b.date.localeCompare(a.date))[0];
+    const b = document.createElement('button'); b.type = 'button';
+    const res = cur ? cur.res : '';
+    const bg = res === 'ok' ? '#C8E6C9' : (res === 'revoir' ? '#FFCDD2' : '#fff');
+    const bd = res === 'ok' ? '#2E7D32' : (res === 'revoir' ? '#B71C1C' : '#7A6E58');
+    b.style.cssText = `padding:10px 6px;border-radius:12px;cursor:pointer;border:2px solid ${bd};background:${bg};font-size:0.9rem;`;
+    b.innerHTML = `${res === 'ok' ? '✓ ' : (res === 'revoir' ? '✗ ' : '')}<b>${escHtml(n)}</b><div style="font-size:0.66rem;color:var(--ink-soft);font-weight:400;">${last ? 'dernier : ' + last.date.slice(8, 10) + '/' + last.date.slice(5, 7) + ' ' + escHtml(last.son) : 'jamais passé'}</div>`;
+    b.addEventListener('click', () => {
+      const next = res === '' ? 'ok' : (res === 'ok' ? 'revoir' : '');
+      oralSave({ date, eleve: n, son, page: document.getElementById('oralPage').value.trim(), res: next });
+      renderOral();
+    });
+    g.appendChild(b);
+  });
+  grid.appendChild(g);
+  // --- bilan : qui est passé ? ---
+  const bil = document.getElementById('oralBilan'); bil.innerHTML = '';
+  const monday = getMondayOfWeek(date), friday = addDays(monday, 4);
+  const week = all.filter(r => r.date >= monday && r.date <= friday);
+  const seenWeek = new Set(week.map(r => r.eleve));
+  const sec = (title, html) => { const d = document.createElement('div'); d.className = 'bilan-box'; d.innerHTML = `<h3>${title}</h3>` + html; bil.appendChild(d); };
+  const chips = (arr, color) => '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + (arr.length ? arr.map(x => `<span style="border:1px solid ${color};border-radius:999px;padding:3px 10px;font-size:0.78rem;">${escHtml(x)}</span>`).join('') : '<span class="empty-note">—</span>') + '</div>';
+  const notYet = STUDENTS.filter(n => !seenWeek.has(n));
+  sec(`Pas encore passés cette semaine <small>${notYet.length}</small>`, `<div class="sub">Semaine du ${monday.slice(8, 10)}/${monday.slice(5, 7)} au ${friday.slice(8, 10)}/${friday.slice(5, 7)} · ${seenWeek.size}/${STUDENTS.length} interrogés</div>` + chips(notYet, '#B71C1C'));
+  const bySon = all.filter(r => r.son === son);
+  const okS = bySon.filter(r => r.res === 'ok').map(r => r.eleve), rvS = bySon.filter(r => r.res === 'revoir').map(r => r.eleve);
+  const passedS = new Set(bySon.map(r => r.eleve));
+  const noS = STUDENTS.filter(n => !passedS.has(n));
+  sec(`Son « ${escHtml(son)} »`, `<div class="sub">Validés (${new Set(okS).size})</div>` + chips(Array.from(new Set(okS)), '#2E7D32') + `<div class="sub" style="margin-top:6px">À revoir (${new Set(rvS).size})</div>` + chips(Array.from(new Set(rvS)), '#B71C1C') + `<div class="sub" style="margin-top:6px">Jamais passés sur ce son (${noS.length})</div>` + chips(noS, '#7A6E58'));
+  // historique du jour
+  const today = all.filter(r => r.date === date);
+  if (today.length) sec(`Passages du ${date.slice(8, 10)}/${date.slice(5, 7)} <small>${today.length}</small>`, '<div style="font-size:0.8rem;line-height:1.6;">' + today.map(r => `${escHtml(r.eleve)} · ${escHtml(r.son)}${r.page ? ' · ' + escHtml(r.page) : ''} · ${r.res === 'ok' ? '✓' : '✗'}`).join('<br>') + '</div>');
+}
 function switchEvalMode(mode){
   document.getElementById('evalModeDate').classList.toggle('eval-mode-active', mode === 'date');
   document.getElementById('evalModeDomaine').classList.toggle('eval-mode-active', mode === 'domaine');
   document.getElementById('evalDateMode').style.display = mode === 'date' ? 'block' : 'none';
   document.getElementById('evalDomaineMode').style.display = mode === 'domaine' ? 'block' : 'none';
+  document.getElementById('evalModeOral').classList.toggle('eval-mode-active', mode === 'oral');
+  document.getElementById('evalOralMode').style.display = mode === 'oral' ? 'block' : 'none';
+  if (mode === 'oral') renderOral();
   if (mode === 'domaine'){
     renderEvalDomaineSubjectPicker();
     renderEvalDomaine();
@@ -6149,10 +6297,92 @@ function shiftAppelDay(delta){
   renderAppelJour(next);
 }
 
+// ---------- Appel perso : deux groupes (lundi / mardi), lus dans l'onglet « Groupe » du Sheet ----------
+const GRP_KEY = 'cahier_de_classe_appel_groupes_v2';
+const GRP_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/groupes';
+function loadGrp(){
+  let o = {};
+  try{ o = JSON.parse(localStorage.getItem(GRP_KEY) || '{}') || {}; }catch(e){}
+  if (!o.groups) o.groups = { lundi: [], mardi: [] };
+  if (!o.presence) o.presence = {};
+  return o;
+}
+function saveGrp(o){ try{ localStorage.setItem(GRP_KEY, JSON.stringify(o)); }catch(e){} }
+async function refreshGroupes(){
+  try{
+    const resp = await fetch(GRP_API_URL);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+    const o = loadGrp();
+    o.groups = { lundi: data.lundi || [], mardi: data.mardi || [] };
+    o.tab = data.tab; o.at = new Date().toISOString();
+    saveGrp(o);
+    return { ok: true };
+  }catch(e){ return { ok: false, msg: String(e && e.message || e) }; }
+}
+function grpSnap(dateStr, dir){
+  let d = dateStr;
+  for (let i = 0; i < 8; i++){
+    const w = weekdayNameFr(d);
+    if (w === 'lundi' || w === 'mardi') return d;
+    d = addDays(d, dir >= 0 ? 1 : -1);
+  }
+  return dateStr;
+}
+function renderGroupes(dateStr, noFetch){
+  dateStr = grpSnap(dateStr, 1);
+  document.getElementById('grpDate').value = dateStr;
+  const wd = weekdayNameFr(dateStr);
+  document.getElementById('grpDayLabel').textContent = `${dayLabelFr(dateStr)} · groupe du ${wd}`;
+  const o = loadGrp();
+  const people = (o.groups[wd] || []).slice();
+  const key = p => p.prenom + '|' + p.classe;
+  const pres = new Set(o.presence[dateStr] || []);
+  const box = document.getElementById('grpContent'); box.innerHTML = '';
+  const info = document.getElementById('grpEdit'); info.innerHTML = '';
+  const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-family:-apple-system,sans-serif;font-size:0.78rem;color:var(--ink-soft);';
+  const rb = document.createElement('button'); rb.textContent = "↻ Relire l'onglet « Groupe »"; rb.style.cssText = 'border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;';
+  rb.addEventListener('click', async () => { rb.textContent = '…'; const r = await refreshGroupes(); if (!r.ok) showToast('Lecture impossible : ' + r.msg); renderGroupes(dateStr, true); });
+  bar.appendChild(rb);
+  if (o.at) bar.appendChild(document.createTextNode(`lu le ${o.at.slice(8, 10)}/${o.at.slice(5, 7)} à ${new Date(o.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`));
+  box.appendChild(bar);
+  if (people.length === 0){
+    const n = document.createElement('div'); n.className = 'empty-note';
+    n.textContent = o.at ? `Aucun prénom trouvé sous « ${wd} » dans l'onglet « ${o.tab || 'Groupe'} ».` : "Les groupes n'ont pas encore été lus dans le Sheet : touche « Relire l'onglet Groupe ».";
+    box.appendChild(n);
+    if (!o.at && !noFetch) refreshGroupes().then(r => { if (r.ok) renderGroupes(dateStr, true); else n.textContent = 'Lecture impossible : ' + r.msg; });
+    return;
+  }
+  const head = document.createElement('div'); head.style.cssText = 'font-family:-apple-system,sans-serif;font-size:0.85rem;margin:6px 0;font-weight:700;';
+  const upd = () => { head.textContent = `${pres.size} présent(s) / ${people.length}`; };
+  upd(); box.appendChild(head);
+  const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;';
+  const count = {};
+  Object.values(o.presence).forEach(arr => arr.forEach(k => { count[k] = (count[k] || 0) + 1; }));
+  people.forEach(pp => {
+    const k = key(pp);
+    const b = document.createElement('button'); b.type = 'button';
+    const paint = () => {
+      const on = pres.has(k);
+      b.style.cssText = `padding:10px 8px;border-radius:12px;font-size:0.95rem;cursor:pointer;border:2px solid ${on ? '#2E7D32' : '#7A6E58'};background:${on ? '#C8E6C9' : '#fff'};font-weight:${on ? 700 : 500};`;
+      b.innerHTML = `${on ? '✓ ' : ''}${escHtml(pp.prenom)}<div style="font-size:0.7rem;font-weight:400;color:var(--ink-soft)">${escHtml(pp.classe)}${pp.classe ? ' · ' : ''}${count[k] || 0} fois</div>`;
+    };
+    paint();
+    b.addEventListener('click', () => {
+      const st = loadGrp(); const set = new Set(st.presence[dateStr] || []);
+      if (set.has(k)){ set.delete(k); pres.delete(k); count[k] = Math.max(0, (count[k] || 1) - 1); } else { set.add(k); pres.add(k); count[k] = (count[k] || 0) + 1; }
+      st.presence[dateStr] = Array.from(set); saveGrp(st); paint(); upd();
+    });
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+}
 function switchAppelSubtab(sub){
   document.querySelectorAll('.appel-subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.asub === sub));
   document.getElementById('appelJourView').style.display = sub === 'jour' ? '' : 'none';
   document.getElementById('appelBilanView').style.display = sub === 'bilan' ? '' : 'none';
+  document.getElementById('appelGroupesView').style.display = sub === 'groupes' ? '' : 'none';
+  if (sub === 'groupes') renderGroupes(document.getElementById('grpDate').value || fmtDate(new Date()));
   if (sub === 'bilan') renderAppelBilan(document.getElementById('appelMonthLabel').dataset.month);
 }
 
@@ -7174,6 +7404,9 @@ function rerenderAfterProgressionRefresh(){
   document.getElementById('appelDate').addEventListener('change', e => renderAppelJour(adjustToSchoolDay(e.target.value, 1)));
   document.getElementById('prevDayAppel').addEventListener('click', () => shiftAppelDay(-1));
   document.getElementById('nextDayAppel').addEventListener('click', () => shiftAppelDay(1));
+  document.getElementById('grpDate').addEventListener('change', e => renderGroupes(e.target.value));
+  document.getElementById('prevGrp').addEventListener('click', () => renderGroupes(grpSnap(addDays(document.getElementById('grpDate').value, -1), -1)));
+  document.getElementById('nextGrp').addEventListener('click', () => renderGroupes(grpSnap(addDays(document.getElementById('grpDate').value, 1), 1)));
   document.querySelectorAll('.appel-subtab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchAppelSubtab(btn.dataset.asub));
   });
@@ -7203,6 +7436,9 @@ function rerenderAfterProgressionRefresh(){
     renderListeContent();
   });
   document.getElementById('evalModeDomaine').addEventListener('click', () => switchEvalMode('domaine'));
+  document.getElementById('evalModeOral').addEventListener('click', () => switchEvalMode('oral'));
+  ['oralDate', 'oralSon'].forEach(id => document.getElementById(id).addEventListener('change', renderOral));
+  document.getElementById('oralPage').addEventListener('change', () => { const d = document.getElementById('oralDate').value, sn = document.getElementById('oralSon').value, pg = document.getElementById('oralPage').value.trim(); loadOral().filter(r => r.date === d && r.son === sn).forEach(r => oralSave(Object.assign({}, r, { page: pg }))); renderOral(); });
   document.getElementById('copyAnalyse').addEventListener('click', exportAnalyseToSheet);
 
   document.getElementById('prevWeekHw').addEventListener('click', ()=>shiftHwWeek(-1));
