@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-26 23h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-27 00h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2568,16 +2568,27 @@ function hwDicteesWeek(anyDate, weeksBack, type){
   });
   return out;
 }
-// Phrases à dicter : onglet « Dictée », colonne C (= row.extra), pour les lignes colorées dans la semaine voulue
-function hwPhrasesWeek(anyDate, weeksBack){
+// Dictées : onglet « Dictée » — colonne A = syllabes, B = mots, C = phrases. Lignes colorées dans la semaine voulue
+// (weeksBack semaines avant la semaine de la date).
+function hwDicteeCol(anyDate, weeksBack, kind){
   const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
   const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack), friday = addDays(monday, 4);
-  const hits = sh.rows.filter(row => Object.entries(row.cells || {}).some(([c, cell]) => { const d = sh.date_cols[c]; return cell && cell.c && COLOR_MAP[cell.c] && d && d >= monday && d <= friday; }));
-  const withC = hits.filter(r => String(r.extra || '').trim());
-  const byDomain = withC.filter(r => /phrase/i.test(String(r.domain || '')));
-  const src = byDomain.length ? byDomain : withC;
   const out = [];
-  src.forEach(r => { const t = String(r.extra).trim(); if (!out.includes(t)) out.push(t); });
+  sh.rows.forEach(row => {
+    const hit = Object.entries(row.cells || {}).some(([c, cell]) => { const d = sh.date_cols[c]; return cell && cell.c && COLOR_MAP[cell.c] && d && d >= monday && d <= friday; });
+    if (!hit) return;
+    const t = String(kind === 'syllabes' ? row.title : kind === 'mots' ? row.domain : row.extra || '').trim();
+    if (t && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
+// Calcul mental : titres des cases violettes (Entraînement) de la 3e date de la feuille « Calcul mental » après la date donnée
+function hwCalculMental(dateStr){
+  const sh = SUBJECT_DATA['Calcul mental']; if (!sh) return [];
+  const cols = Object.entries(sh.date_cols).filter(([c, d]) => d > dateStr).sort((x, y) => x[1].localeCompare(y[1]));
+  const target = cols[2]; if (!target) return [];
+  const out = [];
+  sh.rows.forEach(row => { const cell = row.cells[target[0]]; if (cell && cell.c === 'FFBA55D3'){ const t = String(row.title || '').trim(); if (t && !out.includes(t)) out.push(t); } });
   return out;
 }
 function hwDefaultRows(due){
@@ -2592,23 +2603,21 @@ function hwDefaultRows(due){
   const lecons = hwFmOn(L, ['Maths', 'Calcul mental']);
   const revis = hwFmOn(addDays(L, -7), ['Maths', 'Calcul mental']);
   const rows = [];
-  rows.push({ m: monThu ? 'Maths' : 'Calcul', d: '1 minute', t: lecons.length ? `Test « Je m'entraîne » (5 questions) : ${lecons.join(', ')}` : '' });
-  if (revis.length) rows.push({ m: monThu ? 'Maths' : 'Calcul', d: '1 minute', t: `Test « Rapidité » (le plus possible en 1 minute) : ${revis.join(', ')}` });
+  rows.push({ m: 'Maths', d: '1 minute', t: lecons.length ? `Test « Je m'entraîne » (5 questions) : ${lecons.join(', ')}` : '' });
+  if (revis.length) rows.push({ m: 'Maths', d: '1 minute', t: `Test « Rapidité » (le plus possible en 1 minute) : ${revis.join(', ')}` });
+  // Calcul : seulement lundi et jeudi, d'après la feuille « Calcul mental » (case violette 3 dates après le jour)
+  if (monThu) rows.push({ m: 'Calcul', d: '3 minutes', t: hwCalculMental(J).join(', ') });
   rows.push({ m: 'Lecture', d: monThu ? '10 minutes' : '7 minutes', t: lecture });
-  // Dictées : lundi = phrase d'il y a 2 semaines ; mardi et vendredi = mots de la semaine précédente ; jeudi = syllabes
+  // Dictées (onglet Dictée : A syllabes, B mots, C phrases)
   const dRow = (label, list) => ({ m: 'Dictée', d: '3 minutes', t: label + ' : ' + list.join(' / ') });
-  if (wd === 'lundi'){ let ph = hwPhrasesWeek(due, 2); if (!ph.length) ph = hwDicteesWeek(due, 2, 'phrase'); rows.push(dRow('Dictée de phrase', ph)); }
-  else if (wd === 'jeudi'){
-    let syl = hwDicteesWeek(due, 0, 'syllabes');
-    if (!syl.length) syl = [hwSyllables(hwFmWeek(J, 0, ['Lecture']).reduce((acc, t) => acc.concat(splitSounds(t)), [])).join(', ')].filter(Boolean);
-    rows.push(dRow('Dictée de syllabes', syl));
-  } else {
-    rows.push(dRow('Dictée de mots', hwDicteesWeek(due, 1, 'mots')));
-    if (wd === 'mardi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
-  }
-  // Facultatif : chapitres de maths faits il y a 4 semaines (progression de maths)
-  const fac = getExactColoredEntries('Maths', addDays(L, -28), LECON_COLOR_HEX).map(e => String(e.title).trim()).filter(Boolean);
-  rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Maths, revoir les chapitres vus il y a 4 semaines : ' + fac.join(', ') : '' });
+  if (wd === 'lundi') rows.push(dRow('Dictée de phrase', hwDicteeCol(due, 2, 'phrases')));          // il y a 15 jours
+  else if (wd === 'mardi') rows.push(dRow('Dictée de syllabes', hwDicteeCol(due, 1, 'syllabes')));  // semaine dernière
+  else if (wd === 'jeudi') rows.push(dRow('Dictée de mots', hwDicteeCol(due, 1, 'mots')));          // semaine dernière
+  else rows.push(dRow('Dictée de syllabes', hwDicteeCol(due, 0, 'syllabes')));                      // vendredi : semaine en cours
+  if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
+  // Facultatif : travail d'il y a 4 semaines dans Français-Maths, sauf la lecture
+  const fac = hwFmOn(addDays(L, -28), ['Maths', 'Calcul mental', 'Problèmes', 'EDL', 'Graphie']);
+  rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Revoir le travail d\'il y a 4 semaines : ' + fac.join(', ') : '' });
   return rows;
 }
 function hwRowsFor(due){
