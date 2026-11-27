@@ -1319,7 +1319,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-27 00h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-27 13h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -3248,6 +3248,46 @@ function renderMissionsSkillPicker(){
   });
 }
 
+// ---------- Ordre et groupes (onglet « GPT » de la feuille source) ----------
+const GPT_KEY = 'cahier_de_classe_gpt_v1';
+const GPT_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/gpt';
+let GPT_LIST = null; // [{name, groupe}]
+try{ GPT_LIST = JSON.parse(localStorage.getItem(GPT_KEY) || 'null'); }catch(e){}
+function gptNorm(x){ return String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+function parseGpt(rows){
+  const idx = {}; STUDENTS.forEach(n => { idx[gptNorm(n)] = n; });
+  const studentOf = v => { const toks = gptNorm(v).split(/[^a-z0-9]+/).filter(Boolean); for (const t of toks) if (idx[t]) return idx[t]; return null; };
+  const isText = v => { const t = String(v == null ? '' : v).trim(); return t && !/^[\d\s.,/:-]+$/.test(t) && !studentOf(t); };
+  const found = []; // {name, r, c}
+  rows.forEach((row, r) => (row || []).forEach((v, c) => { const n = studentOf(v); if (n) found.push({ name: n, r, c }); }));
+  const cell = (r, c) => (rows[r] || [])[c];
+  // disposition « une ligne par élève » (nom + groupe dans la même ligne) ?
+  const rowGroup = f => { const row = rows[f.r] || []; for (let d = 1; d < row.length; d++){ if (isText(cell(f.r, f.c + d))) return String(cell(f.r, f.c + d)).trim(); if (f.c - d >= 0 && isText(cell(f.r, f.c - d))) return String(cell(f.r, f.c - d)).trim(); } return ''; };
+  const withRow = found.filter(f => rowGroup(f)).length;
+  let ordered;
+  if (withRow >= found.length / 2){
+    ordered = found.map(f => ({ name: f.name, groupe: rowGroup(f), r: f.r, c: f.c })).sort((a, b) => a.r - b.r || a.c - b.c);
+  } else {
+    // disposition « une colonne par groupe » : le groupe est l'intitulé au-dessus
+    ordered = found.map(f => { let g = ''; for (let r = f.r - 1; r >= 0; r--){ if (isText(cell(r, f.c))){ g = String(cell(r, f.c)).trim(); break; } } return { name: f.name, groupe: g, r: f.r, c: f.c }; }).sort((a, b) => a.c - b.c || a.r - b.r);
+  }
+  const out = [], seen = new Set();
+  ordered.forEach(o => { if (!seen.has(o.name)){ seen.add(o.name); out.push({ name: o.name, groupe: o.groupe }); } });
+  STUDENTS.forEach(n => { if (!seen.has(n)) out.push({ name: n, groupe: '' }); });
+  return out;
+}
+async function loadGpt(){
+  try{
+    const resp = await fetch(GPT_API_URL + '?_=' + Date.now(), { cache: 'no-store' });
+    const d = await resp.json();
+    if (!resp.ok) throw new Error(d.error || resp.status);
+    GPT_LIST = parseGpt(d.rows || []);
+    try{ localStorage.setItem(GPT_KEY, JSON.stringify(GPT_LIST)); }catch(e){}
+    return true;
+  }catch(e){ console.warn('GPT :', e); return false; }
+}
+function missionsStudentList(){ return (GPT_LIST && GPT_LIST.length) ? GPT_LIST : STUDENTS.map(n => ({ name: n, groupe: '' })); }
+
 function renderMissions(){
   const container = document.getElementById('missionsContent');
   container.innerHTML = '';
@@ -3270,6 +3310,7 @@ function renderMissions(){
   const cornerTh = document.createElement('th');
   cornerTh.textContent = 'Élève';
   headRow.appendChild(cornerTh);
+  const grpTh = document.createElement('th'); grpTh.textContent = 'Groupe'; headRow.appendChild(grpTh);
   skillsToShow.forEach(skill => {
     const th = document.createElement('th');
     th.textContent = skill.label;
@@ -3279,11 +3320,12 @@ function renderMissions(){
   table.appendChild(thead);
 
   const tbody = document.createElement('tbody');
-  STUDENTS.forEach(name => {
+  missionsStudentList().forEach(({ name, groupe }) => {
     const tr = document.createElement('tr');
     const nameTd = document.createElement('td');
     nameTd.textContent = name;
     tr.appendChild(nameTd);
+    const grpTd = document.createElement('td'); grpTd.textContent = groupe || ''; grpTd.style.cssText = 'font-size:0.8rem;color:var(--ink-soft);white-space:nowrap;'; tr.appendChild(grpTd);
 
     let allAcquis = true;
     skillsToShow.forEach(skill => {
@@ -6902,6 +6944,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     if (btn.dataset.tab === 'missions'){
       renderMissionsSkillPicker();
       syncMissionsFromSheet().then(renderMissions);
+      loadGpt().then(ok => { if (ok) renderMissions(); });
       renderMissions();
     }
     if (btn.dataset.tab === 'listes'){
