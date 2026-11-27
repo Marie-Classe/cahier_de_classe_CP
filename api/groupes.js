@@ -14,14 +14,18 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS'){ res.status(200).end(); return; }
 
-  const sheetId = process.env.SHEET_ID;
-  if (!sheetId){ res.status(500).json({ error: "SHEET_ID n'est pas configuré sur Vercel." }); return; }
+  const ids = [process.env.PROGRESSION_SHEET_ID, process.env.SHEET_ID].filter((x, i, a) => x && a.indexOf(x) === i);
+  if (!ids.length){ res.status(500).json({ error: "Aucun classeur configuré (PROGRESSION_SHEET_ID / SHEET_ID)." }); return; }
 
   try{
     const sheets = getSheetsClient();
-    const meta = await sheets.spreadsheets.get({ spreadsheetId: sheetId, fields: 'sheets.properties.title' });
-    const names = (meta.data.sheets || []).map(s => s.properties.title);
-    const tab = names.find(n => norm(n) === 'groupe') || names.find(n => norm(n) === 'groupes') || names.find(n => norm(n).startsWith('groupe'));
+    let sheetId = null, tab = null; const names = [];
+    for (const id of ids){
+      const meta = await sheets.spreadsheets.get({ spreadsheetId: id, fields: 'sheets.properties.title' });
+      const nn = (meta.data.sheets || []).map(s => s.properties.title); names.push(...nn);
+      const t = nn.find(n => norm(n) === 'groupe') || nn.find(n => norm(n) === 'groupes') || nn.find(n => norm(n).startsWith('groupe'));
+      if (t){ sheetId = id; tab = t; break; }
+    }
     if (!tab){ res.status(404).json({ error: "Onglet « Groupe » introuvable.", tabs: names }); return; }
 
     const result = await sheets.spreadsheets.values.get({
