@@ -1326,7 +1326,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 11h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 12h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -4647,9 +4647,9 @@ function bilanDom(c){
 }
 const BILAN_GROUPE = { 'Lecture': 'Français', 'Graphie': 'Français', 'Dictée': 'Français', 'EDL': 'Français', 'Maths': 'Maths', 'Problèmes': 'Maths', 'Calcul mental': 'Maths' };
 
-function computeBilanClasse(){
-  const todayStr = fmtDate(new Date());
-  const store = loadEvalStore();
+function computeBilanClasse(endStr){
+  const todayStr = endStr || fmtDate(new Date());
+  const store = loadEvalStore().filter(r => !endStr || r.date <= endStr);
   const comps = new Map();
   const keyOf = (d, t) => d + '||' + t;
   EVAL_SUBJECTS.forEach(subj => {
@@ -5080,7 +5080,7 @@ function livretCompWeights(c){
 const livretAcquis = (c, name) => (c.totals[name] || 0) >= (c.mission ? BILAN_SEUIL : Math.min(BILAN_SEUIL, Math.max(2, livretCompWeights(c).exp)));
 // Calcule, pour chaque ligne du livret : compétences retenues, score par élève (0-1) et niveau proposé (0..3)
 function computeLivretBase(){
-  const list = computeBilanClasse().filter(c => STUDENTS.some(n => (c.totals[n] || 0) > 0)); // seulement les compétences réellement notées
+  const list = computeBilanClasse(livretWindow().end).filter(c => STUDENTS.some(n => (c.totals[n] || 0) > 0)); // seulement les compétences réellement notées
   const rowsData = {};
   list.forEach(c => {
     const first = Array.from(c.dates).sort()[0];
@@ -5125,7 +5125,9 @@ function computeLivretBase(){
   return out;
 }
 // Éléments travaillés : titres des cases colorées (leçon, modelage, entraînement, évaluation) de la période, dans les feuilles de progression
-function livretWindow(){ const o = loadLivret(); return { start: o.periodStart || '2026-09-01', end: fmtDate(new Date()) }; }
+function livretWindow(){ const o = loadLivret(); return { start: o.periodStart || '2026-09-01', end: o.periodEnd || fmtDate(new Date()) }; }
+function frShort(d){ return String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(0, 4); }
+function livretPeriodLabel(){ const w = livretWindow(); return `du ${frShort(w.start)} au ${frShort(w.end)}`; }
 function workedEntries(sheetKey, rowFilter, win, opt){
   const sh = SUBJECT_DATA[sheetKey]; if (!sh) return [];
   const out = [];
@@ -5247,6 +5249,32 @@ function copyRichHtml(html, text, msg){
   try{ if (navigator.clipboard && window.ClipboardItem){ navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, fallback); return; } }catch(e){}
   fallback();
 }
+// Envoi du livret dans l'onglet « Livret scolaire » du Google Sheet (une ligne par sous-domaine, + missions + observations)
+function livretRowsFor(name, base, label){
+  const o = loadLivret(); const st = (o.students[name] || {}); const w = livretWindow();
+  const genre = GENRES[name] || ''; const now = apprecNow();
+  const rows = [];
+  LIVRET_STRUCT.forEach(g => {
+    const comment = (st.comments && st.comments[g.rows[0]] != null) ? st.comments[g.rows[0]] : (g.grp ? livretComment(base, name, g.rows, g.grp) : '');
+    g.rows.forEach(row => {
+      const lvl = livretLevelFor(base, o, name, row);
+      const acquis = [], enCours = [];
+      ((base[row] || {}).comps || []).forEach(c => { const lab = String(c.label || c.titre).replace(/ \(écrite\)$/, ''); if (livretAcquis(c, name)) acquis.push(lab); else if ((c.totals[name] || 0) >= 1) enCours.push(lab); });
+      rows.push([label, name, genre, g.grp || row, g.grp ? row : '', livretElements(base, row), lvl >= 0 ? LIVRET_NIVEAUX[lvl] : '', comment, acquis.join(' ; '), enCours.join(' ; '), now]);
+    });
+  });
+  // missions (savoir-être, méthodologie… : sans ligne dans le livret)
+  const mc = new Map();
+  MISSIONS_SKILLS.forEach(sk => { const f = missionFraction(name, sk.label); if (f <= 0) return; const k = sk.cat.replace(/[^\p{L} ,]/gu, '').trim(); if (!mc.has(k)) mc.set(k, { a: [], e: [] }); (missionAcquise(getMissionRecord(name, sk.label)) ? mc.get(k).a : mc.get(k).e).push(cleanMissionLabel(sk.label)); });
+  mc.forEach((v, k) => rows.push([label, name, genre, 'Missions', k, '', '', '', v.a.join(' ; '), v.e.join(' ; '), now]));
+  const obs = loadObsStore().filter(x => x.eleve === name && x.date >= w.start && x.date <= w.end).sort((a, b) => a.date.localeCompare(b.date));
+  if (obs.length) rows.push([label, name, genre, 'Observations', '', obs.map(x => `${frShort(x.date)} : ${x.texte}`).join('\n'), '', '', '', '', now]);
+  return rows;
+}
+function sendLivretToSheet(names){
+  const base = computeLivretBase(); const label = livretPeriodLabel();
+  names.forEach(name => livretRowsFor(name, base, label).forEach(r => debouncedSheetSaveRow(`Livret|${label}|${r[1]}|${r[3]}|${r[4]}`, 'Livret scolaire', r, [0, 1, 3, 4], 1500)));
+}
 let livretStudent = null;
 function renderLivretScolaire(container){
   if (!livretStudent || !STUDENTS.includes(livretStudent)) livretStudent = STUDENTS[0];
@@ -5266,11 +5294,16 @@ function renderLivretScolaire(container){
   bar.appendChild(mkBtn('→', () => go(1)));
   bar.appendChild(mkBtn('📋 Copier le tableau', () => { const { html, text } = livretBuildHtml(name, base); copyRichHtml(html, text, 'Tableau copié — colle-le dans ton document ou le LSU.'); }));
   bar.appendChild(mkBtn('↺ Recalculer', () => { st.levels = {}; st.comments = {}; o.elements = {}; saveLivret(o); renderSuivi(); }));
-  const per = document.createElement('label'); per.style.cssText = 'display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--ink-soft);';
-  per.appendChild(document.createTextNode('Période depuis le '));
-  const pin = document.createElement('input'); pin.type = 'date'; pin.value = o.periodStart || '2026-09-01'; pin.style.cssText = 'border:1px solid var(--line);border-radius:6px;padding:4px;font:inherit;';
-  pin.addEventListener('change', () => { o.periodStart = pin.value || '2026-09-01'; o.elements = {}; saveLivret(o); renderSuivi(); });
-  per.appendChild(pin); bar.appendChild(per);
+  const per = document.createElement('label'); per.style.cssText = 'display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--ink-soft);flex-wrap:wrap;';
+  const mkDate = (val, key, dflt) => { const i = document.createElement('input'); i.type = 'date'; i.value = val || ''; i.style.cssText = 'border:1px solid var(--line);border-radius:6px;padding:4px;font:inherit;';
+    i.addEventListener('change', () => { o[key] = i.value || dflt; o.elements = {}; saveLivret(o); renderSuivi(); }); return i; };
+  per.appendChild(document.createTextNode('Période du '));
+  per.appendChild(mkDate(o.periodStart || '2026-09-01', 'periodStart', '2026-09-01'));
+  per.appendChild(document.createTextNode(' au '));
+  per.appendChild(mkDate(o.periodEnd || '', 'periodEnd', ''));
+  bar.appendChild(per);
+  bar.appendChild(mkBtn('📤 Envoyer ce livret dans le Google Sheet', () => { const n = sendLivretToSheet([name]); showToast(`Livret de ${name} envoyé (${livretPeriodLabel()}).`); }));
+  bar.appendChild(mkBtn('📤 Toute la classe', () => { if (!window.confirm(`Envoyer les livrets des ${STUDENTS.length} élèves (${livretPeriodLabel()}) dans le Google Sheet ?`)) return; sendLivretToSheet(STUDENTS); showToast('Livrets de la classe envoyés.'); }));
   container.appendChild(bar);
 
   const note = document.createElement('div'); note.className = 'empty-note'; note.style.margin = '0 0 10px';
@@ -5321,19 +5354,19 @@ const APPREC_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/appreciation'
 function loadAppreciations(){ try{ return JSON.parse(localStorage.getItem(APPREC_KEY) || '[]') || []; }catch(e){ return []; } }
 function saveAppreciations(a){ try{ localStorage.setItem(APPREC_KEY, JSON.stringify(a)); }catch(e){} }
 // Les appréciations vivent dans l'onglet « Appréciations » du Google Sheet (créé automatiquement) : [ID, Date, Élève, Appréciation, Statut]
-function apprecToSheet(a){ debouncedSheetSaveRow('Apprec|' + a.id, 'Appréciations', [a.id, a.date, a.eleve, a.texte, a.deleted ? 'supprimée' : ''], [0]); }
+function apprecToSheet(a){ debouncedSheetSaveRow('Apprec|' + a.id, 'Appréciations', [a.id, a.date, a.eleve, a.texte, a.deleted ? 'supprimée' : '', a.periode || ''], [0]); }
 async function syncAppreciationsFromSheet(){
   const rows = await sheetGetRows('Appréciations');
   if (rows === null) return;
   const local = loadAppreciations(); const byId = new Map(local.map(a => [a.id, a]));
   const inSheet = new Set();
   rows.slice(1).forEach(r => {
-    const [id, date, eleve, texte, statut] = r; if (!id || !eleve) return;
+    const [id, date, eleve, texte, statut, periode] = r; if (!id || !eleve) return;
     inSheet.add(id);
     const deleted = /supprim/i.test(statut || '');
     const ex = byId.get(id);
-    if (ex){ ex.deleted = deleted; if (texte != null) ex.texte = texte; }
-    else { const a = { id, eleve, date: String(date || ''), texte: texte || '', deleted }; local.push(a); byId.set(id, a); }
+    if (ex){ ex.deleted = deleted; if (texte != null) ex.texte = texte; if (periode) ex.periode = periode; }
+    else { const a = { id, eleve, date: String(date || ''), texte: texte || '', deleted, periode: periode || '' }; local.push(a); byId.set(id, a); }
   });
   saveAppreciations(local);
   local.forEach(a => { if (!inSheet.has(a.id)) apprecToSheet(a); });   // envoie ce qui n'était pas encore dans le Sheet
@@ -5367,7 +5400,7 @@ function buildAppreciationPanel(student){
   const last = hist()[0];
 
   const info = document.createElement('div'); info.className = 'empty-note'; info.style.margin = '0 0 8px';
-  info.textContent = "Écris ou colle l'appréciation ci-dessous, puis envoie-la dans le Google Sheet (onglet « Appréciations »). Pour la relire depuis n'importe quel appareil, utilise « Lire depuis le Google Sheet »." + (last ? ` Dernière appréciation : ${apprecDateLabel(last.date)}.` : '');
+  info.textContent = "Écris ou colle l'appréciation (livret " + livretPeriodLabel() + ") ci-dessous, puis envoie-la dans le Google Sheet (onglet « Appréciations »). Pour la relire depuis n'importe quel appareil, utilise « Lire depuis le Google Sheet »." + (last ? ` Dernière appréciation : ${apprecDateLabel(last.date)}.` : '');
   wrap.appendChild(info);
 
   const ta = document.createElement('textarea'); ta.rows = 6; ta.placeholder = "Appréciation de " + student + "…";
@@ -5378,14 +5411,14 @@ function buildAppreciationPanel(student){
   const mk = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:1px solid var(--ink);background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;'; b.addEventListener('click', fn); row.appendChild(b); return b; };
   mk('📤 Envoyer dans le Google Sheet', () => {
     const t = ta.value.trim(); if (!t){ showToast('Rien à envoyer : écris ou colle une appréciation.'); return; }
-    const all = loadAppreciations(); const rec = { id: Date.now() + '', eleve: student, date: apprecNow(), texte: t }; all.push(rec); saveAppreciations(all); apprecToSheet(rec);
+    const all = loadAppreciations(); const rec = { id: Date.now() + '', eleve: student, date: apprecNow(), texte: t, periode: livretPeriodLabel() }; all.push(rec); saveAppreciations(all); apprecToSheet(rec);
     ta.value = ''; showToast('Appréciation envoyée dans le Google Sheet.'); renderHist();
   });
   const rd = mk('📥 Lire depuis le Google Sheet', async () => {
     rd.disabled = true; rd.textContent = '⏳ Lecture…';
     try{
       await syncAppreciationsFromSheet();
-      const h = hist(); if (h[0] && !ta.value.trim()) ta.value = h[0].texte;
+      const h = hist(); const cur = h.find(x => x.periode === livretPeriodLabel()) || h[0]; if (cur && !ta.value.trim()) ta.value = cur.texte;
       showToast(h.length ? 'Appréciation lue depuis le Google Sheet.' : 'Aucune appréciation trouvée dans le Google Sheet pour cet élève.');
       renderHist();
     }catch(e){ showToast('⚠️ Lecture impossible : ' + e.message); }
@@ -5403,7 +5436,7 @@ function buildAppreciationPanel(student){
     h.forEach(a => {
       const d = document.createElement('details'); d.style.cssText = 'border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#fff;';
       if (a === h[0]) d.open = true;
-      const sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;font-weight:600;'; sm.textContent = apprecDateLabel(a.date); d.appendChild(sm);
+      const sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;font-weight:600;'; sm.textContent = apprecDateLabel(a.date) + (a.periode ? ' — livret ' + a.periode : ''); d.appendChild(sm);
       const p = document.createElement('div'); p.style.cssText = 'white-space:pre-wrap;margin:6px 0;'; p.textContent = a.texte; d.appendChild(p);
       const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:6px;';
       const b1 = document.createElement('button'); b1.textContent = '📋 Copier'; b1.style.cssText = 'border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;cursor:pointer;'; b1.addEventListener('click', () => safeCopyText(a.texte, 'Appréciation copiée.'));
