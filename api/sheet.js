@@ -36,6 +36,19 @@ function normalizeCell(v){
   return m ? m[1].replace(/""/g, '"') : str;
 }
 
+// Onglets créés automatiquement (avec leur ligne d'en-tête) s'ils n'existent pas encore
+const AUTO_TABS = {
+  'Appréciations': ['ID', 'Date', 'Élève', 'Appréciation', 'Statut', 'Période'],
+  'Livret scolaire': ['Période', 'Élève', 'Genre', 'Domaine', 'Sous-domaine', 'Éléments travaillés', 'Niveau', 'Commentaire', 'Acquis', 'En cours', 'Envoyé le']
+};
+async function ensureTab(sheets, spreadsheetId, tab){
+  if (!tab || !AUTO_TABS[tab]) return;
+  const meta = await sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties.title' });
+  if ((meta.data.sheets || []).some(s => s.properties.title === tab)) return;
+  await sheets.spreadsheets.batchUpdate({ spreadsheetId, requestBody: { requests: [{ addSheet: { properties: { title: tab } } }] } });
+  await sheets.spreadsheets.values.update({ spreadsheetId, range: `${tab}!A1:${String.fromCharCode(64 + AUTO_TABS[tab].length)}1`, valueInputOption: 'RAW', requestBody: { values: [AUTO_TABS[tab]] } });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -50,6 +63,7 @@ module.exports = async (req, res) => {
 
   try{
     const sheets = getSheetsClient();
+    await ensureTab(sheets, sheetId, req.method === 'GET' ? req.query.tab : (req.body || {}).tab);
 
     if (req.method === 'GET'){
       const tab = req.query.tab;
