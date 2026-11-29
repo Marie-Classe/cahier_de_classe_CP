@@ -419,6 +419,13 @@
   .board h5 i{ width:12px; height:12px; border-radius:3px; display:inline-block; }
   .board .it{ padding:4px 0; border-top:1px solid var(--line); line-height:1.25; }
   .livret-grid{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; align-items:stretch; }
+  .livret-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .livret-table{ border-collapse:collapse; width:100%; min-width:900px; font-family:-apple-system,sans-serif; font-size:0.8rem; table-layout:auto; position:static; }
+  .livret-table th, .livret-table td{ border:1px solid var(--line); padding:5px 6px; vertical-align:top; position:static !important; transform:none !important; }
+  .livret-table th{ background:#FAF3E3; font-weight:700; text-align:center; }
+  .livret-table td:first-child{ background:#fff; }
+  .livret-table textarea{ display:block; width:100%; min-width:200px; box-sizing:border-box; min-height:44px; resize:vertical; font:inherit; border:1px solid var(--line); border-radius:6px; padding:4px; }
+  .livret-table td.lv-lvl{ text-align:center; cursor:pointer; width:58px; }
   .suivi-fold{ border:1px solid var(--line); border-radius:12px; background:white; margin:10px 0; }
   .suivi-fold > summary{ cursor:pointer; padding:11px 14px; font-family:-apple-system,sans-serif; font-weight:700; font-size:0.95rem; list-style:none; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
   .suivi-fold > summary::-webkit-details-marker{ display:none; }
@@ -1319,7 +1326,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-27 13h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 06h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -3286,6 +3293,31 @@ async function loadGpt(){
     return true;
   }catch(e){ console.warn('GPT :', e); return false; }
 }
+// ---------- Genre des élèves (F/G lus dans l'onglet « Listbrut » de la feuille source) ----------
+const GENRES_KEY = 'cahier_de_classe_genres_v1';
+let GENRES = {}; try{ GENRES = JSON.parse(localStorage.getItem(GENRES_KEY) || '{}') || {}; }catch(e){}
+function parseGenres(rows){
+  const idx = {}; STUDENTS.forEach(n => { idx[gptNorm(n)] = n; });
+  const out = {};
+  (rows || []).forEach(row => {
+    row = row || [];
+    for (let i = 0; i < row.length; i++){
+      const toks = gptNorm(row[i]).split(/[^a-z0-9]+/).filter(Boolean);
+      const name = toks.map(t => idx[t]).find(Boolean);
+      if (!name || toks.length > 3) continue;
+      const g = row.slice(i + 1).map(c => gptNorm(c)).find(c => /^(f|g|fille|garcon)$/.test(c));
+      if (g){ out[name] = (g === 'f' || g === 'fille') ? 'fille' : 'garçon'; break; }
+    }
+  });
+  return out;
+}
+async function loadGenres(){
+  try{
+    const resp = await fetch(GPT_API_URL + '?tab=Listbrut&_=' + Date.now(), { cache: 'no-store' });
+    const d = await resp.json(); if (!resp.ok) throw new Error(d.error || resp.status);
+    const g = parseGenres(d.rows); if (Object.keys(g).length){ GENRES = g; try{ localStorage.setItem(GENRES_KEY, JSON.stringify(g)); }catch(e){} }
+  }catch(e){ console.warn('Genres :', e); }
+}
 function missionsStudentList(){ return (GPT_LIST && GPT_LIST.length) ? GPT_LIST : STUDENTS.map(n => ({ name: n, groupe: '' })); }
 
 function renderMissions(){
@@ -3793,12 +3825,14 @@ function makeSuiviFold(key, titleText, countText, bodyEl){
 }
 function escHtml(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const CLASSE_ENTIERE = '__CLASSE__';
+const LIVRET_VIEW = '__LIVRET__';
 function populateSuiviSelect(){
   const sel = document.getElementById('suiviStudent');
   sel.innerHTML = '';
   const classOpt = document.createElement('option');
   classOpt.value = CLASSE_ENTIERE; classOpt.textContent = '📊 Classe entière (bilan)';
   sel.appendChild(classOpt);
+  const livOpt = document.createElement('option'); livOpt.value = LIVRET_VIEW; livOpt.textContent = '📄 Livret scolaire (tableau)'; sel.appendChild(livOpt);
   STUDENTS.forEach(name => {
     const opt = document.createElement('option');
     opt.value = name;
@@ -4984,6 +5018,406 @@ function updateStickyHeads(){
 window.addEventListener('scroll', updateStickyHeads, { passive: true });
 window.addEventListener('resize', updateStickyHeads);
 
+// ---------- Livret scolaire (tableau type LSU, pré-rempli d'après les évaluations de l'année) ----------
+const LIVRET_KEY = 'cahier_de_classe_livret_scolaire_v1';
+const LIVRET_DEBUT_MAX = '2026-10-31';   // seules les évaluations commencées en septembre-octobre servent de base (recul suffisant)
+const LIVRET_NIVEAUX = ['Non atteints', 'Partiellement atteints', 'Atteints', 'Dépassés'];
+const LIVRET_STRUCT = [
+  { grp: 'Français', rows: ['Oral', 'Lecture', 'Écriture', 'Vocabulaire', 'Grammaire et orthographe'] },
+  { grp: 'Mathématiques', rows: ['Nombres, calcul et résolution de problèmes', 'Grandeurs et mesures', 'Espace et géométrie', 'Organisation et gestion des données'] },
+  { grp: null, rows: ['Éducation physique et sportive'] },
+  { grp: null, rows: ['Langue vivante 1'] },
+  { grp: 'Questionner le monde', rows: ['Vivant, matière, objets', 'Espace, temps'] },
+  { grp: 'Enseignements artistiques', rows: ['Arts plastiques', 'Éducation musicale'] },
+  { grp: null, rows: ['Enseignement moral et civique'] }
+];
+function loadLivret(){ try{ const o = JSON.parse(localStorage.getItem(LIVRET_KEY) || '{}') || {}; o.students = o.students || {}; o.elements = o.elements || {}; return o; }catch(e){ return { students: {}, elements: {} }; } }
+function saveLivret(o){ try{ localStorage.setItem(LIVRET_KEY, JSON.stringify(o)); }catch(e){} }
+function lsuRowOf(c){
+  const d = String(c.domaine || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  switch (c.discipline){
+    case 'Lecture': return 'Lecture';
+    case 'Graphie': return 'Écriture';
+    case 'Dictée': return 'Grammaire et orthographe';
+    case 'EDL': return /vocab|lexique/.test(d) ? 'Vocabulaire' : 'Grammaire et orthographe';
+    case 'Calcul mental': case 'Problèmes': return 'Nombres, calcul et résolution de problèmes';
+  }
+  switch (bilanDom(c)){
+    case 'Grandeurs et mesures': return 'Grandeurs et mesures';
+    case 'Espace et géométrie': return 'Espace et géométrie';
+    case 'Organisation et gestion de données': return 'Organisation et gestion des données';
+    default: return 'Nombres, calcul et résolution de problèmes';
+  }
+}
+// Les missions (validations par paliers) alimentent aussi le livret : chaque mission est rattachée à une ligne du livret
+function missionRowOf(sk){
+  const l = String(sk.label || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  switch (sk.cat.replace(/[^\p{L} ,]/gu, '').trim()){
+    case 'Lire, Dire, Écrire':
+      if (/comprehension/.test(l)) return 'Lecture';
+      if (/ecriture|redige/.test(l)) return 'Écriture';
+      return 'Oral';
+    case 'Étude de la langue': return /vocabulaire/.test(l) ? 'Vocabulaire' : 'Grammaire et orthographe';
+    case 'Mathématiques':
+      if (/mesure/.test(l)) return 'Grandeurs et mesures';
+      if (/figure/.test(l)) return 'Espace et géométrie';
+      return 'Nombres, calcul et résolution de problèmes';
+    case 'Histoire': case 'Géographie': return 'Espace, temps';
+    case 'Sciences': return 'Vivant, matière, objets';
+    case 'EMC et EVAR': return 'Enseignement moral et civique';
+    case 'Anglais': return 'Langue vivante 1';
+    case 'Arts': return 'Arts plastiques';
+    default: return null; // savoir-être, méthodologie : pris en compte dans l'appréciation générale
+  }
+}
+const cleanMissionLabel = t => String(t || '').replace(/^[^\p{L}]+/u, '').replace(/\.$/, '');
+function missionFraction(name, label){ const r = getMissionRecord(name, label); return (Math.min(r.v1 || 0, 3) + Math.min(r.v2 || 0, 3) + Math.min(r.v3 || 0, 3)) / 9; }
+// Temporisation : une compétence évaluée peu de fois attend moins (seuil = nombre de séances, plafonné à BILAN_SEUIL) et pèse moins
+function livretCompWeights(c){
+  const n = c.mission ? 5 : Math.max(1, c.nDates || (c.dates ? c.dates.size : 1) || 1);
+  return { exp: c.mission ? BILAN_SEUIL : Math.min(BILAN_SEUIL, n), w: Math.min(n, 5) / 5 };
+}
+const livretAcquis = (c, name) => (c.totals[name] || 0) >= (c.mission ? BILAN_SEUIL : Math.min(BILAN_SEUIL, Math.max(2, livretCompWeights(c).exp)));
+// Calcule, pour chaque ligne du livret : compétences retenues, score par élève (0-1) et niveau proposé (0..3)
+function computeLivretBase(){
+  const list = computeBilanClasse().filter(c => STUDENTS.some(n => (c.totals[n] || 0) > 0)); // seulement les compétences réellement notées
+  const rowsData = {};
+  list.forEach(c => {
+    const first = Array.from(c.dates).sort()[0];
+    const r = lsuRowOf(c);
+    (rowsData[r] = rowsData[r] || { all: [], early: [] }).all.push(c);
+    if (first && first <= LIVRET_DEBUT_MAX) rowsData[r].early.push(c);
+  });
+  // missions rattachées aux lignes du livret
+  MISSIONS_SKILLS.forEach(sk => {
+    const row = missionRowOf(sk); if (!row) return;
+    const totals = {}; let any = false;
+    STUDENTS.forEach(n => { const f = missionFraction(n, sk.label); totals[n] = f * BILAN_SEUIL; if (f > 0) any = true; });
+    if (!any) return;
+    const c = { discipline: 'Missions', domaine: sk.cat, titre: sk.label, label: cleanMissionLabel(sk.label), dates: new Set(), totals, mission: true };
+    const rd = (rowsData[row] = rowsData[row] || { all: [], early: [] });
+    rd.all.push(c); rd.early.push(c);
+  });
+  const out = {};
+  Object.entries(rowsData).forEach(([row, d]) => {
+    const comps = d.all;   // toutes les évaluations de l'année, tempérées par le nombre de séances déjà proposées
+    const score = {};
+    STUDENTS.forEach(n => {
+      let sum = 0, wsum = 0;
+      comps.forEach(c => { const k = livretCompWeights(c); sum += k.w * Math.min((c.totals[n] || 0) / k.exp, 1); wsum += k.w; });
+      score[n] = wsum ? sum / wsum : 0;
+    });
+    const sorted = STUDENTS.map(n => score[n]).sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length / 2)];
+    if (med <= 0 && sorted[sorted.length - 1] <= 0) return;
+    const p90 = sorted[Math.floor(sorted.length * 0.9)];
+    const atteintThr = Math.max(0.25, 0.7 * med);
+    const naThr = 0.5 * atteintThr;
+    const level = {};
+    const depass = STUDENTS.filter(n => score[n] >= 0.98 && score[n] >= p90 && med >= 0.4);
+    const depassOk = depass.length <= 3; // « Dépassés » reste exceptionnel : jamais pour une grande partie de la classe
+    STUDENTS.forEach(n => {
+      const x = score[n];
+      level[n] = (depassOk && depass.includes(n)) ? 3 : x >= atteintThr ? 2 : x >= naThr ? 1 : 0;
+    });
+    out[row] = { comps, score, level };
+  });
+  return out;
+}
+// Éléments travaillés : titres des cases colorées (leçon, modelage, entraînement, évaluation) de la période, dans les feuilles de progression
+function livretWindow(){ const o = loadLivret(); return { start: o.periodStart || '2026-09-01', end: fmtDate(new Date()) }; }
+function workedEntries(sheetKey, rowFilter, win, opt){
+  const sh = SUBJECT_DATA[sheetKey]; if (!sh) return [];
+  const out = [];
+  sh.rows.forEach(row => {
+    if (rowFilter && !rowFilter(row)) return;
+    const hit = Object.entries(row.cells || {}).some(([c, cell]) => { const d = sh.date_cols[c]; return cell && cell.c && COLOR_MAP[cell.c] && d && d >= win.start && d <= win.end; });
+    if (!hit) return;
+    const t = String(row.title || '').replace(' 00:00:00', '').trim(); if (!t) return;
+    const titles = (opt && opt.split) ? splitSounds(t) : [t];
+    titles.forEach(tt => out.push({ domain: String(row.domain || '').trim(), title: tt }));
+  });
+  return out;
+}
+function fmtElements(list, grouped, max){
+  max = max || 14;
+  const seen = new Set(), items = [];
+  list.forEach(e => { const k = e.domain + '|' + e.title; if (!seen.has(k)){ seen.add(k); items.push(e); } });
+  const cut = items.length > max;
+  const use = items.slice(0, max);
+  if (!grouped) return use.map(e => e.title).join(', ') + (cut ? '…' : '');
+  const groups = new Map();
+  use.forEach(e => { const g = e.domain || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e.title); });
+  return Array.from(groups.entries()).map(([g, ts]) => (g ? g + ' : ' : '') + ts.join(', ')).join(' ; ') + (cut ? '…' : '');
+}
+function livretSuggest(row){
+  const win = livretWindow();
+  const fm = (disc, split) => workedEntries('Français-Maths', r => frMathsDisciplineFor(r) === disc, win, { split });
+  const theme = (re, sheet) => workedEntries(sheet, r => re.test(String(r.domain || '') + ' ' + String(r.title || '')), win);
+  switch (row){
+    case 'Oral': return fmtElements(workedEntries('Oral', null, win), true);
+    case 'Lecture': return fmtElements([...fm('Lecture', true), ...workedEntries('Compréhension', null, win).map(e => ({ domain: '', title: e.title }))], false);
+    case 'Écriture': return fmtElements([...fm('Graphie', true), ...workedEntries('Rédaction', null, win).map(e => ({ domain: '', title: e.title }))], false);
+    case 'Vocabulaire': return fmtElements(workedEntries('EDL', r => /vocab|lexique/i.test(r.domain || ''), win).concat(fm('EDL').filter(e => /vocab|lexique|mot/i.test(e.domain + ' ' + e.title))), false);
+    case 'Grammaire et orthographe': return fmtElements(fm('EDL').filter(e => !/vocab|lexique/i.test(e.domain)), false);
+    case 'Nombres, calcul et résolution de problèmes':
+    case 'Grandeurs et mesures':
+    case 'Espace et géométrie':
+    case 'Organisation et gestion des données': {
+      // la colonne « domaine » des feuilles de maths n'est pas fiable : on classe d'après le code/le mot du titre (N, C, P, M, G, D)
+      const cat = t => /\bM\d|longueur|masse|capacit|mesur|monnaie|dur[ée]e|G&M|heure|calendrier/i.test(t) ? 'Grandeurs et mesures'
+        : /\bG\d|g[ée]om|forme|solide|d[ée]placement|rep[ée]rage|quadrillage/i.test(t) ? 'Espace et géométrie'
+        : /\bD\d|donn[ée]es|tableau|graphique/i.test(t) ? 'Organisation et gestion des données' : 'Nombres, calcul et résolution de problèmes';
+      const all = [...workedEntries('Maths', null, win), ...fm('Maths'), ...fm('Calcul mental'), ...fm('Problèmes'), ...workedEntries('Calcul mental', null, win), ...workedEntries('Problèmes', r => !/^\d{4}-/.test(r.title), win)];
+      return fmtElements(all.map(e => ({ domain: '', title: e.title })).filter(e => cat(e.title) === row), false);
+    }
+    case 'Langue vivante 1': return fmtElements(workedEntries('Anglais', r => !/^\d+-\d+/.test(r.title) || true, win).map(e => ({ domain: '', title: (e.domain && /s[ée]quence/i.test(e.domain) ? e.domain.replace(/\s*\n\s*/g, ' — ') : e.title) })), false, 8);
+    case 'Vivant, matière, objets': return fmtElements(theme(/vivant|corps|plante|animal|eau|air|mat[ée]riau|bois|sant[ée]|dormir|grandi|naissent|objet/i, 'HGScEmcEvar').map(e => ({ domain: '', title: e.domain || e.title })), false);
+    case 'Espace, temps': return fmtElements(theme(/jour|semaine|temps|pass[ée]|futur|ann[ée]e|saison|quartier|lieu|transport|espace|classe|[ée]cole|repér/i, 'HGScEmcEvar').filter(e => !/r[èe]gle|conflit|d[ée]l[ée]gu|[ée]motion|coop/i.test(e.domain + e.title)).map(e => ({ domain: '', title: e.domain || e.title })), false);
+    case 'Arts plastiques': return fmtElements(workedEntries('Art', null, win), false);
+    case 'Éducation musicale': return fmtElements(workedEntries('Ed° musicale', r => !/^[ée]valuation$/i.test(r.title || ''), win), false);
+    case 'Enseignement moral et civique': return fmtElements(theme(/r[èe]gle|vivre ensemble|conflit|d[ée]l[ée]gu|[ée]motion|coop|mon corps m'appartient|respect/i, 'HGScEmcEvar').map(e => ({ domain: '', title: e.domain || e.title })), false);
+    default: return '';
+  }
+}
+function livretElements(base, row){
+  const o = loadLivret();
+  if (o.elements[row] != null) return o.elements[row];
+  const sg = livretSuggest(row);
+  if (sg) return sg;
+  const b = base[row]; if (!b) return '';
+  const labels = b.comps.map(c => String(c.label || c.titre).replace(/ \(écrite\)$/, '')).filter((t, i, a) => t && a.indexOf(t) === i);
+  return labels.slice(0, 8).join(', ') + (labels.length > 8 ? '…' : '');
+}
+// Commentaire encourageant (sans pronom : le genre n'est pas connu dans l'appli)
+function livretComment(base, name, grpRows, grp){
+  const parts = [];
+  const strong = [], going = [];
+  grpRows.forEach(row => {
+    const b = base[row]; if (!b) return;
+    b.comps.forEach(c => {
+      const t = c.totals[name] || 0; const lab = String(c.label || c.titre).replace(/ \(écrite\)$/, '');
+      if (livretAcquis(c, name)) strong.push({ lab, row }); else if (t >= 1) going.push({ lab, row });
+    });
+  });
+  const rowsWith = grpRows.filter(r => base[r]);
+  if (!rowsWith.length) return '';
+  const avg = rowsWith.reduce((a, r) => a + base[r].score[name], 0) / rowsWith.length;
+  const lvl = avg >= 0.7 ? 'Très bon début d\'année' : avg >= 0.4 ? 'Un début d\'année positif' : 'Un début d\'année où les apprentissages se mettent en place';
+  parts.push(`${lvl} en ${grp.toLowerCase()} pour ${name}.`);
+  const pick = (arr, n) => arr.map(x => x.lab).filter((t, i, a) => a.indexOf(t) === i).slice(0, n);
+  if (strong.length) parts.push(`Acquis : ${pick(strong, 4).join(', ')}.`);
+  if (going.length) parts.push(`En cours d'acquisition : ${pick(going, 3).join(', ')}.`);
+  parts.push(avg >= 0.7 ? 'Poursuivre sur cette lancée.' : 'Les efforts et la régularité portent leurs fruits : continuer à s\'entraîner.');
+  return parts.join(' ');
+}
+function livretLevelFor(base, o, name, row){
+  const ov = o.students[name] && o.students[name].levels && o.students[name].levels[row];
+  if (ov != null) return ov;                 // -1 = volontairement vide
+  return base[row] ? base[row].level[name] : -1;
+}
+function livretBuildHtml(name, base){
+  const o = loadLivret();
+  const cell = 'border:1px solid #999;padding:4px 6px;vertical-align:top;font-size:11pt;';
+  let h = `<table style="border-collapse:collapse;width:100%;"><tr><th style="${cell}" colspan="2">DOMAINES D'ENSEIGNEMENT</th><th style="${cell}">PRINCIPAUX ÉLÉMENTS DU PROGRAMME TRAVAILLÉS DURANT LA PÉRIODE</th><th style="${cell}">ACQUISITIONS, PROGRÈS ET DIFFICULTÉS ÉVENTUELLES</th>${LIVRET_NIVEAUX.map(n => `<th style="${cell}">${n.toUpperCase()}</th>`).join('')}</tr>`;
+  let text = ['Domaine', 'Éléments travaillés', 'Acquisitions, progrès et difficultés', ...LIVRET_NIVEAUX].join('\t') + '\n';
+  LIVRET_STRUCT.forEach(g => {
+    const comment = (o.students[name] && o.students[name].comments && o.students[name].comments[g.rows[0]] != null) ? o.students[name].comments[g.rows[0]] : (g.grp ? livretComment(base, name, g.rows, g.grp) : '');
+    g.rows.forEach((row, i) => {
+      const lvl = livretLevelFor(base, o, name, row);
+      h += '<tr>' + (g.grp ? (i === 0 ? `<td style="${cell}" rowspan="${g.rows.length}"><b>${hwEsc(g.grp)}</b></td>` : '') + `<td style="${cell}">${hwEsc(row)}</td>` : `<td style="${cell}" colspan="2">${hwEsc(row)}</td>`)
+        + `<td style="${cell}">${hwEsc(livretElements(base, row))}</td>`
+        + (!g.grp || i === 0 ? `<td style="${cell}" ${g.grp ? `rowspan="${g.rows.length}"` : ''}>${hwEsc(comment)}</td>` : '')
+        + LIVRET_NIVEAUX.map((_, k) => `<td style="${cell}text-align:center;">${lvl === k ? '✔' : ''}</td>`).join('') + '</tr>';
+      text += [row, livretElements(base, row), (!g.grp || i === 0) ? comment.replace(/\n/g, ' ') : '', ...LIVRET_NIVEAUX.map((_, k) => lvl === k ? 'X' : '')].join('\t') + '\n';
+    });
+  });
+  return { html: h + '</table>', text };
+}
+function copyRichHtml(html, text, msg){
+  const done = () => showToast(msg || 'Copié.');
+  const fallback = () => {
+    try{
+      const div = document.createElement('div'); div.contentEditable = 'true'; div.style.cssText = 'position:fixed;left:-9999px;top:0;'; div.innerHTML = html; document.body.appendChild(div);
+      const r = document.createRange(); r.selectNodeContents(div); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      const ok = document.execCommand('copy'); sel.removeAllRanges(); div.remove();
+      if (ok) done(); else safeCopyText(text, 'Copié en texte simple (tabulations).');
+    }catch(e){ safeCopyText(text, 'Copié en texte simple (tabulations).'); }
+  };
+  try{ if (navigator.clipboard && window.ClipboardItem){ navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, fallback); return; } }catch(e){}
+  fallback();
+}
+let livretStudent = null;
+function renderLivretScolaire(container){
+  if (!livretStudent || !STUDENTS.includes(livretStudent)) livretStudent = STUDENTS[0];
+  const base = computeLivretBase();
+  const name = livretStudent;
+  const o = loadLivret();
+  o.students[name] = o.students[name] || {}; const st = o.students[name]; st.levels = st.levels || {}; st.comments = st.comments || {};
+
+  const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-family:-apple-system,sans-serif;font-size:0.85rem;';
+  const mkBtn = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:1px solid var(--ink);background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;'; b.addEventListener('click', fn); return b; };
+  const go = d => { const i = STUDENTS.indexOf(name); livretStudent = STUDENTS[(i + d + STUDENTS.length) % STUDENTS.length]; renderSuivi(); };
+  bar.appendChild(mkBtn('←', () => go(-1)));
+  const sel = document.createElement('select'); sel.className = 'suivi-select'; sel.style.minWidth = '150px';
+  STUDENTS.forEach(n => { const op = document.createElement('option'); op.value = n; op.textContent = n; if (n === name) op.selected = true; sel.appendChild(op); });
+  sel.addEventListener('change', () => { livretStudent = sel.value; renderSuivi(); });
+  bar.appendChild(sel);
+  bar.appendChild(mkBtn('→', () => go(1)));
+  bar.appendChild(mkBtn('📋 Copier le tableau', () => { const { html, text } = livretBuildHtml(name, base); copyRichHtml(html, text, 'Tableau copié — colle-le dans ton document ou le LSU.'); }));
+  bar.appendChild(mkBtn('↺ Recalculer', () => { st.levels = {}; st.comments = {}; o.elements = {}; saveLivret(o); renderSuivi(); }));
+  const per = document.createElement('label'); per.style.cssText = 'display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--ink-soft);';
+  per.appendChild(document.createTextNode('Période depuis le '));
+  const pin = document.createElement('input'); pin.type = 'date'; pin.value = o.periodStart || '2026-09-01'; pin.style.cssText = 'border:1px solid var(--line);border-radius:6px;padding:4px;font:inherit;';
+  pin.addEventListener('change', () => { o.periodStart = pin.value || '2026-09-01'; o.elements = {}; saveLivret(o); renderSuivi(); });
+  per.appendChild(pin); bar.appendChild(per);
+  container.appendChild(bar);
+
+  const note = document.createElement('div'); note.className = 'empty-note'; note.style.margin = '0 0 10px';
+  note.textContent = `Proposition calculée d'après toutes les évaluations de l'année, tempérées par le nombre de séances déjà proposées (une compétence peu évaluée pèse moins et exige moins), puis comparées au reste de la classe (barème bienveillant ; « Dépassés » très rare). Touche une case de niveau pour la changer, modifie les textes à la main : tout est enregistré. Les validations des missions comptent aussi (par exemple « Présenter clairement un travail » pour l'oral, « Respecter les autres » pour l'EMC). La colonne « Éléments travaillés » est suggérée d'après tes progressions (cases colorées de la période). Les niveaux restent à remplir pour les matières non évaluées dans l'appli (EPS, langue vivante, QLM, arts, EMC, oral, vocabulaire).`;
+  container.appendChild(note);
+
+  const wrap = document.createElement('div'); wrap.className = 'livret-wrap';
+  const tbl = document.createElement('table'); tbl.className = 'livret-table';
+  const hr = document.createElement('tr');
+  ['Domaines', '', 'Éléments travaillés', 'Acquisitions, progrès et difficultés', ...LIVRET_NIVEAUX.map(n => n.replace(' atteints', ' att.'))].forEach((t, i) => { if (i === 1) return; const th = document.createElement('th'); th.textContent = t; if (i === 0) th.colSpan = 2; hr.appendChild(th); });
+  const thead = document.createElement('thead'); thead.appendChild(hr); tbl.appendChild(thead);
+  const tb = document.createElement('tbody');
+  const mkEdit = (val, onChange, rows) => { const ta = document.createElement('textarea'); ta.value = val; ta.rows = rows || 3; ta.addEventListener('change', () => { onChange(ta.value); saveLivret(o); }); return ta; };
+  LIVRET_STRUCT.forEach(g => {
+    g.rows.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      if (g.grp){
+        if (i === 0){ const td = document.createElement('td'); td.rowSpan = g.rows.length; td.textContent = g.grp; td.style.cssText = 'font-weight:700;'; tr.appendChild(td); }
+        const td2 = document.createElement('td'); td2.textContent = row; tr.appendChild(td2);
+      } else { const td = document.createElement('td'); td.colSpan = 2; td.textContent = row; td.style.fontWeight = '700'; tr.appendChild(td); }
+      const tdE = document.createElement('td'); tdE.appendChild(mkEdit(livretElements(base, row), v => { o.elements[row] = v; }, 2)); tr.appendChild(tdE);
+      if (!g.grp || i === 0){
+        const tdC = document.createElement('td'); if (g.grp) tdC.rowSpan = g.rows.length;
+        const key = g.rows[0];
+        const val = st.comments[key] != null ? st.comments[key] : (g.grp ? livretComment(base, name, g.rows, g.grp) : '');
+        tdC.appendChild(mkEdit(val, v => { st.comments[key] = v; }, g.grp ? Math.max(5, g.rows.length * 2) : 3));
+        tr.appendChild(tdC);
+      }
+      const lvl = livretLevelFor(base, o, name, row);
+      LIVRET_NIVEAUX.forEach((nv, k) => {
+        const td = document.createElement('td'); td.className = 'lv-lvl'; td.style.cssText = (lvl === k ? 'background:#C8E6C9;font-weight:800;' : '');
+        td.textContent = lvl === k ? '✔' : '';
+        td.title = nv;
+        td.addEventListener('click', () => { st.levels[row] = (lvl === k) ? -1 : k; saveLivret(o); renderSuivi(); });
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  });
+  tbl.appendChild(tb); wrap.appendChild(tbl); container.appendChild(wrap);
+  const ah = document.createElement('div'); ah.style.cssText = 'font-family:-apple-system,sans-serif;font-weight:700;margin:16px 0 6px;'; ah.textContent = `Appréciation générale — ${name}`; container.appendChild(ah);
+  container.appendChild(buildAppreciationPanel(name));
+}
+
+// ---------- Appréciations générales (générées par l'IA, historique conservé) ----------
+const APPREC_KEY = 'cahier_de_classe_appreciations_v1';
+const APPREC_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/appreciation';
+function loadAppreciations(){ try{ return JSON.parse(localStorage.getItem(APPREC_KEY) || '[]') || []; }catch(e){ return []; } }
+function saveAppreciations(a){ try{ localStorage.setItem(APPREC_KEY, JSON.stringify(a)); }catch(e){} }
+// Les appréciations vivent dans l'onglet « Appréciations » du Google Sheet (créé automatiquement) : [ID, Date, Élève, Appréciation, Statut]
+function apprecToSheet(a){ debouncedSheetSaveRow('Apprec|' + a.id, 'Appréciations', [a.id, a.date, a.eleve, a.texte, a.deleted ? 'supprimée' : ''], [0]); }
+async function syncAppreciationsFromSheet(){
+  const rows = await sheetGetRows('Appréciations');
+  if (rows === null) return;
+  const local = loadAppreciations(); const byId = new Map(local.map(a => [a.id, a]));
+  const inSheet = new Set();
+  rows.slice(1).forEach(r => {
+    const [id, date, eleve, texte, statut] = r; if (!id || !eleve) return;
+    inSheet.add(id);
+    const deleted = /supprim/i.test(statut || '');
+    const ex = byId.get(id);
+    if (ex){ ex.deleted = deleted; if (texte != null) ex.texte = texte; }
+    else { const a = { id, eleve, date: String(date || ''), texte: texte || '', deleted }; local.push(a); byId.set(id, a); }
+  });
+  saveAppreciations(local);
+  local.forEach(a => { if (!inSheet.has(a.id)) apprecToSheet(a); });   // envoie ce qui n'était pas encore dans le Sheet
+}
+function apprecNow(){ const d = new Date(); return fmtDate(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function apprecDateLabel(stamp){ const d = String(stamp).slice(0, 10); return dayLabelFr(d) + ' · ' + String(stamp).slice(11); }
+function apprecPayload(student, precedente){
+  const base = computeLivretBase();
+  const evaluations = [];
+  Object.entries(base).forEach(([row, b]) => {
+    const acquis = [], enCours = [];
+    b.comps.forEach(c => { const t = c.totals[student] || 0; const lab = String(c.label || c.titre).replace(/ \(écrite\)$/, ''); if (livretAcquis(c, student)) acquis.push(lab); else if (t >= 1) enCours.push(lab); });
+    evaluations.push({ domaine: row, niveau: LIVRET_NIVEAUX[livretLevelFor(base, loadLivret(), student, row)] || LIVRET_NIVEAUX[b.level[student]], acquis: acquis.slice(0, 8), enCours: enCours.slice(0, 6) });
+  });
+  const observations = loadObsStore().filter(o => o.eleve === student).sort((a, b) => b.date.localeCompare(a.date)).map(o => ({ date: o.date, texte: o.texte }));
+  const mcat = new Map();
+  MISSIONS_SKILLS.forEach(sk => {
+    const rec = getMissionRecord(student, sk.label); const f = missionFraction(student, sk.label);
+    if (f <= 0) return;
+    const k = sk.cat.replace(/[^\p{L} ,]/gu, '').trim();
+    if (!mcat.has(k)) mcat.set(k, { categorie: k, acquises: [], enCours: [] });
+    (missionAcquise(rec) ? mcat.get(k).acquises : mcat.get(k).enCours).push(cleanMissionLabel(sk.label));
+  });
+  const missions = Array.from(mcat.values());
+  return { eleve: student, genre: GENRES[student] || '', date: fmtDate(new Date()), evaluations, observations, missions, precedente: precedente || '' };
+}
+function buildAppreciationPanel(student){
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'font-family:-apple-system,sans-serif;font-size:0.85rem;';
+  const hist = () => loadAppreciations().filter(a => a.eleve === student && !a.deleted).sort((a, b) => b.date.localeCompare(a.date));
+  const last = hist()[0];
+
+  const info = document.createElement('div'); info.className = 'empty-note'; info.style.margin = '0 0 8px';
+  info.textContent = last ? `La génération tient compte des évaluations, des observations et de l'appréciation précédente (${apprecDateLabel(last.date)}).` : "La génération tient compte des évaluations et des observations de l'élève (pas encore d'appréciation précédente). Elles sont enregistrées dans le Google Sheet (onglet « Appréciations »).";
+  wrap.appendChild(info);
+
+  const ta = document.createElement('textarea'); ta.rows = 6; ta.placeholder = "Appuie sur « Générer » : l'appréciation proposée apparaît ici, tu peux la corriger avant de l'enregistrer.";
+  ta.style.cssText = 'width:100%;box-sizing:border-box;font:inherit;font-size:0.9rem;border:1px solid var(--line);border-radius:8px;padding:8px;';
+  wrap.appendChild(ta);
+
+  const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;';
+  const mk = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:1px solid var(--ink);background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;'; b.addEventListener('click', fn); row.appendChild(b); return b; };
+  const gen = mk('✨ Générer une appréciation', async () => {
+    gen.disabled = true; gen.textContent = '⏳ Génération…';
+    try{
+      const resp = await fetch(APPREC_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(apprecPayload(student, (hist()[0] || {}).texte)) });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) showToast('⚠️ Génération impossible : ' + (data.error || resp.status));
+      else { ta.value = data.appreciation || ''; showToast('Appréciation proposée : relis-la, corrige si besoin, puis enregistre.'); }
+    }catch(e){ showToast('⚠️ Génération impossible (hors-ligne ?) : ' + e.message); }
+    finally{ gen.disabled = false; gen.textContent = '✨ Générer une appréciation'; }
+  });
+  mk('💾 Enregistrer dans l\'historique', () => {
+    const t = ta.value.trim(); if (!t){ showToast('Rien à enregistrer.'); return; }
+    const all = loadAppreciations(); const rec = { id: Date.now() + '', eleve: student, date: apprecNow(), texte: t }; all.push(rec); saveAppreciations(all); apprecToSheet(rec);
+    ta.value = ''; showToast('Appréciation enregistrée.'); renderHist();
+  });
+  mk('📋 Copier', () => { if (ta.value.trim()) safeCopyText(ta.value.trim(), 'Appréciation copiée.'); });
+  wrap.appendChild(row);
+
+  const histBox = document.createElement('div');
+  wrap.appendChild(histBox);
+  function renderHist(){
+    histBox.innerHTML = '';
+    const h = hist();
+    const t = document.createElement('div'); t.style.cssText = 'font-weight:700;margin:10px 0 4px;'; t.textContent = `Historique (${h.length})`; histBox.appendChild(t);
+    if (!h.length){ const n = document.createElement('div'); n.className = 'empty-note'; n.textContent = 'Aucune appréciation enregistrée pour le moment.'; histBox.appendChild(n); return; }
+    h.forEach(a => {
+      const d = document.createElement('details'); d.style.cssText = 'border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#fff;';
+      if (a === h[0]) d.open = true;
+      const sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;font-weight:600;'; sm.textContent = apprecDateLabel(a.date); d.appendChild(sm);
+      const p = document.createElement('div'); p.style.cssText = 'white-space:pre-wrap;margin:6px 0;'; p.textContent = a.texte; d.appendChild(p);
+      const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:6px;';
+      const b1 = document.createElement('button'); b1.textContent = '📋 Copier'; b1.style.cssText = 'border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;cursor:pointer;'; b1.addEventListener('click', () => safeCopyText(a.texte, 'Appréciation copiée.'));
+      const b2 = document.createElement('button'); b2.textContent = '✏️ Reprendre'; b2.style.cssText = b1.style.cssText; b2.addEventListener('click', () => { ta.value = a.texte; ta.focus(); });
+      const b3 = document.createElement('button'); b3.textContent = '🗑'; b3.style.cssText = b1.style.cssText; b3.addEventListener('click', () => { if (!window.confirm('Supprimer cette appréciation ?')) return; const all = loadAppreciations(); const x = all.find(z => z.id === a.id); if (x){ x.deleted = true; saveAppreciations(all); apprecToSheet(x); } renderHist(); });
+      r.appendChild(b1); r.appendChild(b2); r.appendChild(b3); d.appendChild(r);
+      histBox.appendChild(d);
+    });
+  }
+  renderHist();
+  return wrap;
+}
+
 function renderSuivi(){
   const sel = document.getElementById('suiviStudent');
   const student = sel.value;
@@ -4992,6 +5426,7 @@ function renderSuivi(){
 
   const filtersBar = document.getElementById('suiviFilters');
   if (student !== CLASSE_ENTIERE) bilanDrill = null;
+  if (student === LIVRET_VIEW){ filtersBar.style.display = 'none'; renderLivretScolaire(container); return; }
   if (student === CLASSE_ENTIERE){
     filtersBar.style.display = 'none';
     renderBilanClasse(container);
@@ -5018,6 +5453,8 @@ function renderSuivi(){
     const rdvCount = loadRdvStore().filter(r => r.eleve === student).length;
     { const acq = buildStudentAcquis(student);
       container.appendChild(makeSuiviFold('acquis', '🎯 Acquis par sous-domaine', acq.total ? `${acq.mastered}/${acq.total} maîtrisées` : 'aucune évaluation', acq.el)); }
+    { const nA = loadAppreciations().filter(a => a.eleve === student && !a.deleted).length;
+      container.appendChild(makeSuiviFold('apprec', '📝 Appréciations', nA ? `${nA} enregistrée${nA > 1 ? 's' : ''}` : 'aucune', buildAppreciationPanel(student))); }
     container.appendChild(makeSuiviFold('rdv', '📅 Rendez-vous parents', rdvCount ? `${rdvCount} rendez-vous` : 'aucun', rdvBlock));
 
     // ---- Missions (lecture seule ici ; modifiable dans l'onglet Missions) ----
@@ -6917,7 +7354,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       refreshProgressionData().then(ok => { if (ok) renderEvaluations(document.getElementById('evalDate').value); });
     }
     if (btn.dataset.tab === 'suivi'){
-      Promise.all([syncEvalFromSheet(), syncComportFromSheet(), syncObsFromSheet(), syncMissionsFromSheet(), syncRdvFromSheet()]).then(renderSuivi);
+      Promise.all([syncEvalFromSheet(), syncComportFromSheet(), syncObsFromSheet(), syncMissionsFromSheet(), syncRdvFromSheet(), syncAppreciationsFromSheet(), loadGenres()]).then(renderSuivi);
       renderSuivi();
     }
     if (btn.dataset.tab === 'observations'){
