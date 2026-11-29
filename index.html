@@ -1326,7 +1326,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 06h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 11h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -5367,31 +5367,30 @@ function buildAppreciationPanel(student){
   const last = hist()[0];
 
   const info = document.createElement('div'); info.className = 'empty-note'; info.style.margin = '0 0 8px';
-  info.textContent = last ? `La génération tient compte des évaluations, des observations et de l'appréciation précédente (${apprecDateLabel(last.date)}).` : "La génération tient compte des évaluations et des observations de l'élève (pas encore d'appréciation précédente). Elles sont enregistrées dans le Google Sheet (onglet « Appréciations »).";
+  info.textContent = "Écris ou colle l'appréciation ci-dessous, puis envoie-la dans le Google Sheet (onglet « Appréciations »). Pour la relire depuis n'importe quel appareil, utilise « Lire depuis le Google Sheet »." + (last ? ` Dernière appréciation : ${apprecDateLabel(last.date)}.` : '');
   wrap.appendChild(info);
 
-  const ta = document.createElement('textarea'); ta.rows = 6; ta.placeholder = "Appuie sur « Générer » : l'appréciation proposée apparaît ici, tu peux la corriger avant de l'enregistrer.";
+  const ta = document.createElement('textarea'); ta.rows = 6; ta.placeholder = "Appréciation de " + student + "…";
   ta.style.cssText = 'width:100%;box-sizing:border-box;font:inherit;font-size:0.9rem;border:1px solid var(--line);border-radius:8px;padding:8px;';
   wrap.appendChild(ta);
 
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;';
   const mk = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:1px solid var(--ink);background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;'; b.addEventListener('click', fn); row.appendChild(b); return b; };
-  const gen = mk('✨ Générer une appréciation', async () => {
-    gen.disabled = true; gen.textContent = '⏳ Génération…';
-    try{
-      const resp = await fetch(APPREC_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(apprecPayload(student, (hist()[0] || {}).texte)) });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) showToast('⚠️ Génération impossible : ' + (data.error || resp.status));
-      else { ta.value = data.appreciation || ''; showToast('Appréciation proposée : relis-la, corrige si besoin, puis enregistre.'); }
-    }catch(e){ showToast('⚠️ Génération impossible (hors-ligne ?) : ' + e.message); }
-    finally{ gen.disabled = false; gen.textContent = '✨ Générer une appréciation'; }
-  });
-  mk('💾 Enregistrer dans l\'historique', () => {
-    const t = ta.value.trim(); if (!t){ showToast('Rien à enregistrer.'); return; }
+  mk('📤 Envoyer dans le Google Sheet', () => {
+    const t = ta.value.trim(); if (!t){ showToast('Rien à envoyer : écris ou colle une appréciation.'); return; }
     const all = loadAppreciations(); const rec = { id: Date.now() + '', eleve: student, date: apprecNow(), texte: t }; all.push(rec); saveAppreciations(all); apprecToSheet(rec);
-    ta.value = ''; showToast('Appréciation enregistrée.'); renderHist();
+    ta.value = ''; showToast('Appréciation envoyée dans le Google Sheet.'); renderHist();
   });
-  mk('📋 Copier', () => { if (ta.value.trim()) safeCopyText(ta.value.trim(), 'Appréciation copiée.'); });
+  const rd = mk('📥 Lire depuis le Google Sheet', async () => {
+    rd.disabled = true; rd.textContent = '⏳ Lecture…';
+    try{
+      await syncAppreciationsFromSheet();
+      const h = hist(); if (h[0] && !ta.value.trim()) ta.value = h[0].texte;
+      showToast(h.length ? 'Appréciation lue depuis le Google Sheet.' : 'Aucune appréciation trouvée dans le Google Sheet pour cet élève.');
+      renderHist();
+    }catch(e){ showToast('⚠️ Lecture impossible : ' + e.message); }
+    finally{ rd.disabled = false; rd.textContent = '📥 Lire depuis le Google Sheet'; }
+  });
   wrap.appendChild(row);
 
   const histBox = document.createElement('div');
