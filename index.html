@@ -1326,7 +1326,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 12h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 21h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -4318,6 +4318,12 @@ function livretColumns(subjectKey){
       if (cols.length) return cols;
     }
   }
+  if (subjectKey === 'Calcul mental'){
+    // La feuille répète le même exercice sur plusieurs lignes (variantes, consignes en colonne B) : une seule case par exercice, sous une seule rubrique
+    const seen = new Set(), cols = [];
+    rows.forEach(r => { const t = clean(r.title); if (!t || seen.has(t)) return; seen.add(t); cols.push(mk(r, { domaine: 'Calcul mental' })); });
+    return cols;
+  }
   return rows.map(r => mk(r));
 }
 // Couleur du compteur : 1 rouge, 2 orange, 3 jaune, 4 vert clair, 5 vert moyen, 6-8 vert foncé, 9-12 bleu clair, 13+ bleu moyen
@@ -5355,24 +5361,41 @@ function loadAppreciations(){ try{ return JSON.parse(localStorage.getItem(APPREC
 function saveAppreciations(a){ try{ localStorage.setItem(APPREC_KEY, JSON.stringify(a)); }catch(e){} }
 // Les appréciations vivent dans l'onglet « Appréciations » du Google Sheet (créé automatiquement) : [ID, Date, Élève, Appréciation, Statut]
 function apprecToSheet(a){ debouncedSheetSaveRow('Apprec|' + a.id, 'Appréciations', [a.id, a.date, a.eleve, a.texte, a.deleted ? 'supprimée' : '', a.periode || ''], [0]); }
+// Lecture tolérante : date « 09/11/2026 » ou ISO, ID absent ou numérique, prénom éventuellement suivi d'un nom, colonne Statut vide = active
+function apprecNormDate(d){
+  d = String(d == null ? '' : d).trim();
+  let m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')} ${(m[4] || '00').padStart(2, '0')}:${m[5] || '00'}`;
+  m = d.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if (m) return `${m[1]} ${(m[2] || '00').padStart(2, '0')}:${m[3] || '00'}`;
+  return fmtDate(new Date()) + ' 00:00';
+}
+function apprecStudentOf(v){
+  const idx = {}; STUDENTS.forEach(n => { idx[gptNorm(n)] = n; });
+  const toks = gptNorm(v).split(/[^a-z0-9]+/).filter(Boolean);
+  return toks.map(t => idx[t]).find(Boolean) || null;
+}
 async function syncAppreciationsFromSheet(){
   const rows = await sheetGetRows('Appréciations');
   if (rows === null) return;
   const local = loadAppreciations(); const byId = new Map(local.map(a => [a.id, a]));
   const inSheet = new Set();
-  rows.slice(1).forEach(r => {
-    const [id, date, eleve, texte, statut, periode] = r; if (!id || !eleve) return;
+  rows.slice(1).forEach((r, i) => {
+    const eleve = apprecStudentOf(r[2]); const texte = String(r[3] == null ? '' : r[3]).trim();
+    if (!eleve || !texte) return;
+    const id = String(r[0] == null || String(r[0]).trim() === '' ? 'ligne' + (i + 2) : r[0]).trim();
     inSheet.add(id);
-    const deleted = /supprim/i.test(statut || '');
+    const deleted = /supprim/i.test(String(r[4] || ''));
+    const periode = String(r[5] || '').trim();
     const ex = byId.get(id);
-    if (ex){ ex.deleted = deleted; if (texte != null) ex.texte = texte; if (periode) ex.periode = periode; }
-    else { const a = { id, eleve, date: String(date || ''), texte: texte || '', deleted, periode: periode || '' }; local.push(a); byId.set(id, a); }
+    if (ex){ ex.eleve = eleve; ex.texte = texte; ex.deleted = deleted; ex.date = apprecNormDate(r[1]); if (periode) ex.periode = periode; }
+    else { const a = { id, eleve, date: apprecNormDate(r[1]), texte, deleted, periode }; local.push(a); byId.set(id, a); }
   });
   saveAppreciations(local);
-  local.forEach(a => { if (!inSheet.has(a.id)) apprecToSheet(a); });   // envoie ce qui n'était pas encore dans le Sheet
+  local.forEach(a => { if (!inSheet.has(a.id) && !String(a.id).startsWith('ligne')) apprecToSheet(a); });   // envoie ce qui n'était pas encore dans le Sheet
 }
 function apprecNow(){ const d = new Date(); return fmtDate(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-function apprecDateLabel(stamp){ const d = String(stamp).slice(0, 10); return dayLabelFr(d) + ' · ' + String(stamp).slice(11); }
+function apprecDateLabel(stamp){ const d = String(stamp).slice(0, 10); let l = d; try{ if (/^\d{4}-\d{2}-\d{2}$/.test(d)) l = dayLabelFr(d); }catch(e){} const h = String(stamp).slice(11); return l + (h && h !== '00:00' ? ' · ' + h : ''); }
 function apprecPayload(student, precedente){
   const base = computeLivretBase();
   const evaluations = [];
