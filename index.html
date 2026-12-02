@@ -1410,7 +1410,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 15h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 16h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2736,7 +2736,10 @@ function hwDefaultRows(due){
   else rows.push(dRow('Dictée de syllabes', hwDicteeCol(due, 0, 'syllabes')));                      // vendredi : semaine en cours
   if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
   // Facultatif : travail d'il y a 4 semaines dans Français-Maths, sauf la lecture
-  const fac = hwFmOn(addDays(L, -28), ['Maths', 'Calcul mental', 'Problèmes', 'EDL', 'Graphie']);
+  // Facultatif : leçons de l'onglet Maths d'il y a 4 semaines + EDL de Français-Maths
+  const L4 = addDays(L, -28);
+  const facMaths = getExactColoredEntries('Maths', L4, LECON_COLOR_HEX).map(e => String(e.title).trim()).filter(Boolean);
+  const fac = facMaths.concat(hwFmOn(L4, ['EDL'])).filter((t, i, a) => a.indexOf(t) === i);
   rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Revoir le travail d\'il y a 4 semaines : ' + fac.join(', ') : '' });
   return rows;
 }
