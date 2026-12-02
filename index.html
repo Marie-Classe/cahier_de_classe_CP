@@ -1414,7 +1414,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 22h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 23h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2764,6 +2764,11 @@ function hwDefaultRows(due){
   else if (wd === 'mardi') rows.push(dRow('Dictée (entraînement 4)', hwDicteeWeek(due, 'E4')));
   else if (wd === 'jeudi') rows.push(dRow('Dictée (entraînement 1)', hwDicteeWeek(due, 'E1')));
   else rows.push(dRow('Réviser le mot à apprendre', hwDicteeWeek(due, 'L')));
+  // EDL (vendredi) : relire la leçon d'EDL de la semaine précédente (Français-Maths), puis test « Entraînement »
+  if (wd === 'vendredi'){
+    const edl = hwFmWeek(due, 1, ['EDL']);
+    rows.push({ m: 'EDL', d: '2 minutes', t: edl.length ? `Lire la leçon de la semaine précédente. Chapitre : ${edl.join(', ')}. Dans Test, cliquer sur Entraînement.` : '' });
+  }
   if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
   // Facultatif : travail d'il y a 4 semaines dans Français-Maths, sauf la lecture
   // Facultatif : leçons de la feuille Maths (pas Français-Maths) d'il y a 4 semaines
