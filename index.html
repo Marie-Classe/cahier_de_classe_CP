@@ -1319,6 +1319,90 @@
     font-size: 0.9rem;
     color: var(--ink-soft);
   }
+  .nl-subtab-btn{ flex:1; padding:10px 4px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:0.82rem; cursor:pointer; }
+  .nl-subtab-btn.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  #devoirs .comport-subtabs, #listes .comport-subtabs{ margin-bottom:12px; }
+  .nl-addbar{ display:flex; gap:6px; margin-bottom:10px; }
+  .nl-addbar input{ flex:1; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:0.95rem; }
+  .nl-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .nl-chip{ padding:5px 11px; border:1px solid var(--line); border-radius:999px; background:#fff; font-size:0.8rem; cursor:pointer; font-family:-apple-system,sans-serif; }
+  .nl-chip.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .nl-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+  .nl-card{ border:1px solid rgba(0,0,0,.12); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .nl-card input,.nl-card textarea{ background:transparent; border:none; outline:none; font-family:inherit; width:100%; resize:none; }
+  .nl-title{ font-weight:700; font-size:1rem; }
+  .nl-body{ font-size:0.9rem; line-height:1.4; min-height:60px; }
+  .nl-foot{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .nl-dots{ display:flex; gap:4px; } .nl-dots i{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.25); cursor:pointer; display:inline-block; }
+  .nl-card .nl-cat{ width:90px; font-size:0.75rem; border-bottom:1px dashed rgba(0,0,0,.25); }
+  .nl-ib{ border:1px solid var(--line); background:rgba(255,255,255,.7); border-radius:8px; padding:3px 7px; font-size:0.78rem; cursor:pointer; }
+  .nl-ib:disabled{ opacity:.35; } .nl-ib-on{ background:#DDF3E4; border-color:#7CB98D; }
+  .nl-task{ display:flex; align-items:center; gap:6px; padding:8px 6px; border-bottom:1px solid var(--line); background:#fff; }
+  .nl-task.done .nl-ttl{ text-decoration:line-through; color:var(--ink-soft); }
+  .nl-ttl{ flex:1; min-width:0; border:none; outline:none; background:transparent; font-size:0.95rem; font-family:inherit; }
+  .nl-chk{ width:20px; height:20px; }
+  .nl-date{ border:1px solid var(--line); border-radius:6px; font-size:0.72rem; padding:2px; width:112px; }
+  .nl-badge{ font-size:0.68rem; background:#FFE9B5; padding:1px 6px; border-radius:999px; }
+  .nl-due{ font-size:0.72rem; background:#EEE; border-radius:6px; padding:1px 6px; } .nl-due.late{ background:#FFD4D4; color:#8E1B1B; }
+  .nl-done{ margin-top:12px; } .nl-done summary{ cursor:pointer; font-size:0.85rem; color:var(--ink-soft); }
+  .nl-kanban{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .nl-col{ background:#F4F0E6; border-radius:10px; padding:6px; min-height:120px; } .nl-col.over{ outline:2px dashed var(--ink); }
+  .nl-colh{ font-weight:700; font-size:0.82rem; margin:2px 2px 6px; } .nl-colh small{ color:var(--ink-soft); }
+  .nl-kcard{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; margin-bottom:6px; cursor:grab; }
+  .nl-kcard .nl-ttl{ width:100%; font-size:0.85rem; }
+  .nl-kfoot{ display:flex; align-items:center; gap:4px; margin-top:4px; flex-wrap:wrap; }
+  .nl-list{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:12px; }
+  .nl-listh{ display:flex; gap:8px; align-items:center; margin-bottom:6px; } .nl-listh .nl-ttl{ font-weight:700; font-size:1.02rem; } .nl-listh .nl-cat{ width:90px; font-size:0.75rem; border:none; border-bottom:1px dashed var(--line); outline:none; }
+  .nl-li{ display:flex; gap:6px; align-items:center; padding:4px 0; } .nl-li.done .nl-it{ text-decoration:line-through; color:var(--ink-soft); }
+  .nl-it,.nl-inew{ flex:1; min-width:0; border:none; border-bottom:1px solid #EEE; outline:none; font-size:0.92rem; padding:4px 2px; font-family:inherit; }
+  .nl-iq{ width:80px; border:none; border-bottom:1px solid #EEE; outline:none; font-size:0.8rem; }
+  .nl-ichk{ width:20px; height:20px; }
+  .nl-dlg{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:200; align-items:center; justify-content:center; }
+  .nl-dlg > div{ background:#fff; border-radius:14px; padding:16px; width:min(92vw,380px); display:flex; flex-direction:column; gap:8px; font-family:-apple-system,sans-serif; }
+  .nl-dlg input,.nl-dlg textarea{ padding:8px; border:1px solid var(--line); border-radius:8px; font-size:0.9rem; font-family:inherit; }
+  .nl-dlg .row{ display:flex; gap:6px; } .nl-dlg .row input{ flex:1; min-width:0; }
+  /* Plan de classe */
+  .plan-bar,.plan-editbar{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
+  .plan-btn{ border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-size:0.8rem; cursor:pointer; font-family:-apple-system,sans-serif; }
+  .plan-btn.main{ background:var(--ink); color:#fff; border-color:var(--ink); } .plan-btn.on{ background:#FFE9B5; }
+  .plan-gen{ width:100%; font-size:0.8rem; } .plan-gen input,.plan-gen select{ width:48px; padding:3px; } .plan-hint{ font-size:0.78rem; color:var(--ink-soft); }
+  .plan-sel{ background:#FFF3B0; border-radius:8px; padding:6px 8px; font-size:0.82rem; margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .plan-msg{ font-size:0.8rem; margin:4px 0; min-height:1em; }
+  #planStage{ background:#FBF8F0; border:1px solid var(--line); border-radius:12px; padding:6px; overflow:hidden; position:relative; }
+  #planStage:fullscreen{ display:flex; flex-direction:column; align-items:center; justify-content:center; background:#fff; }
+  #planCanvasWrap{ position:relative; margin:0 auto; } #planCanvas{ position:absolute; left:0; top:0; width:800px; height:560px; transform-origin:0 0; }
+  #planPrintTitle{ display:none; font-weight:700; text-align:center; margin-bottom:6px; }
+  .plan-board{ position:absolute; left:200px; width:400px; height:22px; background:#3B3A36; color:#fff; text-align:center; font-size:12px; letter-spacing:4px; line-height:22px; border-radius:4px; }
+  .plan-table{ position:absolute; display:flex; background:#E8DFC8; border:2px solid #7A6E58; border-radius:6px; box-sizing:border-box; }
+  .plan-table.flip{ flex-direction:row-reverse; } .plan-table.rot{ flex-direction:column; } .plan-table.rot .plan-seat{ font-size:10px; font-weight:500; padding:0; } .plan-table.rot.flip{ flex-direction:column-reverse; } .plan-table.edit{ cursor:move; touch-action:none; outline:2px dashed #7A6E58; } .plan-table.sel{ outline:3px solid #2E7D32; }
+  .plan-seat{ flex:1; display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; font-weight:600; padding:0 2px; overflow:hidden; border-right:1px solid #B8AC90; position:relative; cursor:pointer; background:#fff; margin:2px; border-radius:4px; border:1px solid #CFC4A8; }
+  .plan-seat.f{ background:#FFE6F0; } .plan-seat.g{ background:#E3F0FF; } .plan-seat.empty{ background:#F3EFE4; color:#aaa; }
+  .plan-seat.locked::after{ content:attr(data-lock); position:absolute; top:-1px; right:1px; font-size:9px; }
+  .plan-seat.sel{ outline:3px solid #E67E22; z-index:2; }
+  .plan-table.edit .plan-seat{ pointer-events:none; }
+  .plan-count{ font-size:0.78rem; color:var(--ink-soft); margin:6px 0; }
+  .plan-unseated{ margin:6px 0 10px; font-size:0.82rem; }
+  .plan-chip{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 9px; margin:2px; font-size:0.78rem; cursor:pointer; } .plan-chip.sel{ background:#FFD08A; border-color:#E67E22; }
+  .plan-box{ border:1px solid var(--line); border-radius:10px; background:#fff; margin:10px 0; padding:8px 12px; } .plan-box summary{ cursor:pointer; font-weight:600; font-size:0.9rem; }
+  .plan-rsec{ margin:10px 0; font-size:0.85rem; } .plan-rrow{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; } .plan-rrow select,.plan-rrow input{ padding:5px; border:1px solid var(--line); border-radius:6px; }
+  .plan-tag{ display:inline-block; background:#EEE9DA; border-radius:999px; padding:2px 8px; margin:2px; font-size:0.78rem; } .plan-tag i{ cursor:pointer; font-style:normal; margin-left:4px; }
+  .plan-crit{ margin:6px 0; border-top:1px solid #EEE; padding-top:4px; }
+  .plan-save{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; } .plan-save input{ flex:1; min-width:120px; padding:6px; border:1px solid var(--line); border-radius:8px; } .plan-save select{ padding:6px; }
+  .plan-per{ font-weight:700; font-size:0.82rem; margin-top:10px; } .plan-arow{ display:flex; gap:6px; align-items:center; padding:4px 0; border-bottom:1px solid #EEE; } .plan-arow span{ flex:1; font-size:0.85rem; }
+  @media print{
+    @page{ size:A4 landscape; margin:8mm; }
+    body.print-plan header, body.print-plan nav, body.print-plan #toast{ display:none !important; }
+    body.print-plan main > section.panel:not(#appel){ display:none !important; }
+    body.print-plan #appel > *:not(#appelPlanView){ display:none !important; }
+    body.print-plan #appelPlanView > *:not(#planStage){ display:none !important; }
+    body.print-plan #planStage{ border:none; background:#fff; } body.print-plan #planPrintTitle{ display:block; }
+    body.print-plan .plan-table.edit{ outline:none; }
+    body.print-plan *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  .tt-run{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; min-height:34px; } .tt-clock{ font-variant-numeric:tabular-nums; font-size:1.2rem; font-weight:700; }
+  .tt-dot{ display:inline-block; width:12px; height:12px; border-radius:50%; } .tt-tag{ border:1px solid rgba(0,0,0,.2); border-radius:999px; padding:8px 14px; font-size:0.88rem; cursor:pointer; font-family:-apple-system,sans-serif; } .tt-tag.on{ outline:3px solid var(--ink); }
+  .tt-bar{ display:flex; align-items:center; gap:8px; margin:5px 0; font-size:0.82rem; } .tt-bl{ width:100px; } .tt-bt{ flex:1; background:#EEE9DA; border-radius:6px; height:16px; overflow:hidden; } .tt-bt div{ height:100%; } .tt-bv{ width:100px; text-align:right; }
+  .tt-days{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; margin-top:10px; font-size:0.72rem; } .tt-days div{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 0; } .tt-days b{ display:block; font-size:0.75rem; }
 </style>
 </head>
 <body>
@@ -1326,7 +1410,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-11-29 21h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 15h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1341,10 +1425,6 @@
   <button class="tab-btn" data-tab="devoirs">
     <svg viewBox="0 0 24 24"><path d="M14 3l4 4-9.5 9.5L4 18l1.5-4.5L14 3z"/><path d="M12.5 4.5l4 4"/></svg>
     <span>Devoirs</span>
-  </button>
-  <button class="tab-btn" data-tab="lecons">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="5.5"/><path d="M9.5 20h5M10 22h4"/></svg>
-    <span>Leçons</span>
   </button>
   <button class="tab-btn active" data-tab="journal">
     <svg viewBox="0 0 24 24"><path d="M4 5.5c2-1 5-1.3 8 0v13c-3-1.3-6-1-8 0v-13z"/><path d="M20 5.5c-2-1-5-1.3-8 0v13c3-1.3 6-1 8 0v-13z"/></svg>
@@ -1370,13 +1450,13 @@
     <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M15 3.5v4h4"/><path d="M8.5 13.5l2 2 4-4.5"/></svg>
     <span>Évals</span>
   </button>
-  <button class="tab-btn" data-tab="missions">
-    <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4.3 4.3 0 0 1 7-3.3A4.3 4.3 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 10.5l2 2 4-4.5"/></svg>
-    <span>Missions</span>
-  </button>
   <button class="tab-btn" data-tab="listes">
     <svg viewBox="0 0 24 24"><path d="M5 6h.01M5 12h.01M5 18h.01M9 6h10M9 12h10M9 18h10"/></svg>
     <span>Listes</span>
+  </button>
+  <button class="tab-btn" data-tab="temps">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 1.8M9.5 3.5h5"/></svg>
+    <span>Temps</span>
   </button>
 </nav>
 
@@ -1388,7 +1468,9 @@
       <button class="appel-subtab-btn active" data-asub="jour">Vue du jour</button>
       <button class="appel-subtab-btn" data-asub="bilan">Bilan du mois</button>
       <button class="appel-subtab-btn" data-asub="groupes">Mes groupes (lun/mar)</button>
+      <button class="appel-subtab-btn" data-asub="plan">🪑 Plan de classe</button>
     </div>
+    <div id="appelPlanView" style="display:none;"></div>
     <div id="appelGroupesView" style="display:none;">
       <div class="datebar">
         <button class="navbtn" id="prevGrp">←</button>
@@ -1487,6 +1569,11 @@
 
   <!-- DEVOIRS -->
   <section id="devoirs" class="panel">
+    <div class="comport-subtabs">
+      <button class="nl-subtab-btn active" data-dsub="devoirs">📝 Devoirs</button>
+      <button class="nl-subtab-btn" data-dsub="lecons">💡 Prochaines leçons</button>
+    </div>
+    <div id="devoirsView">
     <div class="datebar">
       <button class="navbtn" id="prevWeekHw">←</button>
       <span id="hwWeekLabel" style="font-family:-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
@@ -1497,7 +1584,19 @@
       <button class="primary" id="copyHwDoc">📋 Copier la semaine pour le porte-vues (Google Doc)</button>
       <button id="copyHw">Copier pour coller dans le Google Sheet</button>
     </div>
+  </div>
+    <div id="leconsView" style="display:none;">
+    <div class="datebar">
+      <button class="navbtn" id="prevWeekLecons">←</button>
+      <span id="leconsWeekLabel" style="font-family:-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
+      <button class="navbtn" id="nextWeekLecons">→</button>
+    </div>
+    <div id="leconsContent"></div>
+  </div>
   </section>
+
+  <!-- TEMPS -->
+  <section id="temps" class="panel"><div id="nlTempsView"></div></section>
 
   <!-- OBSERVATIONS -->
   <section id="observations" class="panel">
@@ -1535,10 +1634,11 @@
 
   <!-- EVALUATIONS -->
   <section id="evaluations" class="panel">
-    <div class="datebar" style="gap:8px;">
+    <div class="datebar" style="gap:8px;flex-wrap:wrap;">
       <button id="evalModeDate" class="eval-mode-btn eval-mode-active" style="flex:1;">Par date</button>
       <button id="evalModeDomaine" class="eval-mode-btn" style="flex:1;">Par domaine (livret)</button>
       <button id="evalModeOral" class="eval-mode-btn" style="flex:1;">🎤 Lecture orale</button>
+      <button id="evalModeMissions" class="eval-mode-btn" style="flex:1;">🎯 Missions</button>
     </div>
 
     <div id="evalOralMode" style="display:none;">
@@ -1564,6 +1664,14 @@
       <div class="actions">
       </div>
     </div>
+
+    <div id="evalMissionsMode" style="display:none;">
+    <details id="missionsSkillDetails" style="margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:white;">
+      <summary style="padding:12px 16px; cursor:pointer; font-family:-apple-system,sans-serif; font-weight:600; font-size:0.9rem;">Choisir des compétences à évaluer ▾</summary>
+      <div id="missionsSkillPicker" style="padding:0 16px 12px; max-height:320px; overflow-y:auto;"></div>
+    </details>
+    <div id="missionsContent" class="scroll-table-box"></div>
+  </div>
 
     <div id="evalDomaineMode" style="display:none;">
       <p class="empty-note" style="margin-bottom:10px;">Choisis une rubrique du livret : touche − / + (ou les ronds) pour chaque élève ; la ligne « Toute la classe » ajoute ou retire une validation à tout le monde. Mêmes couleurs et mêmes totaux que le livret du suivi individuel.</p>
@@ -1638,17 +1746,19 @@
     </div>
   </section>
 
-  <!-- MISSIONS (savoir-être / savoir-faire, validation par paliers) -->
-  <section id="missions" class="panel">
-    <details id="missionsSkillDetails" style="margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:white;">
-      <summary style="padding:12px 16px; cursor:pointer; font-family:-apple-system,sans-serif; font-weight:600; font-size:0.9rem;">Choisir des compétences à évaluer ▾</summary>
-      <div id="missionsSkillPicker" style="padding:0 16px 12px; max-height:320px; overflow-y:auto;"></div>
-    </details>
-    <div id="missionsContent" class="scroll-table-box"></div>
-  </section>
 
-  <!-- LISTES PERSONNALISÉES (à cocher/noter, librement créées) -->
+  <!-- LISTES : notes, à faire, listes, grilles élèves -->
   <section id="listes" class="panel">
+    <div class="comport-subtabs">
+      <button class="nl-subtab-btn active" data-lsub="notes">📝 Notes</button>
+      <button class="nl-subtab-btn" data-lsub="todo">✅ À faire</button>
+      <button class="nl-subtab-btn" data-lsub="courses">🛒 Listes</button>
+      <button class="nl-subtab-btn" data-lsub="grilles">👥 Grilles</button>
+    </div>
+    <div id="nlNotesView"></div>
+    <div id="nlTodoView" style="display:none;"></div>
+    <div id="nlCoursesView" style="display:none;"></div>
+    <div id="listesGrilleView" style="display:none;">
     <div class="datebar" style="gap:8px;">
       <select id="listeSelect" class="suivi-select" style="flex:1;"></select>
     </div>
@@ -1661,17 +1771,20 @@
       <input type="text" id="listeNewCritere" placeholder="Ajouter un critère à cette liste">
       <button class="navbtn" id="listeAddCritereBtn">+</button>
     </div>
+    </div>
+    <div id="nlEventDlg" class="nl-dlg" style="display:none;"><div>
+      <b>📅 Événement Google Agenda</b>
+      <input type="text" id="nlEvTitle" placeholder="Titre">
+      <input type="date" id="nlEvDate">
+      <div class="row"><input type="time" id="nlEvStart" title="Début (vide = toute la journée)"><input type="time" id="nlEvEnd" title="Fin"></div>
+      <textarea id="nlEvDesc" rows="3" placeholder="Description"></textarea>
+      <button class="navbtn" id="nlEvGo">Ajouter à Google Agenda</button>
+      <button class="navbtn" id="nlEvRemove" style="display:none;">Retirer de l'agenda</button>
+      <button class="navbtn" id="nlEvClose">Fermer</button>
+    </div></div>
   </section>
 
   <!-- LEÇONS DE LA SEMAINE (modalité Leçon = bleu) -->
-  <section id="lecons" class="panel">
-    <div class="datebar">
-      <button class="navbtn" id="prevWeekLecons">←</button>
-      <span id="leconsWeekLabel" style="font-family:-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
-      <button class="navbtn" id="nextWeekLecons">→</button>
-    </div>
-    <div id="leconsContent"></div>
-  </section>
 
 </main>
 
@@ -3763,6 +3876,14 @@ function switchEvalMode(mode){
   document.getElementById('evalDomaineMode').style.display = mode === 'domaine' ? 'block' : 'none';
   document.getElementById('evalModeOral').classList.toggle('eval-mode-active', mode === 'oral');
   document.getElementById('evalOralMode').style.display = mode === 'oral' ? 'block' : 'none';
+  document.getElementById('evalModeMissions').classList.toggle('eval-mode-active', mode === 'missions');
+  document.getElementById('evalMissionsMode').style.display = mode === 'missions' ? 'block' : 'none';
+  if (mode === 'missions'){
+    renderMissionsSkillPicker();
+    syncMissionsFromSheet().then(renderMissions);
+    loadGpt().then(ok => { if (ok) renderMissions(); });
+    renderMissions();
+  }
   if (mode === 'oral') renderOral();
   if (mode === 'domaine'){
     renderEvalDomaineSubjectPicker();
@@ -6937,6 +7058,8 @@ function switchAppelSubtab(sub){
   document.getElementById('appelJourView').style.display = sub === 'jour' ? '' : 'none';
   document.getElementById('appelBilanView').style.display = sub === 'bilan' ? '' : 'none';
   document.getElementById('appelGroupesView').style.display = sub === 'groupes' ? '' : 'none';
+  document.getElementById('appelPlanView').style.display = sub === 'plan' ? '' : 'none';
+  if (sub === 'plan') planOnOpen();
   if (sub === 'groupes') renderGroupes(document.getElementById('grpDate').value || fmtDate(new Date()));
   if (sub === 'bilan') renderAppelBilan(document.getElementById('appelMonthLabel').dataset.month);
 }
@@ -7401,9 +7524,8 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     if (btn.dataset.tab === 'journal'){
       refreshProgressionData().then(ok => { if (ok) renderJournal(document.getElementById('journalDate').value); });
     }
-    if (btn.dataset.tab === 'devoirs'){
-      refreshProgressionData().then(ok => { if (ok) renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday); });
-    }
+    if (btn.dataset.tab === 'devoirs') devoirsSubRefresh();
+    if (btn.dataset.tab === 'temps') ttOnOpen();
     if (btn.dataset.tab === 'evaluations'){
       syncEvalFromSheet().then(() => renderEvaluations(document.getElementById('evalDate').value));
       refreshProgressionData().then(ok => { if (ok) renderEvaluations(document.getElementById('evalDate').value); });
@@ -7433,23 +7555,13 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       });
       renderComportJour(document.getElementById('comportDate').value);
     }
-    if (btn.dataset.tab === 'missions'){
-      renderMissionsSkillPicker();
-      syncMissionsFromSheet().then(renderMissions);
-      loadGpt().then(ok => { if (ok) renderMissions(); });
-      renderMissions();
-    }
     if (btn.dataset.tab === 'listes'){
-      populateListeSelect();
-      renderListeContent();
-      syncListesFromSheet().then(() => { populateListeSelect(); renderListeContent(); });
+      nlOnTabOpen();
+      syncListesFromSheet().then(() => { if (nlSub === 'grilles'){ populateListeSelect(); renderListeContent(); } });
     }
     if (btn.dataset.tab === 'appel'){
       syncAppelFromSheet().then(() => renderAppelJour(document.getElementById('appelDate').value));
       renderAppelJour(document.getElementById('appelDate').value);
-    }
-    if (btn.dataset.tab === 'lecons'){
-      refreshProgressionData().then(ok => { if (ok) renderLecons(document.getElementById('leconsWeekLabel').dataset.monday); });
     }
   });
 });
@@ -7919,6 +8031,789 @@ function rerenderAfterProgressionRefresh(){
   renderEvaluations(document.getElementById('evalDate').value);
 }
 
+// ================= Notes, à faire, listes (onglet Listes) =================
+const NL_KEY = 'cahier_de_classe_noteslistes_v1';
+const NL_TAB = 'Notes et listes';
+const NL_EVENT_URL = 'https://cahier-de-classe-cp.vercel.app/api/event';
+const NL_COLORS = ['#FFF6BF', '#FFDADA', '#D9F2E1', '#D8E9FF', '#EBDDF8', '#FFFFFF'];
+let NL = []; try{ NL = JSON.parse(localStorage.getItem(NL_KEY) || '[]') || []; }catch(e){ NL = []; }
+let nlSub = 'notes', nlNoteFilter = '', nlTodoMode = 'liste', nlEventFor = null;
+
+function nlSave(){ try{ localStorage.setItem(NL_KEY, JSON.stringify(NL)); }catch(e){} }
+function nlUid(){ return 'nl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function nlToSheet(it){
+  const content = JSON.stringify({ body: it.body || '', items: it.items || [], time: it.time || '', end: it.end || '' });
+  debouncedSheetSaveRow('NL|' + it.id, NL_TAB, [it.id, it.type, it.title || '', content, it.cat || '', it.color || '', it.deleted ? 'supprimé' : (it.status || ''), it.due || '', it.evId || '', it.ts || ''], [0]);
+}
+function nlTouch(it){ it.ts = new Date().toISOString(); nlSave(); nlToSheet(it); }
+function nlGet(id){ return NL.find(i => i.id === id); }
+function nlAlive(type){ return NL.filter(i => !i.deleted && i.type === type); }
+function nlNew(type, title, extra){
+  const it = Object.assign({ id: nlUid(), type, title: title || '', body: '', items: [], cat: '', color: type === 'note' ? NL_COLORS[0] : '', status: type === 'task' ? 'todo' : '', due: '', time: '', end: '', evId: '', ts: '' }, extra || {});
+  NL.push(it); nlTouch(it); return it;
+}
+async function nlSyncFromSheet(){
+  const rows = await sheetGetRows(NL_TAB);
+  if (!rows) return;
+  const byId = {}; NL.forEach(i => { byId[i.id] = i; });
+  const seen = new Set();
+  rows.slice(1).forEach(r => {
+    const id = String(r[0] || '').trim(); if (!id) return;
+    seen.add(id);
+    let c = {}; try{ c = JSON.parse(r[3] || '{}') || {}; }catch(e){}
+    const st = String(r[6] || '');
+    const it = { id, type: r[1] || 'note', title: r[2] || '', body: c.body || '', items: Array.isArray(c.items) ? c.items : [], time: c.time || '', end: c.end || '', cat: r[4] || '', color: r[5] || '', status: st === 'supprimé' ? '' : st, deleted: st === 'supprimé', due: r[7] || '', evId: r[8] || '', ts: r[9] || '' };
+    const loc = byId[id];
+    if (!loc){ NL.push(it); byId[id] = it; }
+    else if (it.ts > (loc.ts || '')) Object.assign(loc, it);
+  });
+  nlSave();
+  NL.forEach(i => { if (!seen.has(i.id) && i.ts) nlToSheet(i); }); // éléments créés hors-ligne
+}
+
+function nlEl(html){ const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+function nlEvBadge(it){
+  if (!it.evId) return `<button class="nl-ib" data-act="ev" title="Ajouter à Google Agenda">📅</button>`;
+  const d = it.due ? it.due.slice(8, 10) + '/' + it.due.slice(5, 7) : '';
+  return `<button class="nl-ib nl-ib-on" data-act="ev" title="Dans Google Agenda">📅 ${escHtml(d)}${it.time ? ' ' + escHtml(it.time) : ''}</button>`;
+}
+function nlAutoGrow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+
+// ---------- Notes ----------
+function nlRenderNotes(){
+  const box = document.getElementById('nlNotesView');
+  const notes = nlAlive('note');
+  const cats = Array.from(new Set(notes.map(n => n.cat).filter(Boolean))).sort();
+  const list = notes.filter(n => !nlNoteFilter || n.cat === nlNoteFilter).sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
+  box.innerHTML = `
+    <div class="nl-addbar"><input type="text" id="nlNoteTitle" placeholder="Nouvelle note (ex. Wishlist matériel, Idée sortie…)"><button class="navbtn" id="nlNoteAdd">+</button></div>
+    <div class="nl-chips">${['', ...cats].map(c => `<button class="nl-chip${nlNoteFilter === c ? ' on' : ''}" data-cat="${escHtml(c)}">${c ? escHtml(c) : 'Toutes'}</button>`).join('')}</div>
+    <datalist id="nlCatList">${cats.map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
+    <div class="nl-grid" id="nlNoteGrid"></div>`;
+  const grid = box.querySelector('#nlNoteGrid');
+  if (!list.length) grid.innerHTML = '<div class="empty-note">Aucune note : écris un titre ci-dessus puis « + ».</div>';
+  list.forEach(n => {
+    const card = nlEl(`<div class="nl-card" data-id="${n.id}" style="background:${escHtml(n.color || NL_COLORS[0])}">
+      <input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre">
+      <textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>
+      <div class="nl-foot">
+        <span class="nl-dots">${NL_COLORS.map(c => `<i data-color="${c}" style="background:${c};${c === n.color ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
+        <input class="nl-cat" list="nlCatList" type="text" value="${escHtml(n.cat || '')}" placeholder="catégorie">
+        ${nlEvBadge(n)}
+        <button class="nl-ib" data-act="del" title="Supprimer">🗑</button>
+      </div></div>`);
+    grid.appendChild(card);
+    nlAutoGrow(card.querySelector('.nl-body'));
+  });
+  box.querySelector('#nlNoteAdd').onclick = () => { const i = box.querySelector('#nlNoteTitle'); nlNew('note', i.value.trim(), nlNoteFilter ? { cat: nlNoteFilter } : {}); nlRenderNotes(); };
+  box.querySelector('#nlNoteTitle').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#nlNoteAdd').click(); });
+  box.querySelectorAll('.nl-chip').forEach(b => b.onclick = () => { nlNoteFilter = b.dataset.cat; nlRenderNotes(); });
+  grid.addEventListener('input', e => {
+    const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
+    if (e.target.classList.contains('nl-title')) it.title = e.target.value;
+    else if (e.target.classList.contains('nl-body')){ it.body = e.target.value; nlAutoGrow(e.target); }
+    else if (e.target.classList.contains('nl-cat')) it.cat = e.target.value.trim();
+    nlTouch(it);
+  });
+  grid.addEventListener('change', e => { if (e.target.classList.contains('nl-cat')) nlRenderNotes(); });
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
+    const dot = e.target.closest('[data-color]'); if (dot){ it.color = dot.dataset.color; nlTouch(it); nlRenderNotes(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'del'){ it.deleted = true; nlTouch(it); nlRenderNotes(); }
+    if (b.dataset.act === 'ev') nlOpenEvent(it.id);
+  });
+}
+
+// ---------- À faire (liste rapide + colonnes) ----------
+const NL_COLS = [['todo', 'À faire'], ['doing', 'En cours'], ['done', 'Fait']];
+function nlDueChip(it){
+  if (!it.due) return '';
+  const today = fmtDate(new Date());
+  const late = it.status !== 'done' && it.due < today;
+  return `<span class="nl-due${late ? ' late' : ''}">${it.due.slice(8, 10)}/${it.due.slice(5, 7)}</span>`;
+}
+function nlTaskRow(t){
+  return `<div class="nl-task${t.status === 'done' ? ' done' : ''}" data-id="${t.id}">
+    <input type="checkbox" class="nl-chk" ${t.status === 'done' ? 'checked' : ''}>
+    <input type="text" class="nl-ttl" value="${escHtml(t.title)}">
+    ${t.status === 'doing' ? '<span class="nl-badge">en cours</span>' : ''}
+    <input type="date" class="nl-date" value="${escHtml(t.due || '')}" title="Échéance">
+    ${nlEvBadge(t)}
+    <button class="nl-ib" data-act="del" title="Supprimer">🗑</button></div>`;
+}
+function nlRenderTodo(){
+  const box = document.getElementById('nlTodoView');
+  const tasks = nlAlive('task');
+  box.innerHTML = `
+    <div class="nl-addbar"><input type="text" id="nlTaskNew" placeholder="Nouvelle tâche, puis Entrée (tu peux en coller plusieurs lignes)"><button class="navbtn" id="nlTaskAdd">+</button></div>
+    <div class="nl-chips"><button class="nl-chip${nlTodoMode === 'liste' ? ' on' : ''}" data-mode="liste">☰ Liste</button><button class="nl-chip${nlTodoMode === 'colonnes' ? ' on' : ''}" data-mode="colonnes">▥ Backlog en colonnes</button></div>
+    <div id="nlTodoBody"></div>`;
+  const body = box.querySelector('#nlTodoBody');
+  const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (a.ts || '').localeCompare(b.ts || '');
+  if (nlTodoMode === 'liste'){
+    const open = tasks.filter(t => t.status !== 'done').sort(byDue), done = tasks.filter(t => t.status === 'done').sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
+    body.innerHTML = (open.length ? open.map(nlTaskRow).join('') : '<div class="empty-note">Rien à faire : bravo (ou ajoute une tâche).</div>') +
+      (done.length ? `<details class="nl-done"><summary>Terminées (${done.length})</summary>${done.map(nlTaskRow).join('')}<button class="navbtn" id="nlClearDone" style="margin:8px 0;">Vider les terminées</button></details>` : '');
+  } else {
+    body.innerHTML = `<div class="nl-kanban">${NL_COLS.map(([k, label]) => {
+      const col = tasks.filter(t => t.status === k).sort(byDue);
+      return `<div class="nl-col" data-col="${k}"><div class="nl-colh">${label} <small>${col.length}</small></div>${col.map(t => `<div class="nl-kcard" draggable="true" data-id="${t.id}">
+        <input type="text" class="nl-ttl" value="${escHtml(t.title)}">
+        <div class="nl-kfoot"><button class="nl-ib" data-act="prev" ${k === 'todo' ? 'disabled' : ''}>◀</button><button class="nl-ib" data-act="next" ${k === 'done' ? 'disabled' : ''}>▶</button>${nlDueChip(t)}<span style="flex:1"></span>${nlEvBadge(t)}<button class="nl-ib" data-act="del">🗑</button></div></div>`).join('')}</div>`;
+    }).join('')}</div>`;
+  }
+  const add = () => {
+    const inp = box.querySelector('#nlTaskNew');
+    inp.value.split('\n').map(s => s.trim()).filter(Boolean).forEach(s => nlNew('task', s, nlTodoMode === 'colonnes' ? { status: 'todo' } : {}));
+    nlRenderTodo(); setTimeout(() => { const n = document.getElementById('nlTaskNew'); if (n) n.focus(); }, 0);
+  };
+  box.querySelector('#nlTaskAdd').onclick = add;
+  box.querySelector('#nlTaskNew').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+  box.querySelector('#nlTaskNew').addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (t.includes('\n')){ e.preventDefault(); e.target.value = t; add(); } });
+  box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { nlTodoMode = b.dataset.mode; nlRenderTodo(); });
+  const clr = box.querySelector('#nlClearDone'); if (clr) clr.onclick = () => { nlAlive('task').filter(t => t.status === 'done').forEach(t => { t.deleted = true; nlTouch(t); }); nlRenderTodo(); };
+  const rowOf = e => e.target.closest('[data-id]');
+  body.addEventListener('input', e => { const r = rowOf(e); if (!r) return; const it = nlGet(r.dataset.id); if (it && e.target.classList.contains('nl-ttl')){ it.title = e.target.value; nlTouch(it); } });
+  body.addEventListener('change', e => {
+    const r = rowOf(e); if (!r) return; const it = nlGet(r.dataset.id); if (!it) return;
+    if (e.target.classList.contains('nl-chk')){ it.status = e.target.checked ? 'done' : 'todo'; nlTouch(it); nlRenderTodo(); }
+    if (e.target.classList.contains('nl-date')){ it.due = e.target.value; nlTouch(it); nlRenderTodo(); }
+  });
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const r = rowOf(e); if (!r) return; const it = nlGet(r.dataset.id); if (!it) return;
+    const order = ['todo', 'doing', 'done'];
+    if (b.dataset.act === 'del'){ it.deleted = true; nlTouch(it); nlRenderTodo(); }
+    else if (b.dataset.act === 'ev') nlOpenEvent(it.id);
+    else if (b.dataset.act === 'prev' || b.dataset.act === 'next'){ const i = order.indexOf(it.status) + (b.dataset.act === 'next' ? 1 : -1); if (order[i]){ it.status = order[i]; nlTouch(it); nlRenderTodo(); } }
+  });
+  // glisser-déposer (ordinateur / tablette) entre colonnes
+  body.querySelectorAll('.nl-kcard').forEach(c => c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.dataset.id); }));
+  body.querySelectorAll('.nl-col').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('over'));
+    col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('over'); const it = nlGet(e.dataTransfer.getData('text/plain')); if (it && it.status !== col.dataset.col){ it.status = col.dataset.col; nlTouch(it); nlRenderTodo(); } });
+  });
+}
+
+// ---------- Listes (courses, wishlist, matériel…) ----------
+function nlListText(l){
+  return (l.title ? l.title + '\n' : '') + (l.items || []).map(i => `${i.done ? '☑' : '☐'} ${i.t}${i.q ? ' (' + i.q + ')' : ''}`).join('\n');
+}
+function nlRenderCourses(){
+  const box = document.getElementById('nlCoursesView');
+  const lists = nlAlive('list').sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
+  const cats = Array.from(new Set(lists.map(n => n.cat).filter(Boolean))).sort();
+  box.innerHTML = `
+    <div class="nl-addbar"><input type="text" id="nlListNew" placeholder="Nouvelle liste (Courses, Wishlist, Matériel à commander…)"><button class="navbtn" id="nlListAdd">+</button></div>
+    <datalist id="nlListCats">${['Courses', 'Wishlist', 'Matériel', ...cats].filter((v, i, a) => a.indexOf(v) === i).map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
+    <div id="nlListBody"></div>`;
+  const body = box.querySelector('#nlListBody');
+  if (!lists.length) body.innerHTML = '<div class="empty-note">Aucune liste pour l’instant.</div>';
+  lists.forEach(l => {
+    const n = (l.items || []).length, nd = (l.items || []).filter(i => i.done).length;
+    body.appendChild(nlEl(`<div class="nl-list" data-id="${l.id}">
+      <div class="nl-listh"><input class="nl-ttl" type="text" value="${escHtml(l.title)}" placeholder="Titre"><input class="nl-cat" list="nlListCats" type="text" value="${escHtml(l.cat || '')}" placeholder="type"><small>${nd}/${n}</small></div>
+      ${(l.items || []).map((i, k) => `<div class="nl-li${i.done ? ' done' : ''}" data-k="${k}"><input type="checkbox" class="nl-ichk" ${i.done ? 'checked' : ''}><input type="text" class="nl-it" value="${escHtml(i.t)}"><input type="text" class="nl-iq" value="${escHtml(i.q || '')}" placeholder="qté / lien"><button class="nl-ib" data-act="idel">✕</button></div>`).join('')}
+      <div class="nl-li"><span style="width:20px;display:inline-block"></span><input type="text" class="nl-inew" placeholder="Ajouter un élément, puis Entrée (ou colle plusieurs lignes)"></div>
+      <div class="nl-foot">
+        <button class="nl-ib" data-act="copy">📋 Copier</button><button class="nl-ib" data-act="uncheck">☐ Tout décocher</button><button class="nl-ib" data-act="rmdone">Retirer cochés</button><span style="flex:1"></span>
+        ${nlEvBadge(l)}<button class="nl-ib" data-act="del">🗑</button></div></div>`));
+  });
+  const add = () => { const i = box.querySelector('#nlListNew'); nlNew('list', i.value.trim(), { cat: 'Courses' }); nlRenderCourses(); };
+  box.querySelector('#nlListAdd').onclick = add;
+  box.querySelector('#nlListNew').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+  const L = e => { const c = e.target.closest('.nl-list'); return c ? nlGet(c.dataset.id) : null; };
+  body.addEventListener('input', e => {
+    const l = L(e); if (!l) return; const row = e.target.closest('.nl-li');
+    if (e.target.classList.contains('nl-ttl')) l.title = e.target.value;
+    else if (e.target.classList.contains('nl-cat')) l.cat = e.target.value.trim();
+    else if (row && row.dataset.k != null && l.items[+row.dataset.k]){ if (e.target.classList.contains('nl-it')) l.items[+row.dataset.k].t = e.target.value; if (e.target.classList.contains('nl-iq')) l.items[+row.dataset.k].q = e.target.value; }
+    else return;
+    nlTouch(l);
+  });
+  body.addEventListener('change', e => {
+    const l = L(e); if (!l) return; const row = e.target.closest('.nl-li');
+    if (e.target.classList.contains('nl-ichk') && row){ l.items[+row.dataset.k].done = e.target.checked; nlTouch(l); nlRenderCourses(); }
+  });
+  body.addEventListener('paste', e => {
+    if (!e.target.classList.contains('nl-inew')) return;
+    const t = (e.clipboardData || window.clipboardData).getData('text'); if (!t.includes('\n')) return;
+    e.preventDefault(); e.target.value = t; e.target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  body.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.classList.contains('nl-inew')){
+      const l = L(e); if (!l) return;
+      e.target.value.split('\n').map(s => s.trim()).filter(Boolean).forEach(s => l.items.push({ t: s, q: '', done: false }));
+      nlTouch(l); const id = l.id; nlRenderCourses();
+      setTimeout(() => { const n = document.querySelector(`.nl-list[data-id="${id}"] .nl-inew`); if (n) n.focus(); }, 0);
+    }
+  });
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const l = L(e); if (!l) return; const row = e.target.closest('.nl-li');
+    const a = b.dataset.act;
+    if (a === 'idel' && row){ l.items.splice(+row.dataset.k, 1); nlTouch(l); nlRenderCourses(); }
+    if (a === 'copy') safeCopyText(nlListText(l), 'Liste copiée');
+    if (a === 'uncheck'){ l.items.forEach(i => { i.done = false; }); nlTouch(l); nlRenderCourses(); }
+    if (a === 'rmdone'){ l.items = l.items.filter(i => !i.done); nlTouch(l); nlRenderCourses(); }
+    if (a === 'del'){ l.deleted = true; nlTouch(l); nlRenderCourses(); }
+    if (a === 'ev') nlOpenEvent(l.id);
+  });
+}
+
+// ---------- Événement Google Agenda ----------
+function nlOpenEvent(id){
+  const it = nlGet(id); if (!it) return; nlEventFor = id;
+  const dlg = document.getElementById('nlEventDlg');
+  document.getElementById('nlEvTitle').value = it.title || (it.type === 'task' ? 'Tâche' : 'Rappel');
+  document.getElementById('nlEvDate').value = it.due || fmtDate(new Date());
+  document.getElementById('nlEvStart').value = it.time || '';
+  document.getElementById('nlEvEnd').value = it.end || '';
+  document.getElementById('nlEvDesc').value = it.type === 'list' ? nlListText(it) : (it.body || '');
+  document.getElementById('nlEvRemove').style.display = it.evId ? '' : 'none';
+  document.getElementById('nlEvGo').textContent = it.evId ? 'Mettre à jour dans Google Agenda' : 'Ajouter à Google Agenda';
+  dlg.style.display = 'flex';
+}
+async function nlEventCall(payload){
+  const resp = await fetch(NL_EVENT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  let d = {}; try{ d = await resp.json(); }catch(e){}
+  if (!resp.ok) throw new Error(d.error || ('erreur ' + resp.status));
+  return d;
+}
+async function nlEventGo(){
+  const it = nlGet(nlEventFor); if (!it) return;
+  const title = document.getElementById('nlEvTitle').value.trim(), date = document.getElementById('nlEvDate').value;
+  if (!title || !date){ showToast('Titre et date obligatoires.'); return; }
+  const start = document.getElementById('nlEvStart').value, end = document.getElementById('nlEvEnd').value;
+  const btn = document.getElementById('nlEvGo'); btn.disabled = true;
+  try{
+    const d = await nlEventCall({ action: 'create', title, date, start, end, description: document.getElementById('nlEvDesc').value, eventId: it.evId || undefined });
+    it.evId = d.eventId; it.due = date; it.time = start; it.end = end; nlTouch(it);
+    showToast('✓ Événement dans Google Agenda');
+    document.getElementById('nlEventDlg').style.display = 'none'; nlRenderCurrent();
+  }catch(e){ showToast('⚠️ Agenda : ' + e.message); }
+  btn.disabled = false;
+}
+async function nlEventRemove(){
+  const it = nlGet(nlEventFor); if (!it || !it.evId) return;
+  try{ await nlEventCall({ action: 'delete', eventId: it.evId }); it.evId = ''; it.time = ''; it.end = ''; nlTouch(it); showToast('Événement retiré'); document.getElementById('nlEventDlg').style.display = 'none'; nlRenderCurrent(); }
+  catch(e){ showToast('⚠️ Agenda : ' + e.message); }
+}
+
+function nlRenderCurrent(){
+  if (nlSub === 'notes') nlRenderNotes();
+  else if (nlSub === 'todo') nlRenderTodo();
+  else if (nlSub === 'courses') nlRenderCourses();
+}
+function nlSwitchSub(sub){
+  nlSub = sub;
+  document.querySelectorAll('.nl-subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.lsub === sub));
+  document.getElementById('nlNotesView').style.display = sub === 'notes' ? '' : 'none';
+  document.getElementById('nlTodoView').style.display = sub === 'todo' ? '' : 'none';
+  document.getElementById('nlCoursesView').style.display = sub === 'courses' ? '' : 'none';
+  document.getElementById('listesGrilleView').style.display = sub === 'grilles' ? '' : 'none';
+  if (sub === 'grilles'){ populateListeSelect(); renderListeContent(); }
+  else nlRenderCurrent();
+}
+let devoirsSub = 'devoirs';
+function devoirsSubRefresh(){
+  document.querySelectorAll('[data-dsub]').forEach(b => b.classList.toggle('active', b.dataset.dsub === devoirsSub));
+  document.getElementById('devoirsView').style.display = devoirsSub === 'devoirs' ? '' : 'none';
+  document.getElementById('leconsView').style.display = devoirsSub === 'lecons' ? '' : 'none';
+  refreshProgressionData().then(ok => { if (!ok) return; if (devoirsSub === 'lecons') renderLecons(document.getElementById('leconsWeekLabel').dataset.monday); else renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday); });
+}
+function initNotesListes(){
+  document.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { devoirsSub = b.dataset.dsub; devoirsSubRefresh(); }));
+  ttInit();
+  document.querySelectorAll('.nl-subtab-btn').forEach(b => b.addEventListener('click', () => nlSwitchSub(b.dataset.lsub)));
+  document.getElementById('nlEvGo').addEventListener('click', nlEventGo);
+  document.getElementById('nlEvRemove').addEventListener('click', nlEventRemove);
+  document.getElementById('nlEvClose').addEventListener('click', () => { document.getElementById('nlEventDlg').style.display = 'none'; });
+  nlRenderCurrent();
+}
+function nlOnTabOpen(){
+  nlRenderCurrent();
+  nlSyncFromSheet().then(() => { if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) nlRenderCurrent(); });
+}
+
+// TTMARK
+// ================= Suivi du temps (étiquettes) =================
+const TT_KEY = 'cahier_de_classe_temps_v1', TT_TAGS_KEY = 'cahier_de_classe_temps_tags_v1', TT_RUN_KEY = 'cahier_de_classe_temps_run_v1', TT_TAB = 'Temps';
+const TT_COLORS = ['#F4B6B6', '#F7D9A0', '#CFE8B0', '#B5E0D6', '#B9D3F5', '#D9C6F0', '#F2C4E2', '#D8D2C0'];
+let TT = []; try{ TT = JSON.parse(localStorage.getItem(TT_KEY) || '[]') || []; }catch(e){}
+let TT_TAGS = null; try{ TT_TAGS = JSON.parse(localStorage.getItem(TT_TAGS_KEY) || 'null'); }catch(e){}
+if (!Array.isArray(TT_TAGS) || !TT_TAGS.length) TT_TAGS = ['Préparation', 'Correction', 'Réunion', 'Administratif', 'Parents', 'Formation'].map((n, i) => ({ name: n, color: TT_COLORS[i] }));
+let TT_RUN = null; try{ TT_RUN = JSON.parse(localStorage.getItem(TT_RUN_KEY) || 'null'); }catch(e){}
+let ttWeek = null, ttTimer = null;
+
+function ttSave(){ try{ localStorage.setItem(TT_KEY, JSON.stringify(TT)); }catch(e){} }
+function ttSaveTags(){
+  try{ localStorage.setItem(TT_TAGS_KEY, JSON.stringify(TT_TAGS)); }catch(e){}
+  debouncedSheetSaveRow('TT|tags', TT_TAB, ['_etiquettes', '', '', TT_TAGS.map(t => t.name).join(', '), '', JSON.stringify(TT_TAGS), '', '', new Date().toISOString()], [0]);
+}
+function ttSaveRun(){ try{ if (TT_RUN) localStorage.setItem(TT_RUN_KEY, JSON.stringify(TT_RUN)); else localStorage.removeItem(TT_RUN_KEY); }catch(e){} }
+function ttMonday(d){ const x = new Date(d + 'T12:00:00'); const wd = (x.getDay() + 6) % 7; return addDays(d, -wd); }
+function ttFmt(min){ min = Math.round(min); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; }
+function ttColor(name){ const t = TT_TAGS.find(x => x.name === name); return t ? t.color : '#D8D2C0'; }
+function ttToSheet(e){ debouncedSheetSaveRow('TT|' + e.id, TT_TAB, [e.id, e.date, e.start || '', e.tag, e.min, e.note || '', ttMonday(e.date), e.deleted ? 'supprimé' : '', e.ts || ''], [0]); }
+function ttTouch(e){ e.ts = new Date().toISOString(); ttSave(); ttToSheet(e); }
+function ttAdd(tag, date, min, note, start){
+  const e = { id: 'tt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tag, date, min: Math.round(min), note: note || '', start: start || '' };
+  TT.push(e); ttTouch(e); return e;
+}
+async function ttSyncFromSheet(){
+  const rows = await sheetGetRows(TT_TAB); if (!rows) return;
+  const by = {}; TT.forEach(e => { by[e.id] = e; }); const seen = new Set();
+  rows.slice(1).forEach(r => {
+    const id = String(r[0] || '').trim(); if (!id) return;
+    if (id === '_etiquettes'){ try{ const t = JSON.parse(r[5] || '[]'); if (Array.isArray(t) && t.length && String(r[8] || '') > (localStorage.getItem('tt_tags_ts') || '')){ TT_TAGS = t; localStorage.setItem(TT_TAGS_KEY, JSON.stringify(t)); localStorage.setItem('tt_tags_ts', String(r[8])); } }catch(e){} return; }
+    seen.add(id);
+    const e = { id, date: r[1] || '', start: r[2] || '', tag: r[3] || '', min: +r[4] || 0, note: r[5] || '', deleted: r[7] === 'supprimé', ts: r[8] || '' };
+    if (!by[id]){ TT.push(e); by[id] = e; } else if (e.ts > (by[id].ts || '')) Object.assign(by[id], e);
+  });
+  ttSave(); TT.forEach(e => { if (!seen.has(e.id) && e.ts) ttToSheet(e); });
+}
+
+// chrono
+function ttNowStr(){ const d = new Date(); return fmtDate(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); }
+function ttElapsedSec(){ return TT_RUN ? Math.max(0, Math.round((Date.now() - new Date(TT_RUN.start).getTime()) / 1000)) : 0; }
+function ttStop(){
+  if (!TT_RUN) return;
+  const sec = ttElapsedSec(), r = TT_RUN; TT_RUN = null; ttSaveRun();
+  if (sec >= 30) ttAdd(r.tag, r.start.slice(0, 10), Math.max(1, sec / 60), '', r.start.slice(11, 16));
+  else showToast('Moins de 30 s : non enregistré');
+}
+function ttStart(tag){
+  if (TT_RUN && TT_RUN.tag === tag){ ttStop(); return; }
+  ttStop(); TT_RUN = { tag, start: ttNowStr() }; ttSaveRun();
+}
+function ttTick(){
+  const el = document.getElementById('ttClock'); if (!el) return;
+  const s = ttElapsedSec(); el.textContent = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// bilan
+function ttWeekData(monday){
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i)), set = new Set(days);
+  const entries = TT.filter(e => !e.deleted && set.has(e.date));
+  const byTag = {}; entries.forEach(e => { byTag[e.tag] = (byTag[e.tag] || 0) + e.min; });
+  return { days, entries, byTag, total: entries.reduce((a, e) => a + e.min, 0) };
+}
+function ttReport(monday){
+  const lines = [`Bilan de mon temps de travail — semaine du ${monday.split('-').reverse().join('/')} :`];
+  const w = ttWeekData(monday);
+  Object.entries(w.byTag).sort((a, b) => b[1] - a[1]).forEach(([t, m]) => lines.push(`- ${t} : ${ttFmt(m)} (${w.total ? Math.round(100 * m / w.total) : 0} %)`));
+  lines.push(`Total : ${ttFmt(w.total)}`, '', 'Détail :');
+  w.entries.sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).forEach(e => lines.push(`${e.date.split('-').reverse().join('/')} · ${e.tag} · ${ttFmt(e.min)}${e.note ? ' · ' + e.note : ''}`));
+  lines.push('', 'Totaux des 4 dernières semaines :');
+  for (let i = 1; i <= 4; i++){ const m = addDays(monday, -7 * i), d = ttWeekData(m); lines.push(`- sem. du ${m.split('-').reverse().join('/')} : ${ttFmt(d.total)} (${Object.entries(d.byTag).map(([t, v]) => t + ' ' + ttFmt(v)).join(', ') || '—'})`); }
+  lines.push('', 'Peux-tu me faire un bilan : où passe mon temps, ce qui est déséquilibré, et 3 pistes concrètes pour gagner du temps ?');
+  return lines.join('\n');
+}
+
+function ttRender(){
+  const box = document.getElementById('nlTempsView'); if (!box) return;
+  if (!ttWeek) ttWeek = ttMonday(fmtDate(new Date()));
+  const w = ttWeekData(ttWeek), max = Math.max(1, ...Object.values(w.byTag), 1);
+  const tags = TT_TAGS.map(t => t.name); Object.keys(w.byTag).forEach(n => { if (!tags.includes(n)) tags.push(n); });
+  const dayTot = w.days.map(d => w.entries.filter(e => e.date === d).reduce((a, e) => a + e.min, 0));
+  box.innerHTML = `
+    <div class="tt-run">${TT_RUN ? `<span class="tt-dot" style="background:${ttColor(TT_RUN.tag)}"></span><b>${escHtml(TT_RUN.tag)}</b> <span id="ttClock" class="tt-clock">00:00:00</span> <button class="plan-btn main" data-tt="stop">■ Arrêter</button>` : '<span class="plan-hint">Touche une étiquette pour lancer le chrono (une autre étiquette arrête la précédente).</span>'}</div>
+    <div class="nl-chips">${TT_TAGS.map(t => `<button class="tt-tag${TT_RUN && TT_RUN.tag === t.name ? ' on' : ''}" style="background:${t.color}" data-tt="start" data-tag="${escHtml(t.name)}">${TT_RUN && TT_RUN.tag === t.name ? '⏸ ' : '▶ '}${escHtml(t.name)}</button>`).join('')}</div>
+    <div class="nl-addbar"><input type="text" id="ttNewTag" placeholder="Nouvelle étiquette (ex. Conseil de cycle)"><button class="navbtn" id="ttAddTag">+</button></div>
+    <details class="plan-box"><summary>✏️ Ajouter du temps à la main · gérer les étiquettes</summary>
+      <div class="plan-rrow"><input type="date" id="ttDate" value="${fmtDate(new Date())}"><select id="ttTagSel">${tags.map(n => `<option>${escHtml(n)}</option>`).join('')}</select><input type="number" id="ttMin" min="1" placeholder="minutes" style="width:90px"><input type="text" id="ttNote" placeholder="note (facultatif)" style="flex:1;min-width:100px"><button class="plan-btn main" data-tt="manual">Ajouter</button></div>
+      <div class="plan-rsec"><small>Étiquettes (touche ✕ pour retirer de la liste ; l'historique est conservé) :</small><div>${TT_TAGS.map((t, i) => `<span class="plan-tag" style="background:${t.color}">${escHtml(t.name)} <i data-tt="deltag" data-i="${i}">✕</i></span>`).join('')}</div></div>
+    </details>
+    <div class="datebar"><button class="navbtn" data-tt="prev">←</button><div class="day-label" style="flex:1;text-align:center;">Semaine du ${ttWeek.split('-').reverse().join('/')} · <b>${ttFmt(w.total)}</b></div><button class="navbtn" data-tt="next">→</button></div>
+    <div class="tt-bars">${Object.entries(w.byTag).sort((a, b) => b[1] - a[1]).map(([t, m]) => `<div class="tt-bar"><span class="tt-bl">${escHtml(t)}</span><div class="tt-bt"><div style="width:${Math.max(3, 100 * m / max)}%;background:${ttColor(t)}"></div></div><span class="tt-bv">${ttFmt(m)} <small>${w.total ? Math.round(100 * m / w.total) : 0}%</small></span></div>`).join('') || '<div class="empty-note">Rien de saisi cette semaine.</div>'}</div>
+    <div class="tt-days">${w.days.map((d, i) => `<div><small>${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</small><b>${dayTot[i] ? ttFmt(dayTot[i]) : '–'}</b></div>`).join('')}</div>
+    <div style="margin:10px 0;"><button class="plan-btn main" data-tt="copy">📋 Copier le bilan pour l'IA</button> <small class="plan-hint">Aussi enregistré dans l'onglet « Temps » du Google Sheet.</small></div>
+    <details class="plan-box"><summary>Détail de la semaine (${w.entries.length})</summary>${w.entries.sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).map(e => `<div class="plan-arow" data-eid="${e.id}"><span><i class="tt-dot" style="background:${ttColor(e.tag)}"></i> ${escHtml(e.tag)} <small>${e.date.slice(8, 10)}/${e.date.slice(5, 7)}${e.start ? ' ' + e.start : ''}</small></span><input type="number" class="tt-em" value="${e.min}" min="1" style="width:64px"> min<button class="nl-ib" data-tt="del">🗑</button></div>`).join('') || '<div class="empty-note">—</div>'}</details>`;
+  ttTick();
+}
+function ttInit(){
+  const box = document.getElementById('nlTempsView');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-tt]'); if (!b) return; const a = b.dataset.tt;
+    if (a === 'start'){ ttStart(b.dataset.tag); return ttRender(); }
+    if (a === 'stop'){ ttStop(); return ttRender(); }
+    if (a === 'prev'){ ttWeek = addDays(ttWeek, -7); return ttRender(); }
+    if (a === 'next'){ ttWeek = addDays(ttWeek, 7); return ttRender(); }
+    if (a === 'deltag'){ TT_TAGS.splice(+b.dataset.i, 1); ttSaveTags(); return ttRender(); }
+    if (a === 'copy') return safeCopyText(ttReport(ttWeek), 'Bilan copié : colle-le dans une conversation avec l\'IA');
+    if (a === 'manual'){
+      const min = +document.getElementById('ttMin').value, d = document.getElementById('ttDate').value;
+      if (!(min > 0) || !d){ showToast('Indique une date et des minutes'); return; }
+      ttAdd(document.getElementById('ttTagSel').value, d, min, document.getElementById('ttNote').value.trim()); ttWeek = ttMonday(d); return ttRender();
+    }
+    if (a === 'del'){ const row = b.closest('[data-eid]'), en = TT.find(x => x.id === row.dataset.eid); if (en){ en.deleted = true; ttTouch(en); ttRender(); } }
+  });
+  box.addEventListener('change', e => {
+    if (e.target.classList.contains('tt-em')){ const row = e.target.closest('[data-eid]'), en = TT.find(x => x.id === row.dataset.eid); if (en && +e.target.value > 0){ en.min = Math.round(+e.target.value); ttTouch(en); ttRender(); } }
+  });
+  const addTag = () => {
+    const i = document.getElementById('ttNewTag'), n = i.value.trim(); if (!n) return;
+    if (!TT_TAGS.some(t => t.name.toLowerCase() === n.toLowerCase())){ TT_TAGS.push({ name: n, color: TT_COLORS[TT_TAGS.length % TT_COLORS.length] }); ttSaveTags(); }
+    ttRender();
+  };
+  box.addEventListener('click', e => { if (e.target.id === 'ttAddTag') addTag(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ttNewTag') addTag(); });
+  if (ttTimer) clearInterval(ttTimer); ttTimer = setInterval(ttTick, 1000);
+}
+function ttOnOpen(){ ttRender(); ttSyncFromSheet().then(() => { if (document.getElementById('temps').classList.contains('active') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) ttRender(); }); }
+
+// ================= Plan de classe (sous-onglet de Appel) =================
+const PLAN_KEY = 'cahier_de_classe_plan_v1';
+const PLAN_ARCH_KEY = 'cahier_de_classe_plan_archives_v1';
+const PLAN_TAB = 'Plans de classe';
+const PLAN_W = 800, PLAN_H = 560, SEAT_W = 76, SEAT_H = 50, PLAN_TOP = 30;
+
+function planDims(t){ return t.rot ? { w: SEAT_H, h: t.seats * SEAT_W } : { w: t.seats * SEAT_W, h: SEAT_H }; }
+function planClamp(t){ const d = planDims(t); t.x = Math.max(0, Math.min(PLAN_W - d.w, t.x)); t.y = Math.max(PLAN_TOP, Math.min(PLAN_H - d.h, t.y)); }
+function planOverlap(a, b){ const da = planDims(a), db = planDims(b); return a.x < b.x + db.w + 2 && b.x < a.x + da.w + 2 && a.y < b.y + db.h + 2 && b.y < a.y + da.h + 2; }
+function planFree(t){ // pousse la table vers l'emplacement libre le plus proche
+  planClamp(t); const others = PLAN.tables.filter(o => o !== t);
+  if (!others.some(o => planOverlap(t, o))) return;
+  const ox = t.x, oy = t.y; let best = null, bd = 1e9;
+  for (let dx = -400; dx <= 400; dx += 10) for (let dy = -300; dy <= 300; dy += 10){
+    const d = dx * dx + dy * dy; if (d >= bd) continue;
+    t.x = ox + dx; t.y = oy + dy; const dm = planDims(t);
+    if (t.x < 0 || t.y < PLAN_TOP || t.x + dm.w > PLAN_W || t.y + dm.h > PLAN_H) continue;
+    if (!others.some(o => planOverlap(t, o))){ best = [t.x, t.y]; bd = d; }
+  }
+  if (best){ t.x = best[0]; t.y = best[1]; } else { t.x = ox; t.y = oy; planClamp(t); }
+}
+function planGenTables(rows, cols, seats){
+  const tables = []; let n = 1;
+  const gx = (PLAN_W - cols * seats * SEAT_W) / (cols + 1), gy = (PLAN_H - PLAN_TOP - rows * SEAT_H) / (rows + 1);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){
+    tables.push({ id: 't' + (n++), x: Math.round((gx + c * (seats * SEAT_W + gx)) / 10) * 10, y: Math.round((PLAN_TOP + gy + r * (SEAT_H + gy)) / 10) * 10, seats });
+  }
+  return tables;
+}
+function planDefault(){
+  return { ts: '', tables: planGenTables(5, 3, 2), assign: {}, locks: [], flip: false,
+    rules: { pairs: [], pos: [], crit: [], hist: 1, gender: false } };
+}
+let PLAN = planDefault();
+try{ const s = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null'); if (s && Array.isArray(s.tables)) PLAN = Object.assign(planDefault(), s, { rules: Object.assign(planDefault().rules, s.rules || {}) }); }catch(e){}
+let PLAN_ARCH = []; try{ PLAN_ARCH = JSON.parse(localStorage.getItem(PLAN_ARCH_KEY) || '[]') || []; }catch(e){}
+PLAN.tables.forEach(t => { if (t.seats > 2) t.seats = 2; });
+let planEdit = false, planSel = null, planTableSel = null, planScale = 1, planMsg = '';
+
+function planPersist(){
+  PLAN.ts = new Date().toISOString();
+  try{ localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)); }catch(e){}
+  debouncedSheetSaveRow('PLAN|etat', PLAN_TAB, ['etat', PLAN.ts, '', 'Salle, plan en cours et règles', JSON.stringify({ tables: PLAN.tables, assign: PLAN.assign, locks: PLAN.locks, rules: PLAN.rules })], [0]);
+}
+function planArchPersist(){ try{ localStorage.setItem(PLAN_ARCH_KEY, JSON.stringify(PLAN_ARCH)); }catch(e){} }
+function planArchToSheet(a, del){ debouncedSheetSaveRow('PLAN|' + a.id, PLAN_TAB, [a.id, a.date, del ? 'supprimé' : a.periode, a.nom, del ? '' : JSON.stringify(a.data)], [0]); }
+async function planSyncFromSheet(){
+  const rows = await sheetGetRows(PLAN_TAB); if (!rows) return;
+  rows.slice(1).forEach(r => {
+    const id = String(r[0] || '').trim(); if (!id) return;
+    let d = null; try{ d = JSON.parse(r[4] || 'null'); }catch(e){}
+    if (id === 'etat'){
+      if (d && Array.isArray(d.tables) && String(r[1] || '') > (PLAN.ts || '')) PLAN = Object.assign(planDefault(), PLAN, { tables: d.tables, assign: d.assign || {}, locks: d.locks || [], rules: Object.assign(planDefault().rules, d.rules || {}), ts: String(r[1]) });
+      return;
+    }
+    if (r[2] === 'supprimé'){ PLAN_ARCH = PLAN_ARCH.filter(a => a.id !== id); return; }
+    if (d && !PLAN_ARCH.some(a => a.id === id)) PLAN_ARCH.push({ id, date: r[1] || '', periode: r[2] || '', nom: r[3] || '', data: d });
+  });
+  try{ localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)); }catch(e){}
+  planArchPersist();
+}
+
+// ---------- géométrie ----------
+function planSeatKeys(){ const k = []; PLAN.tables.forEach(t => { for (let i = 0; i < t.seats; i++) k.push(t.id + ':' + i); }); return k; }
+function planClean(){
+  const valid = new Set(planSeatKeys()), seen = new Set();
+  Object.keys(PLAN.assign).forEach(k => { if (!valid.has(k) || !STUDENTS.includes(PLAN.assign[k]) || seen.has(PLAN.assign[k])) delete PLAN.assign[k]; else seen.add(PLAN.assign[k]); });
+  PLAN.locks = PLAN.locks.filter(k => valid.has(k));
+}
+function planNeighbors(tables, assign){ // paires de voisins (même table, places contiguës)
+  const out = [];
+  tables.forEach(t => { for (let i = 0; i < t.seats - 1; i++){ const a = assign[t.id + ':' + i], b = assign[t.id + ':' + (i + 1)]; if (a && b) out.push([a, b]); } });
+  return out;
+}
+function planPairKey(a, b){ return a < b ? a + '|' + b : b + '|' + a; }
+function planHistorySet(){
+  const n = +PLAN.rules.hist || 0, set = new Set(); if (!n) return set;
+  planNeighbors(PLAN.tables, PLAN.assign).forEach(p => set.add(planPairKey(p[0], p[1])));
+  PLAN_ARCH.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, n).forEach(a => {
+    planNeighbors(a.data.tables || [], a.data.assign || {}).forEach(p => set.add(planPairKey(p[0], p[1])));
+  });
+  return set;
+}
+
+// ---------- mélange avec règles ----------
+function planScore(seatOf, ctx, msgs){
+  let s = 0; const R = PLAN.rules, say = m => { if (msgs && !msgs.includes(m)) msgs.push(m); };
+  const nb = ctx.nb;
+  R.pairs.forEach(p => {
+    const a = seatOf[p.a], b = seatOf[p.b]; if (!a || !b) return;
+    const ta = a.split(':')[0], tb = b.split(':')[0], adj = ta === tb && Math.abs(+a.split(':')[1] - +b.split(':')[1]) === 1;
+    if (p.type === 'together'){ if (!adj){ s += ta === tb ? 6 : 10; say(`${p.a} et ${p.b} ne sont pas côte à côte`); } }
+    else { if (adj){ s += 10; say(`${p.a} et ${p.b} sont voisins`); } else if (ta === tb) s += 2; }
+  });
+  R.pos.forEach(p => {
+    const a = seatOf[p.s]; if (!a) return; const f = ctx.front[a.split(':')[0]];
+    const pen = p.where === 'front' ? 8 * f : 8 * (1 - f); s += pen;
+    if (pen > 4) say(`${p.s} n'est pas ${p.where === 'front' ? 'devant' : 'au fond'}`);
+  });
+  const hist = ctx.hist;
+  nb.forEach(([ka, kb]) => {
+    const a = ctx.stuAt[ka], b = ctx.stuAt[kb]; if (!a || !b) return;
+    R.crit.forEach(c => { if (c.alt && c.students.includes(a) && c.students.includes(b)){ s += 5; say(`« ${c.name} » : ${a} et ${b} sont voisins`); } });
+    if (hist.has(planPairKey(a, b))){ s += 3; say(`${a} et ${b} étaient déjà voisins`); }
+    if (R.gender && GENRES[a] && GENRES[a] === GENRES[b]) s += 1;
+  });
+  return s;
+}
+function planBuildCtx(stuAt){
+  const ys = PLAN.tables.map(t => t.y), minY = Math.min(...ys), maxY = Math.max(...ys), front = {};
+  PLAN.tables.forEach(t => { front[t.id] = maxY === minY ? 0.5 : (t.y - minY) / (maxY - minY); });
+  const nb = []; PLAN.tables.forEach(t => { for (let i = 0; i < t.seats - 1; i++) nb.push([t.id + ':' + i, t.id + ':' + (i + 1)]); });
+  return { front, nb, hist: planHistorySet(), stuAt };
+}
+function planEvalAssign(assign, msgs){
+  const seatOf = {}; Object.keys(assign).forEach(k => { seatOf[assign[k]] = k; });
+  return planScore(seatOf, planBuildCtx(assign), msgs);
+}
+function planShuffle(){
+  const keys = planSeatKeys(), lockedSet = new Set(PLAN.locks);
+  const fixed = {}; keys.forEach(k => { if (lockedSet.has(k) && PLAN.assign[k]) fixed[k] = PLAN.assign[k]; });
+  const fixedStu = new Set(Object.values(fixed));
+  const free = keys.filter(k => !(k in fixed));
+  const pool = STUDENTS.filter(s => !fixedStu.has(s));
+  const L = Math.max(free.length, pool.length);
+  const ctxBase = planBuildCtx(null);
+  const build = arr => { const assign = Object.assign({}, fixed); for (let i = 0; i < free.length; i++) if (arr[i]) assign[free[i]] = arr[i]; return assign; };
+  const sc = arr => { const assign = build(arr), seatOf = {}; Object.keys(assign).forEach(k => { seatOf[assign[k]] = k; }); return planScore(seatOf, Object.assign({}, ctxBase, { stuAt: assign }), null); };
+  let best = null, bestS = Infinity;
+  for (let rs = 0; rs < 4; rs++){
+    const arr = pool.slice(); while (arr.length < L) arr.push(null);
+    for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    let cur = sc(arr);
+    for (let it = 0; it < 2500 && cur > 0; it++){
+      const i = Math.floor(Math.random() * L), j = Math.floor(Math.random() * L); if (i === j) continue;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      const n = sc(arr);
+      if (n <= cur) cur = n; else [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (cur < bestS){ bestS = cur; best = arr.slice(); }
+    if (bestS === 0) break;
+  }
+  const result = build(best), msgs = []; planEvalAssign(result, msgs);
+  PLAN.assign = result; planSel = null; planPersist();
+  planMsg = msgs.length ? '⚠️ ' + msgs.slice(0, 4).join(' · ') + (msgs.length > 4 ? ' …' : '') : '✓ Toutes les règles sont respectées';
+}
+
+// ---------- affichage ----------
+function planFit(width){
+  const stage = document.getElementById('planStage'); if (!stage) return;
+  const fs = document.fullscreenElement === stage;
+  let w = width || stage.clientWidth || PLAN_W;
+  planScale = Math.min(w / PLAN_W, fs ? Math.max(0.3, (stage.clientHeight - 20) / PLAN_H) : 99);
+  const wrap = document.getElementById('planCanvasWrap'), cv = document.getElementById('planCanvas');
+  if (!wrap || !cv) return;
+  wrap.style.width = PLAN_W * planScale + 'px'; wrap.style.height = PLAN_H * planScale + 'px';
+  cv.style.transform = `scale(${planScale})`;
+}
+function planPos(t){ const d = planDims(t); return PLAN.flip ? { x: PLAN_W - t.x - d.w, y: PLAN_H - t.y - d.h } : { x: t.x, y: t.y }; }
+function planRenderCanvas(){
+  const cv = document.getElementById('planCanvas'); if (!cv) return;
+  cv.innerHTML = `<div class="plan-board" style="${PLAN.flip ? 'bottom:0' : 'top:0'}">TABLEAU</div>`;
+  PLAN.tables.forEach(t => {
+    const p = planPos(t);
+    const el = document.createElement('div');
+    el.className = 'plan-table' + (planEdit ? ' edit' : '') + (planEdit && planTableSel === t.id ? ' sel' : '') + (PLAN.flip ? ' flip' : '');
+    const dm = planDims(t); if (t.rot) el.classList.add('rot'); el.dataset.id = t.id; el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.width = dm.w + 'px'; el.style.height = dm.h + 'px';
+    for (let i = 0; i < t.seats; i++){
+      const k = t.id + ':' + i, name = PLAN.assign[k] || '', locked = PLAN.locks.includes(k);
+      const g = GENRES[name];
+      const s = document.createElement('div');
+      s.className = 'plan-seat' + (name ? '' : ' empty') + (locked ? ' locked' : '') + (planSel && planSel.type === 'seat' && planSel.key === k ? ' sel' : '') + (g === 'fille' ? ' f' : g === 'garçon' ? ' g' : '');
+      s.dataset.key = k; s.textContent = name; if (locked) s.setAttribute('data-lock', '🔒');
+      el.appendChild(s);
+    }
+    cv.appendChild(el);
+  });
+  planFit();
+}
+function planRenderAll(){
+  const root = document.getElementById('appelPlanView'); if (!root) return;
+  planClean();
+  const placed = Object.keys(PLAN.assign).length, seats = planSeatKeys().length;
+  const unseated = STUDENTS.filter(s => !Object.values(PLAN.assign).includes(s));
+  const tsel = PLAN.tables.find(t => t.id === planTableSel);
+  let selInfo = '';
+  if (!planEdit && planSel){
+    const name = planSel.type === 'seat' ? PLAN.assign[planSel.key] : planSel.name;
+    const locked = planSel.type === 'seat' && PLAN.locks.includes(planSel.key);
+    selInfo = `<div class="plan-sel">Sélection : <b>${escHtml(name || 'place vide')}</b> — touche une autre place pour échanger.
+      ${planSel.type === 'seat' ? `<button class="plan-btn" data-pact="lock">${locked ? '🔓 Déverrouiller' : '🔒 Verrouiller'}</button>${name ? '<button class="plan-btn" data-pact="unseat">Retirer</button>' : ''}` : ''}
+      <button class="plan-btn" data-pact="desel">Annuler</button></div>`;
+  }
+  const arch = PLAN_ARCH.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const periods = Array.from(new Set(arch.map(a => a.periode)));
+  root.innerHTML = `
+    <div class="plan-bar">
+      <button class="plan-btn main" data-pact="shuffle">🎲 Mélanger</button>
+      <button class="plan-btn" data-pact="flip">↕ Vue ${PLAN.flip ? 'élèves' : 'prof'}</button>
+      <button class="plan-btn" data-pact="full">⛶ Grand écran</button>
+      <button class="plan-btn" data-pact="print">🖨 PDF / imprimer</button>
+      <button class="plan-btn${planEdit ? ' on' : ''}" data-pact="edit">✏️ Salle</button>
+      <button class="plan-btn" data-pact="unlockall">🔓 Tout déverrouiller</button>
+    </div>
+    ${planEdit ? `<div class="plan-editbar">
+      <button class="plan-btn" data-pact="addt1">+ Bureau seul</button><button class="plan-btn" data-pact="addt2">+ Table de 2</button>
+      ${tsel ? `<span>Table choisie :</span><button class="plan-btn" data-pact="rot">↻ Pivoter</button><button class="plan-btn" data-pact="seatminus">Bureau seul</button><button class="plan-btn" data-pact="seatplus">Table de 2</button><button class="plan-btn" data-pact="deltable">🗑</button>` : '<span class="plan-hint">Touche une table pour la modifier, glisse-la pour la déplacer.</span>'}
+      <div class="plan-gen">Disposition rapide : <input type="number" id="planGR" value="5" min="1" max="8"> rangées × <input type="number" id="planGC" value="3" min="1" max="6"> tables de <select id="planGS"><option value="1">1 (bureau seul)</option><option value="2" selected>2</option></select> <button class="plan-btn" data-pact="gen">Générer</button></div>
+    </div>` : ''}
+    ${selInfo}
+    <div class="plan-msg">${escHtml(planMsg)}</div>
+    <div id="planStage"><div id="planPrintTitle"></div><div id="planCanvasWrap"><div id="planCanvas"></div></div></div>
+    <div class="plan-count">${placed} / ${STUDENTS.length} élèves placés · ${seats} places</div>
+    ${unseated.length ? `<div class="plan-unseated"><b>Sans place :</b> ${unseated.map(n => `<button class="plan-chip${planSel && planSel.type === 'stu' && planSel.name === n ? ' sel' : ''}" data-stu="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div>` : ''}
+    <details class="plan-box"><summary>⚙️ Règles du mélange</summary><div id="planRules"></div></details>
+    <details class="plan-box" open><summary>🗂 Archives (${arch.length})</summary>
+      <div class="plan-save"><select id="planPeriode">${[1, 2, 3, 4, 5].map(n => `<option value="Période ${n}"${n === planDefaultPeriod() ? ' selected' : ''}>Période ${n}</option>`).join('')}</select>
+      <input type="text" id="planNom" placeholder="Nom (ex. Plan de novembre)"><button class="plan-btn main" data-pact="archive">💾 Enregistrer ce plan</button></div>
+      ${arch.length ? periods.map(p => `<div class="plan-per">${escHtml(p)}</div>` + arch.filter(a => a.periode === p).map(a => `<div class="plan-arow" data-aid="${a.id}"><span>${escHtml(a.nom)} <small>${escHtml(a.date)}</small></span><button class="plan-btn" data-pact="aload">Charger</button><button class="plan-btn" data-pact="adel">🗑</button></div>`).join('')).join('') : '<div class="empty-note">Aucun plan archivé : enregistre celui-ci pour le retrouver à la prochaine période.</div>'}
+    </details>`;
+  planRenderCanvas(); planRenderRules();
+}
+function planDefaultPeriod(){ const m = new Date().getMonth() + 1; return m >= 9 && m <= 10 ? 1 : (m === 11 || m === 12) ? 2 : (m === 1 || m === 2) ? 3 : (m === 3 || m === 4) ? 4 : 5; }
+
+// ---------- règles ----------
+function planRenderRules(){
+  const box = document.getElementById('planRules'); if (!box) return; const R = PLAN.rules;
+  const opts = STUDENTS.map(n => `<option>${escHtml(n)}</option>`).join('');
+  box.innerHTML = `
+    <div class="plan-rsec"><b>Voisins</b><div class="plan-rrow"><select id="prA">${opts}</select><select id="prT"><option value="together">à côté de</option><option value="apart">pas à côté de</option></select><select id="prB">${opts}</select><button class="plan-btn" data-pact="addpair">Ajouter</button></div>
+      <div>${R.pairs.map((p, i) => `<span class="plan-tag">${escHtml(p.a)} ${p.type === 'together' ? '＋' : '≠'} ${escHtml(p.b)} <i data-pact="delpair" data-i="${i}">✕</i></span>`).join('') || '<small>Aucune règle.</small>'}</div></div>
+    <div class="plan-rsec"><b>Position</b><div class="plan-rrow"><select id="ppS">${opts}</select><select id="ppW"><option value="front">devant (près du tableau)</option><option value="back">au fond</option></select><button class="plan-btn" data-pact="addpos">Ajouter</button></div>
+      <div>${R.pos.map((p, i) => `<span class="plan-tag">${escHtml(p.s)} : ${p.where === 'front' ? 'devant' : 'au fond'} <i data-pact="delpos" data-i="${i}">✕</i></span>`).join('') || '<small>Aucune règle.</small>'}</div></div>
+    <div class="plan-rsec"><b>Critères à alterner</b> <small>(ex. « Bavards » : on évite de les mettre voisins)</small>
+      <div class="plan-rrow"><input type="text" id="pcName" placeholder="Nom du critère"><button class="plan-btn" data-pact="addcrit">Ajouter</button></div>
+      ${R.crit.map((c, i) => `<details class="plan-crit"><summary>${escHtml(c.name)} <small>(${c.students.length})</small></summary>
+        <label><input type="checkbox" data-pact="critalt" data-i="${i}" ${c.alt ? 'checked' : ''}> Ne pas mettre deux élèves du critère côte à côte</label>
+        <div>${STUDENTS.map(n => `<button class="plan-chip${c.students.includes(n) ? ' sel' : ''}" data-pact="crittog" data-i="${i}" data-n="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div>
+        <button class="plan-btn" data-pact="delcrit" data-i="${i}">Supprimer ce critère</button></details>`).join('')}</div>
+    <div class="plan-rsec"><b>Options</b>
+      <div><label>Changer de voisins : éviter ceux du plan en cours et des <select id="poH">${[0, 1, 2, 3].map(n => `<option value="${n}"${+R.hist === n ? ' selected' : ''}>${n}</option>`).join('')}</select> derniers plans archivés</label></div>
+      <div><label><input type="checkbox" id="poG" ${R.gender ? 'checked' : ''}> Alterner filles / garçons quand c'est possible</label></div></div>`;
+  box.querySelector('#poH').onchange = e => { R.hist = +e.target.value; planPersist(); };
+  box.querySelector('#poG').onchange = e => { R.gender = e.target.checked; planPersist(); };
+}
+
+// ---------- actions ----------
+function planSeatClick(key){
+  if (planEdit) return;
+  const cur = PLAN.assign[key];
+  if (!planSel){ planSel = { type: 'seat', key }; return planRenderAll(); }
+  if (planSel.type === 'seat'){
+    if (planSel.key === key){ planSel = null; return planRenderAll(); }
+    const a = PLAN.assign[planSel.key], b = PLAN.assign[key];
+    if (b) PLAN.assign[planSel.key] = b; else delete PLAN.assign[planSel.key];
+    if (a) PLAN.assign[key] = a; else delete PLAN.assign[key];
+  } else {
+    if (cur){ /* l'élève déplacé devient « sans place » */ }
+    PLAN.assign[key] = planSel.name;
+  }
+  planSel = null; planMsg = ''; planPersist(); planRenderAll();
+}
+function planTableDrag(e, tid){
+  const t = PLAN.tables.find(x => x.id === tid); if (!t) return;
+  planTableSel = tid;
+  const sx = e.clientX, sy = e.clientY, ox = t.x, oy = t.y, dir = PLAN.flip ? -1 : 1; let moved = false;
+  const el = e.currentTarget;
+  const mv = ev => {
+    const dx = (ev.clientX - sx) / planScale * dir, dy = (ev.clientY - sy) / planScale * dir;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    const dm = planDims(t);
+    t.x = Math.max(0, Math.min(PLAN_W - dm.w, Math.round((ox + dx) / 10) * 10));
+    t.y = Math.max(PLAN_TOP, Math.min(PLAN_H - dm.h, Math.round((oy + dy) / 10) * 10));
+    const p = planPos(t); el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  };
+  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (moved){ planFree(t); planPersist(); } planRenderAll(); };
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+function planAddTable(n){ n = Math.min(2, n);
+  let x = 10, y = PLAN_TOP + 10; const id = 't' + (Math.max(0, ...PLAN.tables.map(t => +t.id.slice(1))) + 1);
+  const nt = { id, x, y, seats: n }; PLAN.tables.push(nt); planFree(nt); planTableSel = id; planPersist(); planRenderAll();
+}
+function planAction(a, el){
+  const R = PLAN.rules;
+  if (a === 'shuffle'){ planShuffle(); return planRenderAll(); }
+  if (a === 'flip'){ PLAN.flip = !PLAN.flip; planPersist(); return planRenderAll(); }
+  if (a === 'edit'){ planEdit = !planEdit; planSel = null; planTableSel = null; return planRenderAll(); }
+  if (a === 'unlockall'){ PLAN.locks = []; planPersist(); return planRenderAll(); }
+  if (a === 'desel'){ planSel = null; return planRenderAll(); }
+  if (a === 'lock' && planSel && planSel.type === 'seat'){ const i = PLAN.locks.indexOf(planSel.key); if (i >= 0) PLAN.locks.splice(i, 1); else PLAN.locks.push(planSel.key); planSel = null; planPersist(); return planRenderAll(); }
+  if (a === 'unseat' && planSel && planSel.type === 'seat'){ delete PLAN.assign[planSel.key]; planSel = null; planPersist(); return planRenderAll(); }
+  if (a === 'full'){ const st = document.getElementById('planStage'); if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen(); else showToast('Grand écran non disponible ici'); return; }
+  if (a === 'print') return planPrint();
+  if (a === 'addt1') return planAddTable(1); if (a === 'addt2') return planAddTable(2);
+  const tsel = PLAN.tables.find(t => t.id === planTableSel);
+  if (a === 'rot' && tsel){ const d0 = planDims(tsel), cx = tsel.x + d0.w / 2, cy = tsel.y + d0.h / 2; tsel.rot = !tsel.rot; const d = planDims(tsel); tsel.x = Math.round((cx - d.w / 2) / 10) * 10; tsel.y = Math.round((cy - d.h / 2) / 10) * 10; planFree(tsel); planPersist(); return planRenderAll(); }
+  if (a === 'seatplus' && tsel && tsel.seats < 2){ tsel.seats = 2; planFree(tsel); planPersist(); return planRenderAll(); }
+  if (a === 'seatminus' && tsel && tsel.seats > 1){  delete PLAN.assign[tsel.id + ':' + (tsel.seats - 1)]; tsel.seats--; planPersist(); return planRenderAll(); }
+  if (a === 'deltable' && tsel){ PLAN.tables = PLAN.tables.filter(t => t !== tsel); planTableSel = null; planPersist(); planRenderAll(); showToast('Bureau supprimé'); return; }
+  if (a === 'gen'){
+    const r = +document.getElementById('planGR').value, c = +document.getElementById('planGC').value, s = +document.getElementById('planGS').value;
+    PLAN.tables = planGenTables(r, c, s); PLAN.assign = {}; PLAN.locks = []; planTableSel = null; planPersist(); planRenderAll(); showToast('Nouvelle disposition (plan vidé)');
+    return;
+  }
+  if (a === 'addpair'){ const x = document.getElementById('prA').value, y = document.getElementById('prB').value; if (x !== y){ R.pairs.push({ a: x, b: y, type: document.getElementById('prT').value }); planPersist(); planRenderRules(); } return; }
+  if (a === 'delpair'){ R.pairs.splice(+el.dataset.i, 1); planPersist(); return planRenderRules(); }
+  if (a === 'addpos'){ R.pos.push({ s: document.getElementById('ppS').value, where: document.getElementById('ppW').value }); planPersist(); return planRenderRules(); }
+  if (a === 'delpos'){ R.pos.splice(+el.dataset.i, 1); planPersist(); return planRenderRules(); }
+  if (a === 'addcrit'){ const n = document.getElementById('pcName').value.trim(); if (n){ R.crit.push({ name: n, alt: true, students: [] }); planPersist(); planRenderRules(); } return; }
+  if (a === 'delcrit'){ R.crit.splice(+el.dataset.i, 1); planPersist(); return planRenderRules(); }
+  if (a === 'critalt'){ R.crit[+el.dataset.i].alt = el.checked; planPersist(); return; }
+  if (a === 'crittog'){ const c = R.crit[+el.dataset.i], n = el.dataset.n, k = c.students.indexOf(n); if (k >= 0) c.students.splice(k, 1); else c.students.push(n); planPersist(); const open = el.closest('details').querySelector('summary').textContent; planRenderRules(); document.querySelectorAll('.plan-crit').forEach(d => { if (d.querySelector('summary').textContent === open.replace(/\(\d+\)/, '(' + c.students.length + ')')) d.open = true; }); return; }
+  if (a === 'archive'){
+    const nom = document.getElementById('planNom').value.trim() || ('Plan du ' + fmtDate(new Date()).split('-').reverse().join('/'));
+    const arc = { id: 'pl' + Date.now().toString(36), date: fmtDate(new Date()), periode: document.getElementById('planPeriode').value, nom, data: JSON.parse(JSON.stringify({ tables: PLAN.tables, assign: PLAN.assign, locks: PLAN.locks })) };
+    PLAN_ARCH.push(arc); planArchPersist(); planArchToSheet(arc); showToast('Plan enregistré dans les archives'); return planRenderAll();
+  }
+  const row = el.closest('[data-aid]'); const arc = row && PLAN_ARCH.find(x => x.id === row.dataset.aid);
+  if (a === 'aload' && arc){ PLAN.tables = JSON.parse(JSON.stringify(arc.data.tables)); PLAN.assign = Object.assign({}, arc.data.assign); PLAN.locks = (arc.data.locks || []).slice(); planSel = null; planMsg = 'Plan « ' + arc.nom + ' » chargé'; planPersist(); window.scrollTo({ top: 0, behavior: 'smooth' }); return planRenderAll(); }
+  if (a === 'adel' && arc){ PLAN_ARCH = PLAN_ARCH.filter(x => x !== arc); planArchPersist(); planArchToSheet(arc, true); planRenderAll(); return; }
+}
+function planPrint(){
+  const t = document.getElementById('planPrintTitle'); if (t) t.textContent = 'Plan de classe — ' + fmtDate(new Date()).split('-').reverse().join('/');
+  document.body.classList.add('print-plan'); planFit(960);
+  const done = () => { document.body.classList.remove('print-plan'); planFit(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 80);
+}
+function initPlanClasse(){
+  const root = document.getElementById('appelPlanView');
+  root.addEventListener('click', e => {
+    const seat = e.target.closest('.plan-seat'); if (seat && root.contains(seat)){ planSeatClick(seat.dataset.key); return; }
+    const chip = e.target.closest('.plan-chip[data-stu]'); if (chip){ planSel = (planSel && planSel.type === 'stu' && planSel.name === chip.dataset.stu) ? null : { type: 'stu', name: chip.dataset.stu }; return planRenderAll(); }
+    const b = e.target.closest('[data-pact]'); if (!b || b.type === 'checkbox') return;
+    planAction(b.dataset.pact, b);
+  });
+  root.addEventListener('change', e => { if (e.target.type === 'checkbox' && e.target.dataset.pact) planAction(e.target.dataset.pact, e.target); });
+  root.addEventListener('pointerdown', e => {
+    if (!planEdit) return; const t = e.target.closest('.plan-table'); if (!t) return;
+    e.preventDefault(); planTableDrag({ clientX: e.clientX, clientY: e.clientY, currentTarget: t }, t.dataset.id);
+  });
+  // sélectionner une table en mode salle (clic sans glisser)
+  root.addEventListener('click', e => { if (!planEdit) return; const t = e.target.closest('.plan-table'); if (t && planTableSel !== t.dataset.id){ planTableSel = t.dataset.id; planRenderAll(); } });
+  window.addEventListener('resize', () => planFit());
+  document.addEventListener('fullscreenchange', () => { planFit(); planRenderCanvas(); });
+}
+function planOnOpen(){
+  planRenderAll();
+  planSyncFromSheet().then(() => { if (!planEdit && !document.activeElement.matches('input,select')) planRenderAll(); });
+}
+
 (function init(){
  try {
   runOneTimeDateMigration();
@@ -7952,7 +8847,9 @@ function rerenderAfterProgressionRefresh(){
   });
   populateListeSelect();
   renderListeContent();
-  syncListesFromSheet().then(() => { populateListeSelect(); renderListeContent(); });
+  initNotesListes();
+  initPlanClasse();
+  syncListesFromSheet().then(() => { if (nlSub === 'grilles'){ populateListeSelect(); renderListeContent(); } });
   document.getElementById('listeSelect').addEventListener('change', renderListeContent);
 
   const appelDefaultDate = adjustToSchoolDay(defaultDate, 1);
@@ -7993,6 +8890,7 @@ function rerenderAfterProgressionRefresh(){
   });
   document.getElementById('evalModeDomaine').addEventListener('click', () => switchEvalMode('domaine'));
   document.getElementById('evalModeOral').addEventListener('click', () => switchEvalMode('oral'));
+  document.getElementById('evalModeMissions').addEventListener('click', () => switchEvalMode('missions'));
   ['oralDate', 'oralSon'].forEach(id => document.getElementById(id).addEventListener('change', renderOral));
   document.getElementById('oralPage').addEventListener('change', () => { const d = document.getElementById('oralDate').value, sn = document.getElementById('oralSon').value, pg = document.getElementById('oralPage').value.trim(); loadOral().filter(r => r.date === d && r.son === sn).forEach(r => oralSave(Object.assign({}, r, { page: pg }))); renderOral(); });
   document.getElementById('copyAnalyse').addEventListener('click', exportAnalyseToSheet);
