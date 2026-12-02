@@ -1414,7 +1414,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 17h10 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 18h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2717,6 +2717,24 @@ function hwCalculMental(dateStr){
   sh.rows.forEach(row => { const cell = row.cells[target[0]]; if (cell && cell.c === 'FFBA55D3'){ const t = String(row.title || '').trim(); if (t && !out.includes(t)) out.push(t); } });
   return out;
 }
+// Feuille « Dictée » : lignes dont la case Leçon (1re bleue), Entraînement 1 ou Entraînement 4 (1re / 4e violette, dans l'ordre des dates)
+// tombe dans la semaine (lundi→vendredi) de la date donnée. 'L' → mot à apprendre (colonne A) ; 'E1'/'E4' → texte de la case (sinon colonnes C, B, A).
+function hwDicteeWeek(anyDate, which){
+  const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
+  const monday = getMondayOfWeek(anyDate), friday = addDays(monday, 4), out = [];
+  sh.rows.forEach(row => {
+    const byColor = col => Object.entries(row.cells || {}).filter(([c, cell]) => cell && cell.c === col && sh.date_cols[c]).sort((a, b) => sh.date_cols[a[0]].localeCompare(sh.date_cols[b[0]]));
+    const cellE = which === 'L' ? byColor('FF4682B4')[0] : byColor('FFBA55D3')[which === 'E1' ? 0 : 3];
+    const d = cellE && sh.date_cols[cellE[0]]; if (!d || d < monday || d > friday) return;
+    let t = String(row.title || '').trim();
+    if (which !== 'L'){
+      const v = String(cellE[1].v || '').trim();
+      t = (v && !/^(E\d+|L|M|Mission)$/i.test(v)) ? v : [row.extra, row.domain, row.title].map(x => String(x == null ? '' : x).trim()).find(x => x && !/^[\d.,\s-]+$/.test(x)) || '';
+    }
+    if (t && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
 function hwDefaultRows(due){
   const wd = weekdayNameFr(due);
   const monThu = wd === 'lundi' || wd === 'jeudi';
@@ -2735,17 +2753,18 @@ function hwDefaultRows(due){
   if (monThu) rows.push({ m: 'Calcul', d: '3 minutes', t: hwCalculMental(J).join(', ') });
   rows.push({ m: 'Lecture', d: monThu ? '10 minutes' : '7 minutes', t: lecture });
   // Dictées (onglet Dictée : A syllabes, B mots, C phrases)
+  // Dictée : lundi = mot à apprendre (col. A) ; mardi = dictée Entraînement 4 ; jeudi = dictée Entraînement 1 ; vendredi = révision du mot à apprendre
   const dRow = (label, list) => ({ m: 'Dictée', d: '3 minutes', t: label + ' : ' + list.join(' / ') });
-  if (wd === 'lundi') rows.push(dRow('Dictée de phrase', hwDicteeCol(due, 2, 'phrases')));          // il y a 15 jours
-  else if (wd === 'mardi') rows.push(dRow('Dictée de syllabes', hwDicteeCol(due, 1, 'syllabes')));  // semaine dernière
-  else if (wd === 'jeudi') rows.push(dRow('Dictée de mots', hwDicteeCol(due, 1, 'mots')));          // semaine dernière
-  else rows.push(dRow('Dictée de syllabes', hwDicteeCol(due, 0, 'syllabes')));                      // vendredi : semaine en cours
+  if (wd === 'lundi') rows.push(dRow('Mot à apprendre', hwDicteeWeek(due, 'L')));
+  else if (wd === 'mardi') rows.push(dRow('Dictée (entraînement 4)', hwDicteeWeek(due, 'E4')));
+  else if (wd === 'jeudi') rows.push(dRow('Dictée (entraînement 1)', hwDicteeWeek(due, 'E1')));
+  else rows.push(dRow('Réviser le mot à apprendre', hwDicteeWeek(due, 'L')));
   if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
   // Facultatif : travail d'il y a 4 semaines dans Français-Maths, sauf la lecture
-  // Facultatif : leçons de l'onglet Maths d'il y a 4 semaines + EDL de Français-Maths
+  // Facultatif : leçons de la feuille Maths (pas Français-Maths) d'il y a 4 semaines
   const L4 = addDays(L, -28);
   const facMaths = getExactColoredEntries('Maths', L4, LECON_COLOR_HEX).map(e => String(e.title).trim()).filter(Boolean);
-  const fac = facMaths.concat(hwFmOn(L4, ['EDL'])).filter((t, i, a) => a.indexOf(t) === i);
+  const fac = facMaths.filter((t, i, a) => a.indexOf(t) === i);
   rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Revoir le travail d\'il y a 4 semaines : ' + fac.join(', ') : '' });
   return rows;
 }
