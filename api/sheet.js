@@ -39,6 +39,9 @@ function normalizeCell(v){
 // Onglets créés automatiquement (avec leur ligne d'en-tête) s'ils n'existent pas encore
 const AUTO_TABS = {
   'Appréciations': ['ID', 'Date', 'Élève', 'Appréciation', 'Statut', 'Période'],
+  'Notes et listes': ['ID', 'Type', 'Titre', 'Contenu', 'Catégorie', 'Couleur', 'Statut', 'Échéance', 'Événement', 'Modifié le'],
+  'Temps': ['ID', 'Date', 'Début', 'Étiquette', 'Minutes', 'Note', 'Semaine', 'Statut', 'Modifié le'],
+  'Plans de classe': ['ID', 'Date', 'Période', 'Nom', 'Données'],
   'Livret scolaire': ['Période', 'Élève', 'Genre', 'Domaine', 'Sous-domaine', 'Éléments travaillés', 'Niveau', 'Commentaire', 'Acquis', 'En cours', 'Envoyé le']
 };
 async function ensureTab(sheets, spreadsheetId, tab){
