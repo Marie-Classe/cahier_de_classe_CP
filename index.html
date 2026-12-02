@@ -1414,7 +1414,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 23h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 23h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2647,6 +2647,26 @@ function hwFmOn(dateStr, discs){
     .filter(e => discs.includes(frMathsDisciplineFor({ title: e.title, domain: e.domain, extra: e.extra })))
     .map(e => String(e.title).trim()).filter(Boolean);
 }
+// Compétence (colonne B) affichée dans les devoirs : « Nombres et calculs » → Nombres, « Étude de la langue » → EDL
+function hwCompLabel(domain, extra){
+  const d = String(domain || '').trim();
+  if (/nombres/i.test(d)) return 'Nombres';
+  if (/[eé]tude de la langue/i.test(d) || (!d && /fran/i.test(String(extra || '')))) return 'EDL';
+  return d || 'Maths';
+}
+// Leçons (cases bleues) de Français-Maths avec leur compétence, regroupées par compétence : [{comp, titles}]
+function hwFmGroups(dateStr, discs){
+  const groups = [];
+  getExactColoredEntries('Français-Maths', dateStr, LECON_COLOR_HEX)
+    .filter(e => discs.includes(frMathsDisciplineFor({ title: e.title, domain: e.domain, extra: e.extra })))
+    .forEach(e => {
+      const t = String(e.title || '').trim(); if (!t) return;
+      const comp = hwCompLabel(e.domain, e.extra);
+      let g = groups.find(x => x.comp === comp); if (!g){ g = { comp, titles: [] }; groups.push(g); }
+      if (!g.titles.includes(t)) g.titles.push(t);
+    });
+  return groups;
+}
 function hwFmWeek(anyDate, weeksBack, discs){
   const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack);
   const out = [];
@@ -2749,11 +2769,13 @@ function hwDefaultRows(due){
   const lecture = sons.length ? 'Sons : ' + sons.join(', ') : '';
   // Maths : leçons faites à J+2 => tests « je m'entraîne » (5 questions, 1 min) ; révisions de la semaine d'avant => rapidité
   const L = hwClassDayBefore(due, 2);
-  const lecons = hwFmOn(L, ['Maths', 'Calcul mental']);
-  const revis = hwFmOn(addDays(L, -7), ['Maths', 'Calcul mental']);
+  const MATHS_DISCS = ['Maths', 'Calcul mental', 'EDL'];
+  const lecons = hwFmGroups(L, MATHS_DISCS);
+  const revis = hwFmGroups(addDays(L, -7), MATHS_DISCS);
   const rows = [];
-  rows.push({ m: 'Maths', d: '1 minute', t: lecons.length ? `Test « Je m'entraîne » (5 questions) : ${lecons.join(', ')}` : '' });
-  if (revis.length) rows.push({ m: 'Maths', d: '1 minute', t: `Test « Rapidité » (le plus possible en 1 minute) : ${revis.join(', ')}` });
+  if (lecons.length) lecons.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Je m'entraîne » (5 questions) : ${g.titles.join(', ')}` }));
+  else rows.push({ m: 'Maths', d: '1 minute', t: '' });
+  revis.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Rapidité » (le plus possible en 1 minute) : ${g.titles.join(', ')}` }));
   // Calcul : seulement lundi et jeudi, d'après la feuille « Calcul mental » (case violette 3 dates après le jour)
   if (monThu) rows.push({ m: 'Calcul', d: '3 minutes', t: hwCalculMental(J).join(', ') });
   rows.push({ m: 'Lecture', d: monThu ? '10 minutes' : '7 minutes', t: lecture });
@@ -2888,7 +2910,7 @@ function renderDevoirs(mondayStr){
   });
   if (!document.getElementById('hwSubjects')){
     const dl = document.createElement('datalist'); dl.id = 'hwSubjects';
-    ['Maths','Nombres','Calcul','Mesures','Lecture','Dictée','Graphie','EDL','Problèmes','Facultatif','EPS','Cahier rouge','PARENTS'].forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); });
+    ['Maths','Nombres','Mesures et Géométrie','EDL','Calcul','Mesures','Lecture','Dictée','Graphie','EDL','Problèmes','Facultatif','EPS','Cahier rouge','PARENTS'].forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); });
     document.body.appendChild(dl);
   }
 }
@@ -3231,6 +3253,7 @@ function frMathsDisciplineFor(row){
   if (/calcul mental/.test(dom)) return 'Calcul mental';
   if (/probl/.test(dom)) return 'Problèmes';
   if (/^\s*g\s*&\s*m/i.test(String(row.title || ''))) return 'Maths';
+  if (/[eé]tude de la langue/.test(dom)) return 'EDL';
   if (/fran/i.test(String(row.extra || ''))) return 'EDL';
   return 'Maths';
 }
