@@ -1414,7 +1414,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 21h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 22h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -2723,27 +2723,20 @@ function hwDicteeWeek(anyDate, which){
   const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
   const monday = getMondayOfWeek(anyDate), friday = addDays(monday, 4), out = [];
   const clean = x => String(x == null ? '' : x).trim();
-  const isLabel = v => !v || /^(E\d+|L|M|Mission|Leçon|Modelage)$/i.test(v);
+  const strip = v => clean(v).replace(/^\s*(L|M|E\d+|[ÉE]val\s*\d+|Mission)\s*:\s*/i, '').trim();
   const byColor = (row, col) => Object.entries(row.cells || {}).filter(([c, cell]) => cell && cell.c === col && sh.date_cols[c]).sort((a, b) => sh.date_cols[a[0]].localeCompare(sh.date_cols[b[0]]));
   const push = t => { t = clean(t); if (t && !out.includes(t)) out.push(t); };
-  if (which === 'L'){
-    // mot à apprendre = colonne A de la ligne dont la case Leçon (bleue) tombe dans la semaine ; à défaut, la dernière leçon déjà passée
-    let best = null;
-    sh.rows.forEach(row => {
-      const l = byColor(row, 'FF4682B4')[0]; if (!l) return;
-      const d = sh.date_cols[l[0]];
-      if (d >= monday && d <= friday) push(row.title);
-      else if (d < monday && (!best || d > best.d) && clean(row.title)) best = { d, t: row.title };
-    });
-    if (!out.length && best) push(best.t);
-    return out;
-  }
-  // Entraînement 1 / 4 = 1re / 4e case violette (ordre des dates) ; on copie le texte de la case, à défaut celui de la ligne (col. C, B, A)
   sh.rows.forEach(row => {
+    if (which === 'L'){
+      // mot à apprendre = colonne A de la ligne dont la case Leçon (bleue) tombe dans la semaine
+      const l = byColor(row, 'FF4682B4')[0]; const d = l && sh.date_cols[l[0]];
+      if (d && d >= monday && d <= friday) push(row.mot !== undefined ? row.mot : row.title);
+      return;
+    }
+    // Entraînement 1 / 4 = 1re / 4e case violette (dans l'ordre des dates) : on copie le texte de la case (sans « E4 : »)
     const cell = byColor(row, 'FFBA55D3')[which === 'E1' ? 0 : 3];
     const d = cell && sh.date_cols[cell[0]]; if (!d || d < monday || d > friday) return;
-    const v = clean(cell[1].v);
-    push(!isLabel(v) ? v : [row.extra, row.domain, row.title].map(clean).find(x => x && !/^[\d.,\s-]+$/.test(x)));
+    push(strip(cell[1].v));
   });
   return out;
 }
