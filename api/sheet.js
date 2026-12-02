@@ -40,7 +40,7 @@ function normalizeCell(v){
 const AUTO_TABS = {
   'Appréciations': ['ID', 'Date', 'Élève', 'Appréciation', 'Statut', 'Période'],
   'Notes et listes': ['ID', 'Type', 'Titre', 'Contenu', 'Catégorie', 'Couleur', 'Statut', 'Échéance', 'Événement', 'Modifié le'],
-  'Temps': ['ID', 'Date', 'Début', 'Étiquette', 'Minutes', 'Note', 'Semaine', 'Statut', 'Modifié le'],
+  'Temps': ['ID', 'Date', 'Début', 'Étiquette', 'Minutes', 'Note', 'Semaine', 'Statut', 'Modifié le', 'Indication'],
   'Plans de classe': ['ID', 'Date', 'Période', 'Nom', 'Données'],
   'Livret scolaire': ['Période', 'Élève', 'Genre', 'Domaine', 'Sous-domaine', 'Éléments travaillés', 'Niveau', 'Commentaire', 'Acquis', 'En cours', 'Envoyé le']
 };
