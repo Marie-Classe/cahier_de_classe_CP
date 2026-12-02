@@ -1403,6 +1403,10 @@
   .tt-dot{ display:inline-block; width:12px; height:12px; border-radius:50%; } .tt-tag{ border:1px solid rgba(0,0,0,.2); border-radius:999px; padding:8px 14px; font-size:0.88rem; cursor:pointer; font-family:-apple-system,sans-serif; } .tt-tag.on{ outline:3px solid var(--ink); }
   .tt-bar{ display:flex; align-items:center; gap:8px; margin:5px 0; font-size:0.82rem; } .tt-bl{ width:100px; } .tt-bt{ flex:1; background:#EEE9DA; border-radius:6px; height:16px; overflow:hidden; } .tt-bt div{ height:100%; } .tt-bv{ width:100px; text-align:right; }
   .tt-days{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; margin-top:10px; font-size:0.72rem; } .tt-days div{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 0; } .tt-days b{ display:block; font-size:0.75rem; }
+  .tt-ind{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 10px; font-size:0.78rem; cursor:pointer; font-family:-apple-system,sans-serif; } .tt-ind.on{ background:var(--ink); color:#fff; border-color:var(--ink); } .tt-indrow{ margin:4px 0 10px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .po-card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; } .po-card.rest{ background:#E9F6EC; }
+  .po-top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .po-label{ font-weight:700; } .po-clock{ font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .po-btns{ display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; } .po-set{ font-size:0.8rem; display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .po-set input{ width:52px; padding:4px; border:1px solid var(--line); border-radius:6px; } .po-pre{ display:flex; gap:4px; margin-left:6px; }
 </style>
 </head>
 <body>
@@ -1410,7 +1414,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 16h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 16h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -8347,21 +8351,26 @@ let TT = []; try{ TT = JSON.parse(localStorage.getItem(TT_KEY) || '[]') || []; }
 let TT_TAGS = null; try{ TT_TAGS = JSON.parse(localStorage.getItem(TT_TAGS_KEY) || 'null'); }catch(e){}
 if (!Array.isArray(TT_TAGS) || !TT_TAGS.length) TT_TAGS = ['Préparation', 'Correction', 'Réunion', 'Administratif', 'Parents', 'Formation'].map((n, i) => ({ name: n, color: TT_COLORS[i] }));
 let TT_RUN = null; try{ TT_RUN = JSON.parse(localStorage.getItem(TT_RUN_KEY) || 'null'); }catch(e){}
+const TT_INDS_KEY = 'cahier_de_classe_temps_inds_v1';
+let TT_INDS = null; try{ TT_INDS = JSON.parse(localStorage.getItem(TT_INDS_KEY) || 'null'); }catch(e){}
+if (!Array.isArray(TT_INDS)) TT_INDS = ['buffer', 'escalier', 'rebond'];
+let ttInd = '';
 let ttWeek = null, ttTimer = null;
 
 function ttSave(){ try{ localStorage.setItem(TT_KEY, JSON.stringify(TT)); }catch(e){} }
 function ttSaveTags(){
-  try{ localStorage.setItem(TT_TAGS_KEY, JSON.stringify(TT_TAGS)); }catch(e){}
-  debouncedSheetSaveRow('TT|tags', TT_TAB, ['_etiquettes', '', '', TT_TAGS.map(t => t.name).join(', '), '', JSON.stringify(TT_TAGS), '', '', new Date().toISOString()], [0]);
+  try{ localStorage.setItem(TT_TAGS_KEY, JSON.stringify(TT_TAGS)); localStorage.setItem(TT_INDS_KEY, JSON.stringify(TT_INDS)); }catch(e){}
+  const ts = new Date().toISOString(); try{ localStorage.setItem('tt_tags_ts', ts); }catch(e){}
+  debouncedSheetSaveRow('TT|tags', TT_TAB, ['_etiquettes', '', '', TT_TAGS.map(t => t.name).join(', '), '', JSON.stringify(TT_TAGS), '', '', ts, JSON.stringify(TT_INDS)], [0]);
 }
 function ttSaveRun(){ try{ if (TT_RUN) localStorage.setItem(TT_RUN_KEY, JSON.stringify(TT_RUN)); else localStorage.removeItem(TT_RUN_KEY); }catch(e){} }
 function ttMonday(d){ const x = new Date(d + 'T12:00:00'); const wd = (x.getDay() + 6) % 7; return addDays(d, -wd); }
 function ttFmt(min){ min = Math.round(min); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; }
 function ttColor(name){ const t = TT_TAGS.find(x => x.name === name); return t ? t.color : '#D8D2C0'; }
-function ttToSheet(e){ debouncedSheetSaveRow('TT|' + e.id, TT_TAB, [e.id, e.date, e.start || '', e.tag, e.min, e.note || '', ttMonday(e.date), e.deleted ? 'supprimé' : '', e.ts || ''], [0]); }
+function ttToSheet(e){ debouncedSheetSaveRow('TT|' + e.id, TT_TAB, [e.id, e.date, e.start || '', e.tag, e.min, e.note || '', ttMonday(e.date), e.deleted ? 'supprimé' : '', e.ts || '', e.ind || ''], [0]); }
 function ttTouch(e){ e.ts = new Date().toISOString(); ttSave(); ttToSheet(e); }
-function ttAdd(tag, date, min, note, start){
-  const e = { id: 'tt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tag, date, min: Math.round(min), note: note || '', start: start || '' };
+function ttAdd(tag, date, min, note, start, ind){
+  const e = { id: 'tt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tag, date, min: Math.round(min), note: note || '', start: start || '', ind: ind || '' };
   TT.push(e); ttTouch(e); return e;
 }
 async function ttSyncFromSheet(){
@@ -8369,9 +8378,9 @@ async function ttSyncFromSheet(){
   const by = {}; TT.forEach(e => { by[e.id] = e; }); const seen = new Set();
   rows.slice(1).forEach(r => {
     const id = String(r[0] || '').trim(); if (!id) return;
-    if (id === '_etiquettes'){ try{ const t = JSON.parse(r[5] || '[]'); if (Array.isArray(t) && t.length && String(r[8] || '') > (localStorage.getItem('tt_tags_ts') || '')){ TT_TAGS = t; localStorage.setItem(TT_TAGS_KEY, JSON.stringify(t)); localStorage.setItem('tt_tags_ts', String(r[8])); } }catch(e){} return; }
+    if (id === '_etiquettes'){ try{ const t = JSON.parse(r[5] || '[]'); if (Array.isArray(t) && t.length && String(r[8] || '') > (localStorage.getItem('tt_tags_ts') || '')){ TT_TAGS = t; localStorage.setItem(TT_TAGS_KEY, JSON.stringify(t)); localStorage.setItem('tt_tags_ts', String(r[8])); try{ const i = JSON.parse(r[9] || 'null'); if (Array.isArray(i)){ TT_INDS = i; localStorage.setItem(TT_INDS_KEY, JSON.stringify(i)); } }catch(e2){} } }catch(e){} return; }
     seen.add(id);
-    const e = { id, date: r[1] || '', start: r[2] || '', tag: r[3] || '', min: +r[4] || 0, note: r[5] || '', deleted: r[7] === 'supprimé', ts: r[8] || '' };
+    const e = { id, date: r[1] || '', start: r[2] || '', tag: r[3] || '', min: +r[4] || 0, note: r[5] || '', deleted: r[7] === 'supprimé', ts: r[8] || '', ind: r[9] || '' };
     if (!by[id]){ TT.push(e); by[id] = e; } else if (e.ts > (by[id].ts || '')) Object.assign(by[id], e);
   });
   ttSave(); TT.forEach(e => { if (!seen.has(e.id) && e.ts) ttToSheet(e); });
@@ -8383,14 +8392,15 @@ function ttElapsedSec(){ return TT_RUN ? Math.max(0, Math.round((Date.now() - ne
 function ttStop(){
   if (!TT_RUN) return;
   const sec = ttElapsedSec(), r = TT_RUN; TT_RUN = null; ttSaveRun();
-  if (sec >= 30) ttAdd(r.tag, r.start.slice(0, 10), Math.max(1, sec / 60), '', r.start.slice(11, 16));
+  if (sec >= 30) ttAdd(r.tag, r.start.slice(0, 10), Math.max(1, sec / 60), '', r.start.slice(11, 16), r.ind);
   else showToast('Moins de 30 s : non enregistré');
 }
 function ttStart(tag){
   if (TT_RUN && TT_RUN.tag === tag){ ttStop(); return; }
-  ttStop(); TT_RUN = { tag, start: ttNowStr() }; ttSaveRun();
+  ttStop(); TT_RUN = { tag, start: ttNowStr(), ind: ttInd }; ttSaveRun();
 }
 function ttTick(){
+  poTick();
   const el = document.getElementById('ttClock'); if (!el) return;
   const s = ttElapsedSec(); el.textContent = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
@@ -8406,12 +8416,61 @@ function ttReport(monday){
   const lines = [`Bilan de mon temps de travail — semaine du ${monday.split('-').reverse().join('/')} :`];
   const w = ttWeekData(monday);
   Object.entries(w.byTag).sort((a, b) => b[1] - a[1]).forEach(([t, m]) => lines.push(`- ${t} : ${ttFmt(m)} (${w.total ? Math.round(100 * m / w.total) : 0} %)`));
+  const byInd = {}; w.entries.forEach(e => { if (e.ind) byInd[e.ind] = (byInd[e.ind] || 0) + e.min; });
+  if (Object.keys(byInd).length){ lines.push('Par indication :'); Object.entries(byInd).sort((a, b) => b[1] - a[1]).forEach(([k, m]) => lines.push(`- ${k} : ${ttFmt(m)}`)); }
   lines.push(`Total : ${ttFmt(w.total)}`, '', 'Détail :');
-  w.entries.sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).forEach(e => lines.push(`${e.date.split('-').reverse().join('/')} · ${e.tag} · ${ttFmt(e.min)}${e.note ? ' · ' + e.note : ''}`));
+  w.entries.sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).forEach(e => lines.push(`${e.date.split('-').reverse().join('/')} · ${e.tag}${e.ind ? ' (' + e.ind + ')' : ''} · ${ttFmt(e.min)}${e.note ? ' · ' + e.note : ''}`));
   lines.push('', 'Totaux des 4 dernières semaines :');
   for (let i = 1; i <= 4; i++){ const m = addDays(monday, -7 * i), d = ttWeekData(m); lines.push(`- sem. du ${m.split('-').reverse().join('/')} : ${ttFmt(d.total)} (${Object.entries(d.byTag).map(([t, v]) => t + ' ' + ttFmt(v)).join(', ') || '—'})`); }
   lines.push('', 'Peux-tu me faire un bilan : où passe mon temps, ce qui est déséquilibré, et 3 pistes concrètes pour gagner du temps ?');
   return lines.join('\n');
+}
+
+// ---------- Minuteur (pomodoro modulable) ----------
+const PO_KEY = 'cahier_de_classe_pomodoro_v1';
+let PO = { work: 25, rest: 5, phase: 'idle', end: null, remaining: 25 * 60, cycles: {} };
+try{ const o = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (o && o.work) PO = Object.assign(PO, o); }catch(e){}
+let poAudio = null;
+function poSave(){ try{ localStorage.setItem(PO_KEY, JSON.stringify(PO)); }catch(e){} }
+function poLeft(){ return PO.end ? Math.max(0, Math.round((PO.end - Date.now()) / 1000)) : PO.remaining; }
+function poBeep(){
+  try{ if (navigator.vibrate) navigator.vibrate([250, 120, 250]); }catch(e){}
+  try{
+    poAudio = poAudio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(t => { const o = poAudio.createOscillator(), g = poAudio.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(poAudio.destination); o.start(poAudio.currentTime + t); o.stop(poAudio.currentTime + t + 0.15); });
+  }catch(e){}
+}
+function poNext(auto){
+  const today = fmtDate(new Date());
+  if (PO.phase === 'work'){ PO.cycles[today] = (PO.cycles[today] || 0) + 1; PO.phase = 'rest'; PO.remaining = PO.rest * 60; if (auto) showToast('☕ Pause de ' + PO.rest + ' min'); }
+  else { PO.phase = 'work'; PO.remaining = PO.work * 60; if (auto) showToast('💪 C\'est reparti : ' + PO.work + ' min'); }
+  PO.end = Date.now() + PO.remaining * 1000; poSave();
+}
+function poTick(){
+  if (PO.end && Date.now() >= PO.end){ poBeep(); poNext(true); const t = document.getElementById('temps'); if (t && t.classList.contains('active') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) ttRender(); }
+  const el = document.getElementById('poClock'); if (!el) return;
+  const s = poLeft(); el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function poAction(a, el){
+  if (a === 'go'){
+    try{ poAudio = poAudio || new (window.AudioContext || window.webkitAudioContext)(); if (poAudio.resume) poAudio.resume(); }catch(e){}
+    if (PO.phase === 'idle'){ PO.phase = 'work'; PO.remaining = PO.work * 60; }
+    PO.end = Date.now() + PO.remaining * 1000;
+  }
+  if (a === 'pause' && PO.end){ PO.remaining = poLeft(); PO.end = null; }
+  if (a === 'reset'){ PO.phase = 'idle'; PO.end = null; PO.remaining = PO.work * 60; }
+  if (a === 'skip' && PO.phase !== 'idle'){ const was = PO.end; poNext(false); if (!was) PO.end = null; }
+  if (a === 'preset'){ const [w, r] = el.dataset.v.split('-').map(Number); PO.work = w; PO.rest = r; if (PO.phase === 'idle' || !PO.end) { PO.phase = 'idle'; PO.end = null; PO.remaining = w * 60; } }
+  poSave(); ttRender();
+}
+function poHtml(){
+  const run = !!PO.end, s = poLeft(), today = PO.cycles[fmtDate(new Date())] || 0;
+  const label = PO.phase === 'idle' ? 'Prêt' : PO.phase === 'work' ? '💪 Travail' : '☕ Pause';
+  return `<div class="po-card${PO.phase === 'rest' ? ' rest' : ''}">
+    <div class="po-top"><span class="po-label">${label}</span><span id="poClock" class="po-clock">${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}</span><small>${today} cycle${today > 1 ? 's' : ''} aujourd'hui</small></div>
+    <div class="po-btns">${run ? '<button class="plan-btn main" data-tt="po" data-po="pause">⏸ Pause</button>' : '<button class="plan-btn main" data-tt="po" data-po="go">▶ ' + (PO.phase === 'idle' ? 'Démarrer' : 'Reprendre') + '</button>'}<button class="plan-btn" data-tt="po" data-po="skip">⏭ Phase suivante</button><button class="plan-btn" data-tt="po" data-po="reset">↺</button></div>
+    <div class="po-set">Travail <input type="number" id="poWork" min="1" max="180" value="${PO.work}"> min · Pause <input type="number" id="poRest" min="1" max="60" value="${PO.rest}"> min
+      <span class="po-pre"><button class="nl-chip" data-tt="po" data-po="preset" data-v="25-5">25/5</button><button class="nl-chip" data-tt="po" data-po="preset" data-v="50-10">50/10</button><button class="nl-chip" data-tt="po" data-po="preset" data-v="15-3">15/3</button></span></div></div>`;
 }
 
 function ttRender(){
@@ -8421,18 +8480,23 @@ function ttRender(){
   const tags = TT_TAGS.map(t => t.name); Object.keys(w.byTag).forEach(n => { if (!tags.includes(n)) tags.push(n); });
   const dayTot = w.days.map(d => w.entries.filter(e => e.date === d).reduce((a, e) => a + e.min, 0));
   box.innerHTML = `
-    <div class="tt-run">${TT_RUN ? `<span class="tt-dot" style="background:${ttColor(TT_RUN.tag)}"></span><b>${escHtml(TT_RUN.tag)}</b> <span id="ttClock" class="tt-clock">00:00:00</span> <button class="plan-btn main" data-tt="stop">■ Arrêter</button>` : '<span class="plan-hint">Touche une étiquette pour lancer le chrono (une autre étiquette arrête la précédente).</span>'}</div>
+    ${poHtml()}
+    <div class="tt-run">${TT_RUN ? `<span class="tt-dot" style="background:${ttColor(TT_RUN.tag)}"></span><b>${escHtml(TT_RUN.tag)}</b>${TT_RUN.ind ? ` <span class="tt-ind on">${escHtml(TT_RUN.ind)}</span>` : ''} <span id="ttClock" class="tt-clock">00:00:00</span> <button class="plan-btn main" data-tt="stop">■ Arrêter</button>` : '<span class="plan-hint">Touche une étiquette pour lancer le chrono (une autre étiquette arrête la précédente).</span>'}</div>
     <div class="nl-chips">${TT_TAGS.map(t => `<button class="tt-tag${TT_RUN && TT_RUN.tag === t.name ? ' on' : ''}" style="background:${t.color}" data-tt="start" data-tag="${escHtml(t.name)}">${TT_RUN && TT_RUN.tag === t.name ? '⏸ ' : '▶ '}${escHtml(t.name)}</button>`).join('')}</div>
+    <div class="tt-indrow"><small>Indication :</small> <button class="tt-ind${(TT_RUN ? TT_RUN.ind : ttInd) === '' ? ' on' : ''}" data-tt="ind" data-ind="">aucune</button>${TT_INDS.map(n => `<button class="tt-ind${(TT_RUN ? TT_RUN.ind : ttInd) === n ? ' on' : ''}" data-tt="ind" data-ind="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div>
     <div class="nl-addbar"><input type="text" id="ttNewTag" placeholder="Nouvelle étiquette (ex. Conseil de cycle)"><button class="navbtn" id="ttAddTag">+</button></div>
+    <div class="nl-addbar"><input type="text" id="ttNewInd" placeholder="Nouvelle indication (ex. urgent, créatif…)"><button class="navbtn" id="ttAddInd">+</button></div>
     <details class="plan-box"><summary>✏️ Ajouter du temps à la main · gérer les étiquettes</summary>
-      <div class="plan-rrow"><input type="date" id="ttDate" value="${fmtDate(new Date())}"><select id="ttTagSel">${tags.map(n => `<option>${escHtml(n)}</option>`).join('')}</select><input type="number" id="ttMin" min="1" placeholder="minutes" style="width:90px"><input type="text" id="ttNote" placeholder="note (facultatif)" style="flex:1;min-width:100px"><button class="plan-btn main" data-tt="manual">Ajouter</button></div>
+      <div class="plan-rrow"><input type="date" id="ttDate" value="${fmtDate(new Date())}"><select id="ttTagSel">${tags.map(n => `<option>${escHtml(n)}</option>`).join('')}</select><select id="ttIndSel"><option value="">sans indication</option>${TT_INDS.map(n => `<option>${escHtml(n)}</option>`).join('')}</select><input type="number" id="ttMin" min="1" placeholder="minutes" style="width:90px"><input type="text" id="ttNote" placeholder="note (facultatif)" style="flex:1;min-width:100px"><button class="plan-btn main" data-tt="manual">Ajouter</button></div>
+      <div class="plan-rsec"><small>Indications :</small><div>${TT_INDS.map((n, i) => `<span class="plan-tag">${escHtml(n)} <i data-tt="delind" data-i="${i}">✕</i></span>`).join('') || '<small>aucune</small>'}</div></div>
       <div class="plan-rsec"><small>Étiquettes (touche ✕ pour retirer de la liste ; l'historique est conservé) :</small><div>${TT_TAGS.map((t, i) => `<span class="plan-tag" style="background:${t.color}">${escHtml(t.name)} <i data-tt="deltag" data-i="${i}">✕</i></span>`).join('')}</div></div>
     </details>
     <div class="datebar"><button class="navbtn" data-tt="prev">←</button><div class="day-label" style="flex:1;text-align:center;">Semaine du ${ttWeek.split('-').reverse().join('/')} · <b>${ttFmt(w.total)}</b></div><button class="navbtn" data-tt="next">→</button></div>
     <div class="tt-bars">${Object.entries(w.byTag).sort((a, b) => b[1] - a[1]).map(([t, m]) => `<div class="tt-bar"><span class="tt-bl">${escHtml(t)}</span><div class="tt-bt"><div style="width:${Math.max(3, 100 * m / max)}%;background:${ttColor(t)}"></div></div><span class="tt-bv">${ttFmt(m)} <small>${w.total ? Math.round(100 * m / w.total) : 0}%</small></span></div>`).join('') || '<div class="empty-note">Rien de saisi cette semaine.</div>'}</div>
+    ${(() => { const bi = {}; w.entries.forEach(e => { if (e.ind) bi[e.ind] = (bi[e.ind] || 0) + e.min; }); const k = Object.entries(bi).sort((a, b) => b[1] - a[1]); return k.length ? `<div class="tt-bars" style="margin-top:8px;"><small>Par indication</small>${k.map(([n, m]) => `<div class="tt-bar"><span class="tt-bl">${escHtml(n)}</span><div class="tt-bt"><div style="width:${Math.max(3, 100 * m / max)}%;background:#B9B3A0"></div></div><span class="tt-bv">${ttFmt(m)}</span></div>`).join('')}</div>` : ''; })()}
     <div class="tt-days">${w.days.map((d, i) => `<div><small>${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</small><b>${dayTot[i] ? ttFmt(dayTot[i]) : '–'}</b></div>`).join('')}</div>
     <div style="margin:10px 0;"><button class="plan-btn main" data-tt="copy">📋 Copier le bilan pour l'IA</button> <small class="plan-hint">Aussi enregistré dans l'onglet « Temps » du Google Sheet.</small></div>
-    <details class="plan-box"><summary>Détail de la semaine (${w.entries.length})</summary>${w.entries.sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).map(e => `<div class="plan-arow" data-eid="${e.id}"><span><i class="tt-dot" style="background:${ttColor(e.tag)}"></i> ${escHtml(e.tag)} <small>${e.date.slice(8, 10)}/${e.date.slice(5, 7)}${e.start ? ' ' + e.start : ''}</small></span><input type="number" class="tt-em" value="${e.min}" min="1" style="width:64px"> min<button class="nl-ib" data-tt="del">🗑</button></div>`).join('') || '<div class="empty-note">—</div>'}</details>`;
+    <details class="plan-box"><summary>Détail de la semaine (${w.entries.length})</summary>${w.entries.sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).map(e => `<div class="plan-arow" data-eid="${e.id}"><span><i class="tt-dot" style="background:${ttColor(e.tag)}"></i> ${escHtml(e.tag)} <small>${e.date.slice(8, 10)}/${e.date.slice(5, 7)}${e.start ? ' ' + e.start : ''}</small></span><select class="tt-ei"><option value="">–</option>${TT_INDS.concat(e.ind && !TT_INDS.includes(e.ind) ? [e.ind] : []).map(n => `<option${n === e.ind ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}</select><input type="number" class="tt-em" value="${e.min}" min="1" style="width:56px"> min<button class="nl-ib" data-tt="del">🗑</button></div>`).join('') || '<div class="empty-note">—</div>'}</details>`;
   ttTick();
 }
 function ttInit(){
@@ -8443,16 +8507,21 @@ function ttInit(){
     if (a === 'stop'){ ttStop(); return ttRender(); }
     if (a === 'prev'){ ttWeek = addDays(ttWeek, -7); return ttRender(); }
     if (a === 'next'){ ttWeek = addDays(ttWeek, 7); return ttRender(); }
+    if (a === 'ind'){ ttInd = b.dataset.ind; if (TT_RUN){ TT_RUN.ind = ttInd; ttSaveRun(); } return ttRender(); }
+    if (a === 'delind'){ TT_INDS.splice(+b.dataset.i, 1); ttSaveTags(); return ttRender(); }
+    if (a === 'po'){ return poAction(b.dataset.po, b); }
     if (a === 'deltag'){ TT_TAGS.splice(+b.dataset.i, 1); ttSaveTags(); return ttRender(); }
     if (a === 'copy') return safeCopyText(ttReport(ttWeek), 'Bilan copié : colle-le dans une conversation avec l\'IA');
     if (a === 'manual'){
       const min = +document.getElementById('ttMin').value, d = document.getElementById('ttDate').value;
       if (!(min > 0) || !d){ showToast('Indique une date et des minutes'); return; }
-      ttAdd(document.getElementById('ttTagSel').value, d, min, document.getElementById('ttNote').value.trim()); ttWeek = ttMonday(d); return ttRender();
+      ttAdd(document.getElementById('ttTagSel').value, d, min, document.getElementById('ttNote').value.trim(), '', document.getElementById('ttIndSel').value); ttWeek = ttMonday(d); return ttRender();
     }
     if (a === 'del'){ const row = b.closest('[data-eid]'), en = TT.find(x => x.id === row.dataset.eid); if (en){ en.deleted = true; ttTouch(en); ttRender(); } }
   });
   box.addEventListener('change', e => {
+    if (e.target.classList.contains('tt-ei')){ const row = e.target.closest('[data-eid]'), en = TT.find(x => x.id === row.dataset.eid); if (en){ en.ind = e.target.value; ttTouch(en); ttRender(); } return; }
+    if (e.target.id === 'poWork' || e.target.id === 'poRest'){ PO.work = Math.max(1, +document.getElementById('poWork').value || 25); PO.rest = Math.max(1, +document.getElementById('poRest').value || 5); if (PO.phase === 'idle') PO.remaining = PO.work * 60; poSave(); return ttRender(); }
     if (e.target.classList.contains('tt-em')){ const row = e.target.closest('[data-eid]'), en = TT.find(x => x.id === row.dataset.eid); if (en && +e.target.value > 0){ en.min = Math.round(+e.target.value); ttTouch(en); ttRender(); } }
   });
   const addTag = () => {
@@ -8460,8 +8529,9 @@ function ttInit(){
     if (!TT_TAGS.some(t => t.name.toLowerCase() === n.toLowerCase())){ TT_TAGS.push({ name: n, color: TT_COLORS[TT_TAGS.length % TT_COLORS.length] }); ttSaveTags(); }
     ttRender();
   };
-  box.addEventListener('click', e => { if (e.target.id === 'ttAddTag') addTag(); });
-  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ttNewTag') addTag(); });
+  const addInd = () => { const i = document.getElementById('ttNewInd'), n = i.value.trim(); if (!n) return; if (!TT_INDS.some(x => x.toLowerCase() === n.toLowerCase())){ TT_INDS.push(n); ttSaveTags(); } ttRender(); };
+  box.addEventListener('click', e => { if (e.target.id === 'ttAddTag') addTag(); if (e.target.id === 'ttAddInd') addInd(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ttNewTag') addTag(); if (e.key === 'Enter' && e.target.id === 'ttNewInd') addInd(); });
   if (ttTimer) clearInterval(ttTimer); ttTimer = setInterval(ttTick, 1000);
 }
 function ttOnOpen(){ ttRender(); ttSyncFromSheet().then(() => { if (document.getElementById('temps').classList.contains('active') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) ttRender(); }); }
