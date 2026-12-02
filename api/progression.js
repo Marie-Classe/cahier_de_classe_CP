@@ -67,6 +67,14 @@ function serialToDateStr(serial){
 const FR_MONTH_PREFIX = [['janv',0],['févr',1],['fevr',1],['mars',2],['avr',3],['mai',4],['juin',5],['juil',6],['août',7],['aout',7],['sept',8],['oct',9],['nov',10],['déc',11],['dec',11]];
 function parseFrenchDateLabel(label){
   if (!label) return null;
+  // Format court sans année : "lun. 07/09" (année scolaire 2026-2027 : août→déc = 2026, janv→juil = 2027)
+  const short = String(label).trim().toLowerCase().match(/^(?:[a-zéû]+\.?\s+)?(\d{1,2})\/(\d{1,2})$/);
+  if (short){
+    const day = parseInt(short[1], 10), mo = parseInt(short[2], 10) - 1;
+    if (mo < 0 || mo > 11 || day < 1 || day > 31) return null;
+    const d0 = new Date(Date.UTC(mo >= 7 ? 2026 : 2027, mo, day));
+    return isNaN(d0) ? null : d0.toISOString().slice(0, 10);
+  }
   const m = String(label).toLowerCase().match(/(\d{1,2})\s+([a-zéûèôîç]+)\.?\s+(\d{2,4})/);
   if (!m) return null;
   const mon = FR_MONTH_PREFIX.find(([pre]) => m[2].startsWith(pre));
@@ -124,6 +132,9 @@ async function extractSheet(sheets, spreadsheetId, sheetName){
     if (!title && sheetName === 'Lecture' && (r + 1) > 28 && rowValues[1] && rowValues[1].formattedValue){
       title = rowValues[1].formattedValue;
     }
+    // Onglet Dictée : les lignes sans « mot à apprendre » (col. A) sont gardées, avec la progression de lecture (col. B) comme titre
+    const motA = title || '';
+    if (!title && /^dict/i.test(norm(sheetName)) && rowValues[1] && rowValues[1].formattedValue) title = rowValues[1].formattedValue;
     if (!title) continue;
     const domain = rowValues[1] ? (rowValues[1].formattedValue || null) : null;
     const link = linkOf(titleCell);
@@ -154,7 +165,7 @@ async function extractSheet(sheets, spreadsheetId, sheetName){
       if (l) links[ci + 1] = l;
     }
     // On garde aussi les lignes titrées sans case colorée (elles servent au livret de réussites)
-    rows.push({ title, domain, link, extra, cells, links, rowNum: r + 1 });
+    rows.push({ title, domain, link, extra, cells, links, rowNum: r + 1, mot: motA });
   }
 
   const date_cols = {};
