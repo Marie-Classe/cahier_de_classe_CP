@@ -1404,6 +1404,16 @@
   .tt-bar{ display:flex; align-items:center; gap:8px; margin:5px 0; font-size:0.82rem; } .tt-bl{ width:100px; } .tt-bt{ flex:1; background:#EEE9DA; border-radius:6px; height:16px; overflow:hidden; } .tt-bt div{ height:100%; } .tt-bv{ width:100px; text-align:right; }
   .tt-days{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; margin-top:10px; font-size:0.72rem; } .tt-days div{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 0; } .tt-days b{ display:block; font-size:0.75rem; }
   .tt-ind{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 10px; font-size:0.78rem; cursor:pointer; font-family:-apple-system,sans-serif; } .tt-ind.on{ background:var(--ink); color:#fff; border-color:var(--ink); } .tt-indrow{ margin:4px 0 10px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+
+  .tn-ta{ width:100%; box-sizing:border-box; margin:2px 0 8px; background:#FFFBE6; } .tn-day{ margin:8px 0; } .tn-dh{ display:flex; justify-content:space-between; align-items:center; } .tn-it{ border-left:3px solid #F5C542; padding:2px 8px; margin:4px 0; } .tn-it small{ color:#777; }
+  .ct-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 12px 12px; margin-bottom:12px; text-align:center; }
+  .ct-seg{ display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin-bottom:6px; } .ct-seg button{ border:0; background:#fff; padding:6px 18px; font-size:.95rem; cursor:pointer; } .ct-seg button.on{ background:var(--accent,#4682B4); color:#fff; font-weight:700; }
+  .ct-disp{ font-size:3.6rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; padding:8px 0; border-radius:12px; cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .ct-disp.run{ color:#2e7d32; } .ct-disp.done{ color:#fff; background:#d32f2f; animation:ctblink .7s infinite; } @keyframes ctblink{ 50%{ opacity:.45; } }
+  .ct-hint{ font-size:.78rem; color:#777; margin-bottom:6px; }
+  .ct-row{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
+  .ct-laps{ text-align:left; max-height:130px; overflow:auto; font-variant-numeric:tabular-nums; font-size:.9rem; margin-top:6px; } .ct-laps div{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding:2px 6px; }
+  #ctFull{ position:fixed; inset:0; z-index:9999; background:#111; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; } #ctFull .ct-big{ font-size:min(26vw,22vh); font-weight:800; font-variant-numeric:tabular-nums; cursor:pointer; } #ctFull .ct-big.done{ background:#d32f2f; animation:ctblink .7s infinite; padding:0 20px; border-radius:20px; } #ctFull .ct-big.run{ color:#7be07b; } #ctFull button{ font-size:1.1rem; padding:10px 22px; border-radius:12px; border:0; cursor:pointer; }
   .po-card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; } .po-card.rest{ background:#E9F6EC; }
   .po-top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .po-label{ font-weight:700; } .po-clock{ font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .po-btns{ display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; } .po-set{ font-size:0.8rem; display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .po-set input{ width:52px; padding:4px; border:1px solid var(--line); border-radius:6px; } .po-pre{ display:flex; gap:4px; margin-left:6px; }
@@ -1414,7 +1424,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-02 23h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-04 21h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1454,13 +1464,13 @@
     <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M15 3.5v4h4"/><path d="M8.5 13.5l2 2 4-4.5"/></svg>
     <span>Évals</span>
   </button>
-  <button class="tab-btn" data-tab="listes">
-    <svg viewBox="0 0 24 24"><path d="M5 6h.01M5 12h.01M5 18h.01M9 6h10M9 12h10M9 18h10"/></svg>
-    <span>Listes</span>
-  </button>
   <button class="tab-btn" data-tab="temps">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 1.8M9.5 3.5h5"/></svg>
     <span>Temps</span>
+  </button>
+  <button class="tab-btn" data-tab="listes">
+    <svg viewBox="0 0 24 24"><path d="M5 6h.01M5 12h.01M5 18h.01M9 6h10M9 12h10M9 18h10"/></svg>
+    <span>Notes</span>
   </button>
 </nav>
 
@@ -1536,6 +1546,7 @@
     </div>
     <div id="progDiag" style="display:none; font-family:-apple-system,sans-serif; font-size:0.78rem; background:#FFF3CD; border:1px solid #E0C64A; border-radius:10px; padding:9px 12px; margin:8px 0;"></div>
     <div id="journalContent"></div>
+    <div id="journalNotesReview"></div>
 
     <div class="analyse-card">
       <h3>📝 Analyse de pratique</h3>
@@ -1898,6 +1909,12 @@ function frMathsSounds(){
   return out;
 }
 
+// Dictée : on affiche le contenu de la case colorée (sans « L : », « E4 : », « Éval 1 : »…), pas le titre de la colonne A
+function dicteeCellTitle(subjectName, row, cell){
+  if (subjectName !== 'Dictée') return row.title;
+  const t = String(cell && cell.v != null ? cell.v : '').replace(/^\s*(L|M|E\d+|[ÉE]val\s*\d+|Mission)\s*:\s*/i, '').trim();
+  return t || row.title;
+}
 function getActiveEntries(subjectName, targetDateStr){
   const sheet = SUBJECT_DATA[subjectName];
   if (!sheet) return [];
@@ -1912,7 +1929,7 @@ function getActiveEntries(subjectName, targetDateStr){
       const link = resolveCellLink(row, cell, modality);
       // Français-Maths, lecture : une entrée par son (leçon, modelage, entraînement, évaluation de chaque son)
       const titles = (subjectName === 'Français-Maths' && (isLectureDomain(row.domain) || frMathsDisciplineFor(row) === 'Graphie') && String(row.title).includes(','))
-        ? splitSounds(row.title) : [row.title];
+        ? splitSounds(row.title) : [dicteeCellTitle(subjectName, row, cell)];
       titles.forEach(t => out.push({
         title: t,
         domain: row.domain,
@@ -2021,6 +2038,58 @@ function saveJournalNote(dateStr, idx, text){
   try{ localStorage.setItem(JOURNAL_NOTES_KEY, JSON.stringify(store)); }
   catch(e){ /* stockage indisponible */ }
 }
+
+// ---------- Notes par tâche (toutes les lignes du journal) + consultation ----------
+const TN_KEY = 'cahier_de_classe_task_notes_v1';
+const TN_TAB = 'Notes journal';
+function tnLoad(){ try{ return JSON.parse(localStorage.getItem(TN_KEY) || '{}'); }catch(e){ return {}; } }
+function tnStore(st){ try{ localStorage.setItem(TN_KEY, JSON.stringify(st)); }catch(e){} }
+function tnToSheet(id, e){ debouncedSheetSaveRow('TN|' + id, TN_TAB, [id, e.date, e.label || '', e.text || '', e.ts || ''], [0]); }
+function tnSet(dateStr, rowKey, label, text){
+  const st = tnLoad(), id = journalNoteKey(dateStr, rowKey);
+  const e = { date: dateStr, label: label || '', text: text, ts: new Date().toISOString() };
+  st[id] = e; tnStore(st); tnToSheet(id, e);
+}
+let tnSynced = false;
+async function tnSyncOnce(force){
+  if (tnSynced && !force) return; tnSynced = true;
+  const rows = await sheetGetRows(TN_TAB); if (!rows) return;
+  const st = tnLoad(), seen = new Set(); let ch = false;
+  rows.slice(1).forEach(r => {
+    const id = String(r[0] || '').trim(); if (!id) return; seen.add(id);
+    const e = { date: r[1] || '', label: r[2] || '', text: r[3] || '', ts: r[4] || '' };
+    if (!st[id] || e.ts > (st[id].ts || '')){ st[id] = e; ch = true; }
+  });
+  Object.keys(st).forEach(id => { if (!seen.has(id) && st[id].ts) tnToSheet(id, st[id]); });
+  if (ch){ tnStore(st); tnRenderReview(); }
+}
+function buildTaskNote(dateStr, rowKey, label){
+  const cur = tnLoad()[journalNoteKey(dateStr, rowKey)];
+  const t = buildNoteToggle(cur ? cur.text : '', 'Note sur cette tâche (ce qui s\'est passé, à refaire…)', val => { tnSet(dateStr, rowKey, label, val); tnRenderReview(); });
+  t._textarea.classList.add('tn-ta');
+  if (cur && cur.text && cur.text.trim()) t._textarea.style.display = 'block';
+  return t;
+}
+function tnRenderReview(){
+  const box = document.getElementById('journalNotesReview'); if (!box) return;
+  const open = box.querySelector('details') ? box.querySelector('details').open : false;
+  const q = (document.getElementById('tnSearch') || {}).value || '', days = (document.getElementById('tnRange') || {}).value || '30';
+  const lim = days === 'all' ? '0000-00-00' : addDays(fmtDate(new Date()), -(+days));
+  const st = tnLoad();
+  const items = Object.entries(st).filter(([id, e]) => e.text && e.text.trim() && e.date >= lim && (!q || (e.label + ' ' + e.text).toLowerCase().includes(q.toLowerCase())));
+  const byDate = {}; items.forEach(([id, e]) => (byDate[e.date] = byDate[e.date] || []).push(e));
+  const dates = Object.keys(byDate).sort().reverse();
+  const total = items.length;
+  box.innerHTML = `<details class="plan-box" ${open || q ? 'open' : ''}><summary>📒 Revoir mes notes du journal (${total})</summary>
+    <div class="ct-row"><input type="text" id="tnSearch" placeholder="Rechercher…" value="${escHtml(q)}" style="flex:1;min-width:120px"><select id="tnRange">${[['7', '7 jours'], ['14', '14 jours'], ['30', '30 jours'], ['90', '3 mois'], ['all', 'Tout']].map(([v, l]) => `<option value="${v}" ${v === days ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    ${dates.map(d => `<div class="tn-day"><div class="tn-dh"><b>${escHtml(dayLabelFr(d))}</b> <button class="nl-chip" data-tn-open="${d}">Ouvrir ce jour</button></div>${byDate[d].map(e => `<div class="tn-it"><small>${escHtml(e.label || 'Créneau')}</small><div>${escHtml(e.text).replace(/\n/g, '<br>')}</div></div>`).join('')}</div>`).join('') || '<small>Aucune note sur cette période.</small>'}
+  </details>`;
+}
+(function(){
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tn-open]'); if (b){ renderJournal(b.dataset.tnOpen); const j = document.getElementById('journal'); if (j) j.scrollIntoView(); } });
+  document.addEventListener('input', e => { if (e.target.id === 'tnSearch'){ const p = e.target.selectionStart; tnRenderReview(); const n = document.getElementById('tnSearch'); n.focus(); try{ n.setSelectionRange(p, p); }catch(x){} } });
+  document.addEventListener('change', e => { if (e.target.id === 'tnRange') tnRenderReview(); });
+})();
 
 // ---------- Analyse de pratique (une note par jour) ----------
 const ANALYSE_STORAGE_KEY = 'cahier_de_classe_analyse_v1';
@@ -2246,7 +2315,8 @@ function matiereIcon(matiere){
   return MATIERE_ICON[matiere] || "📌";
 }
 
-async function renderJournal(dateStr){
+async function renderJournal(dateStr){ await renderJournalCore(dateStr); tnRenderReview(); tnSyncOnce(); }
+async function renderJournalCore(dateStr){
   const mySeq = ++journalRenderSeq;
   document.getElementById('journalDate').value = dateStr;
   document.getElementById('dayLabel').textContent = dayLabelFr(dateStr);
@@ -2324,6 +2394,8 @@ async function renderJournal(dateStr){
       spacer.className = 'slot-spacer';
       row.appendChild(spacer);
 
+      const tnA = buildTaskNote(dateStr, idx, '📅 ' + (agendaEvent.title || ''));
+      row.appendChild(tnA._btn);
       row.appendChild(buildDoneCheckbox(dateStr, idx));
 
       const heureSpan = document.createElement('span');
@@ -2332,6 +2404,7 @@ async function renderJournal(dateStr){
       row.appendChild(heureSpan);
 
       card.appendChild(row);
+      card.appendChild(tnA._textarea);
       card.style.setProperty('--card-mod-color', 'var(--gold)');
       if (loadJournalDone()[journalNoteKey(dateStr, idx)]) card.classList.add('card-done');
 
@@ -2383,6 +2456,7 @@ async function renderJournal(dateStr){
       const initialNote = savedNote !== undefined ? savedNote : (slot.competence || '');
       const noteToggle = buildNoteToggle(initialNote, `Notes libres — ${slot.matiere || slot.modalite || ''}`, (val) => {
         saveJournalNote(dateStr, idx, val);
+        tnSet(dateStr, idx, (slot.heure ? slot.heure + ' · ' : '') + (slot.matiere || slot.modalite || ''), val); tnRenderReview();
         const cbNote = noteToggle._textarea.closest('.subject-card') && noteToggle._textarea.closest('.subject-card').querySelector('.done-checkbox');
         if (cbNote && cbNote.checked) scheduleJournalAutoExport(cbNote, dateStr, idx);
       });
@@ -2445,6 +2519,8 @@ async function renderJournal(dateStr){
       spacer.className = 'slot-spacer';
       row.appendChild(spacer);
 
+      const tnM = buildTaskNote(dateStr, rowKey, (slot.matiere || '') + ' — ' + found.title + (found.extra ? ` — ${found.extra}` : ''));
+      row.appendChild(tnM._btn);
       row.appendChild(buildPostponeBtn(dateStr, rowKey, {
         title: found.title + (found.extra ? ` — ${found.extra}` : '') + evalNumberSuffix(found.rawValue),
         matiere: slot.matiere || '', link: found.link || null, css: found.css
@@ -2457,6 +2533,7 @@ async function renderJournal(dateStr){
       row.appendChild(heureSpan);
 
       card.appendChild(row);
+      card.appendChild(tnM._textarea);
     });
     container.appendChild(card);
   });
@@ -2523,9 +2600,12 @@ function buildFrMathsCard(dateStr){
       row.appendChild(a);
     }
     const sp = document.createElement('span'); sp.className = 'slot-spacer'; row.appendChild(sp);
+    const tnF = buildTaskNote(dateStr, 'fm_' + i, found.title + (found.matiere ? ` — ${found.matiere}` : ''));
+    row.appendChild(tnF._btn);
     row.appendChild(buildPostponeBtn(dateStr, 'fm_' + i, { title: found.title + (found.matiere ? ` — ${found.matiere}` : '') + evalNumberSuffix(found.rawValue), matiere: found.matiere, link: found.link || null, css: found.css }));
     row.appendChild(buildDoneCheckbox(dateStr, 'fm_' + i));
     card.appendChild(row);
+    card.appendChild(tnF._textarea);
   });
   return card;
 }
@@ -2746,17 +2826,20 @@ function hwDicteeWeek(anyDate, which){
   const strip = v => clean(v).replace(/^\s*(L|M|E\d+|[ÉE]val\s*\d+|Mission)\s*:\s*/i, '').trim();
   const byColor = (row, col) => Object.entries(row.cells || {}).filter(([c, cell]) => cell && cell.c === col && sh.date_cols[c]).sort((a, b) => sh.date_cols[a[0]].localeCompare(sh.date_cols[b[0]]));
   const push = t => { t = clean(t); if (t && !out.includes(t)) out.push(t); };
+  // On lit le CONTENU des cases colorées de la semaine (colonnes dont la date est du lundi au vendredi), jamais le titre de la colonne A.
+  const wkCols = Object.keys(sh.date_cols).filter(c => sh.date_cols[c] >= monday && sh.date_cols[c] <= friday);
+  const color = which === 'L' ? 'FF4682B4' : 'FFBA55D3';
+  const lab = which === 'L' ? /^\s*L\s*:/i : new RegExp('^\\s*' + which + '\\b', 'i');
+  const pick = (row, strict) => wkCols.map(c => row.cells && row.cells[c]).filter(cell => cell && cell.c === color && clean(cell.v) && (!strict || lab.test(clean(cell.v))));
+  const labelled = sh.rows.some(r => pick(r, true).length);
   sh.rows.forEach(row => {
-    if (which === 'L'){
-      // mot à apprendre = colonne A de la ligne dont la case Leçon (bleue) tombe dans la semaine
-      const l = byColor(row, 'FF4682B4')[0]; const d = l && sh.date_cols[l[0]];
-      if (d && d >= monday && d <= friday) push(row.mot !== undefined ? row.mot : row.title);
-      return;
+    let cells = pick(row, labelled);
+    if (!labelled && which !== 'L'){
+      // anciennes feuilles sans étiquette « E4 : » : n-ième case violette de la ligne
+      const nth = byColor(row, color)[which === 'E1' ? 0 : 3];
+      cells = nth && wkCols.includes(nth[0]) && clean(nth[1].v) ? [nth[1]] : [];
     }
-    // Entraînement 1 / 4 = 1re / 4e case violette (dans l'ordre des dates) : on copie le texte de la case (sans « E4 : »)
-    const cell = byColor(row, 'FFBA55D3')[which === 'E1' ? 0 : 3];
-    const d = cell && sh.date_cols[cell[0]]; if (!d || d < monday || d > friday) return;
-    push(strip(cell[1].v));
+    cells.forEach(cell => push(strip(cell.v)));
   });
   return out;
 }
@@ -3136,7 +3219,7 @@ function getExactColoredEntries(subjectKey, targetDateStr, colorHex){
   for (const row of sheet.rows){
     const cell = row.cells[col];
     if (cell && cell.c === colorHex){
-      out.push({ title: row.title, domain: row.domain, link: resolveCellLink(row, cell, 'Leçon'), extra: row.extra, rawValue: cell.v });
+      out.push({ title: dicteeCellTitle(subjectKey, row, cell), domain: row.domain, link: resolveCellLink(row, cell, 'Leçon'), extra: row.extra, rawValue: cell.v });
     }
   }
   return out;
@@ -3155,6 +3238,7 @@ function renderLecons(mondayStr){
   container.innerHTML = '';
 
   let anyFound = false;
+  const allMissions = [];
 
   // Le mercredi précédent est inclus en premier : c'est le jour où les leçons de la
   // semaine à venir sont souvent préparées/annoncées à l'avance.
@@ -3210,17 +3294,38 @@ function renderLecons(mondayStr){
       block.appendChild(row);
     });
     appendRows(dayEntries);
-    if (missionEntries.length){
+    if (missionEntries.length) allMissions.push({ dateStr, entries: missionEntries });
+    if (dayEntries.length) container.appendChild(block);
+  });
+
+  if (allMissions.length){
+    const mblock = document.createElement('div');
+    mblock.className = 'apc-domain';
+    mblock.style.marginTop = '18px';
+    const mh = document.createElement('h3');
+    mh.textContent = '💡 Propositions de missions';
+    mblock.appendChild(mh);
+    allMissions.forEach(({ dateStr, entries }) => {
       const sub = document.createElement('div');
       sub.className = 'livret-subttl';
       sub.style.padding = '8px 16px 2px';
-      sub.textContent = '💡 Propositions de missions';
-      block.appendChild(sub);
-      appendRows(missionEntries);
-    }
-
-    container.appendChild(block);
-  });
+      sub.textContent = dayLabelFr(dateStr);
+      mblock.appendChild(sub);
+      entries.forEach(({ subjectKey, entry }) => {
+        const row = document.createElement('div');
+        row.className = 'slot-row';
+        row.style.padding = '9px 16px';
+        row.style.borderBottom = '1px dashed var(--line)';
+        const ic = document.createElement('span'); ic.className = 'slot-icon'; ic.textContent = matiereIcon(subjectKey); row.appendChild(ic);
+        const tx = document.createElement('span'); tx.className = 'slot-title';
+        tx.textContent = `${subjectKey} — ${entry.title}${entry.extra ? ' — ' + entry.extra : ''}${evalNumberSuffix(entry.rawValue)}`;
+        row.appendChild(tx);
+        if (entry.link){ const a = document.createElement('a'); a.className = 'slot-link-icon'; a.href = entry.link; a.target = '_blank'; a.textContent = '🔗'; row.appendChild(a); }
+        mblock.appendChild(row);
+      });
+    });
+    container.appendChild(mblock);
+  }
 
   if (!anyFound){
     const note = document.createElement('div');
@@ -8454,7 +8559,7 @@ function ttStart(tag){
   ttStop(); TT_RUN = { tag, start: ttNowStr(), ind: ttInd }; ttSaveRun();
 }
 function ttTick(){
-  poTick();
+  poTick(); ctTick();
   const el = document.getElementById('ttClock'); if (!el) return;
   const s = ttElapsedSec(); el.textContent = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
@@ -8480,20 +8585,113 @@ function ttReport(monday){
   return lines.join('\n');
 }
 
+
+
+// ---------- Alarmes sonores (minuteur, chrono, pomodoro) ----------
+const AL_KEY = 'cahier_de_classe_alarme_v1';
+let AL = { sound: 'sonnerie', vol: 0.7, pre: false, long: 6 }, AL_OPEN = false;
+try{ const o = JSON.parse(localStorage.getItem(AL_KEY) || 'null'); if (o) AL = Object.assign(AL, o); }catch(e){}
+function alSave(){ try{ localStorage.setItem(AL_KEY, JSON.stringify(AL)); }catch(e){} }
+let alWake = null;
+function alKeepAwake(on){ try{ if (on && navigator.wakeLock && !alWake){ navigator.wakeLock.request('screen').then(l => { alWake = l; l.addEventListener('release', () => { alWake = null; }); }).catch(() => {}); } else if (!on && alWake){ alWake.release(); alWake = null; } }catch(e){} }
+function alTone(t0, f, dur, type, vol){
+  const o = poAudio.createOscillator(), g = poAudio.createGain(), t = poAudio.currentTime + t0;
+  o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(poAudio.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function alarmPlay(kind, force){
+  const snd = force || AL.sound, v = Math.max(0.05, Math.min(1, AL.vol)) * 0.5;
+  try{ if (navigator.vibrate) navigator.vibrate(kind === 'warn' ? [150] : [400, 150, 400, 150, 400]); }catch(e){}
+  if (snd === 'muet') return;
+  try{
+    poAudio = poAudio || new (window.AudioContext || window.webkitAudioContext)(); if (poAudio.resume) poAudio.resume();
+    if (kind === 'warn'){ alTone(0, 784, 0.15, 'sine', v); alTone(0.25, 784, 0.15, 'sine', v); return; }
+    const n = Math.max(1, Math.round((AL.long || 6) / 1.2));
+    for (let i = 0; i < n; i++){
+      const o = i * 1.2;
+      if (snd === 'cloche'){ alTone(o, 523, 1.1, 'sine', v); alTone(o, 1046, 0.9, 'sine', v * 0.4); alTone(o, 1568, 0.6, 'sine', v * 0.2); }
+      else if (snd === 'bips'){ [0, 0.2, 0.4].forEach(d => alTone(o + d, 1000, 0.12, 'square', v * 0.5)); }
+      else { for (let k = 0; k < 4; k++) alTone(o + k * 0.15, k % 2 ? 660 : 880, 0.13, 'triangle', v); }
+    }
+  }catch(e){}
+}
+function alHtml(){
+  return `<details class="plan-box" id="alDetails" ${AL_OPEN ? 'open' : ''}><summary>🔔 Alarme : ${({ sonnerie: 'sonnerie', cloche: 'cloche', bips: 'bips', muet: 'muet (vibration)' })[AL.sound]}</summary>
+    <div class="ct-row"><select id="alSound"><option value="sonnerie" ${AL.sound === 'sonnerie' ? 'selected' : ''}>⏰ Sonnerie</option><option value="cloche" ${AL.sound === 'cloche' ? 'selected' : ''}>🔔 Cloche</option><option value="bips" ${AL.sound === 'bips' ? 'selected' : ''}>📟 Bips</option><option value="muet" ${AL.sound === 'muet' ? 'selected' : ''}>🔇 Muet (vibration)</option></select>
+    <select id="alLong"><option value="3" ${AL.long == 3 ? 'selected' : ''}>court (3 s)</option><option value="6" ${AL.long == 6 ? 'selected' : ''}>moyen (6 s)</option><option value="12" ${AL.long == 12 ? 'selected' : ''}>long (12 s)</option></select></div>
+    <div class="ct-row"><label>Volume <input type="range" id="alVol" min="0.1" max="1" step="0.1" value="${AL.vol}"></label><button class="nl-chip" data-tt="al" data-al="test">▶ Tester</button></div>
+    <div class="ct-row"><label><input type="checkbox" id="alPre" ${AL.pre ? 'checked' : ''}> Petit bip 1 minute avant la fin du minuteur</label></div>
+    <small class="plan-hint">Garde l'écran allumé : l'écran reste éveillé tant qu'un minuteur tourne. Le son sert aussi pour le pomodoro.</small></details>`;
+}
+
+// ---------- Minuteur / chronomètre de classe ----------
+const CT_KEY = 'cahier_de_classe_ct_v1';
+let CT = { mode: 'timer', total: 300, end: null, remaining: 300, done: false, cStart: null, cAcc: 0, laps: [], full: false };
+try{ const o = JSON.parse(localStorage.getItem(CT_KEY) || 'null'); if (o && o.mode) CT = Object.assign(CT, o, { full: false }); }catch(e){}
+function ctSave(){ try{ localStorage.setItem(CT_KEY, JSON.stringify(CT)); }catch(e){} }
+function ctTLeft(){ return CT.end ? Math.max(0, Math.ceil((CT.end - Date.now()) / 1000)) : CT.remaining; }
+function ctCMs(){ return CT.cAcc + (CT.cStart ? Date.now() - CT.cStart : 0); }
+function ctFmtS(s){ const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); }
+function ctFmtC(ms){ const t = Math.floor(ms / 100), ds = t % 10, s = Math.floor(t / 10); return ctFmtS(s) + '.' + ds; }
+function ctText(){ return CT.mode === 'timer' ? ctFmtS(ctTLeft()) : ctFmtC(ctCMs()); }
+function ctState(){ return CT.mode === 'timer' ? (CT.done ? 'done' : CT.end ? 'run' : '') : (CT.cStart ? 'run' : ''); }
+function ctAudioWake(){ try{ poAudio = poAudio || new (window.AudioContext || window.webkitAudioContext)(); if (poAudio.resume) poAudio.resume(); }catch(e){} }
+function ctTick(){
+  if (CT.end && Date.now() >= CT.end){ CT.end = null; CT.remaining = 0; CT.done = true; ctSave(); alarmPlay('end'); alKeepAwake(false); ctRefresh(); return; }
+  if (CT.end && AL.pre && CT.warnFor !== CT.end && CT.total >= 180 && CT.end - Date.now() <= 60000){ CT.warnFor = CT.end; ctSave(); alarmPlay('warn'); }
+  const txt = ctText(), st = ctState();
+  document.querySelectorAll('.ct-disp,.ct-big').forEach(el => { if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('run', st === 'run'); el.classList.toggle('done', st === 'done'); });
+}
+function ctRefresh(){ ctSave(); ctFullRender(); if (document.getElementById('nlTempsView') && document.getElementById('temps').classList.contains('active')) ttRender(); else ctTick(); }
+function ctAction(a, el){
+  ctAudioWake(); setTimeout(() => alKeepAwake(!!CT.end || !!PO.end), 50);
+  if (a === 'mode'){ CT.mode = el.dataset.v; }
+  else if (a === 'preset'){ const m = +el.dataset.v; CT.mode = 'timer'; CT.total = m * 60; CT.remaining = CT.total; CT.done = false; CT.end = Date.now() + CT.total * 1000; }
+  else if (a === 'adj'){ const d = +el.dataset.v * 60; CT.done = false; CT.total = Math.max(60, CT.total + d); if (CT.end) CT.end += d * 1000; else CT.remaining = Math.max(60, (CT.done ? CT.total : CT.remaining) + d); if (!CT.end && CT.remaining < 1) CT.remaining = CT.total; }
+  else if (a === 'toggle'){
+    if (CT.mode === 'timer'){
+      if (CT.done){ CT.done = false; CT.remaining = CT.total; CT.end = null; }
+      else if (CT.end){ CT.remaining = ctTLeft(); CT.end = null; }
+      else { if (CT.remaining < 1) CT.remaining = CT.total; CT.end = Date.now() + CT.remaining * 1000; }
+    } else {
+      if (CT.cStart){ CT.cAcc = ctCMs(); CT.cStart = null; } else CT.cStart = Date.now();
+    }
+  }
+  else if (a === 'reset'){ if (CT.mode === 'timer'){ CT.end = null; CT.done = false; CT.remaining = CT.total; } else { CT.cStart = null; CT.cAcc = 0; CT.laps = []; } }
+  else if (a === 'lap'){ if (CT.cStart || CT.cAcc){ const t = ctCMs(), prev = CT.laps.length ? CT.laps[0].t : 0; CT.laps.unshift({ t, d: t - prev }); } }
+  else if (a === 'full'){ CT.full = !CT.full; }
+  else if (a === 'custom'){ const v = document.getElementById('ctCustom'); const m = parseFloat(String(v.value).replace(',', '.')); if (m > 0){ CT.mode = 'timer'; CT.total = Math.round(m * 60); CT.remaining = CT.total; CT.done = false; CT.end = Date.now() + CT.total * 1000; } else return; }
+  ctRefresh();
+}
+function ctFullRender(){
+  let f = document.getElementById('ctFull');
+  if (!CT.full){ if (f) f.remove(); return; }
+  if (!f){ f = document.createElement('div'); f.id = 'ctFull'; document.body.appendChild(f); f.addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (b) ctAction(b.dataset.ct, b); }); }
+  const timer = CT.mode === 'timer';
+  f.innerHTML = `<div class="ct-big" data-ct="toggle">${ctText()}</div><div>${timer ? '<button data-ct="adj" data-v="-1">− 1 min</button> <button data-ct="adj" data-v="1">+ 1 min</button> ' : '<button data-ct="lap">⚑ Tour</button> '}<button data-ct="reset">↺ Zéro</button> <button data-ct="full">✕ Fermer</button></div>`;
+  ctTick();
+}
+function ctHtml(){
+  const timer = CT.mode === 'timer', st = ctState();
+  return `<div class="ct-card">
+    <div class="ct-seg"><button data-tt="ct" data-ct="mode" data-v="timer" class="${timer ? 'on' : ''}">⏳ Minuteur</button><button data-tt="ct" data-ct="mode" data-v="chrono" class="${timer ? '' : 'on'}">⏱ Chrono</button></div>
+    <div class="ct-disp ${st}" data-tt="ct" data-ct="toggle">${ctText()}</div>
+    <div class="ct-hint">${timer ? (CT.done ? 'Terminé ! Touche pour remettre à zéro' : CT.end ? 'Touche le temps pour mettre en pause' : 'Touche un temps ci-dessous (démarre tout de suite) ou le chiffre pour lancer') : (CT.cStart ? 'Touche le temps pour arrêter' : 'Touche le temps pour démarrer')}</div>
+    ${timer ? `<div class="ct-row">${[1, 2, 3, 5, 10, 15, 20, 30].map(m => `<button class="nl-chip" data-tt="ct" data-ct="preset" data-v="${m}">${m} min</button>`).join('')}</div>
+    <div class="ct-row"><button class="nl-chip" data-tt="ct" data-ct="adj" data-v="-1">− 1 min</button><button class="nl-chip" data-tt="ct" data-ct="adj" data-v="1">+ 1 min</button><input type="text" inputmode="decimal" id="ctCustom" placeholder="min" style="width:64px;text-align:center"><button class="nl-chip" data-tt="ct" data-ct="custom">▶ Autre durée</button></div>`
+    : `<div class="ct-row"><button class="plan-btn main" data-tt="ct" data-ct="lap">⚑ Tour</button></div>${CT.laps.length ? `<div class="ct-laps">${CT.laps.map((l, i) => `<div><span>Tour ${CT.laps.length - i}</span><span>+${ctFmtC(l.d)}</span><b>${ctFmtC(l.t)}</b></div>`).join('')}</div>` : ''}`}
+    <div class="ct-row"><button class="plan-btn" data-tt="ct" data-ct="reset">↺ Remettre à zéro</button><button class="plan-btn" data-tt="ct" data-ct="full">⛶ Plein écran (tableau)</button></div>
+  </div>`;
+}
+
 // ---------- Minuteur (pomodoro modulable) ----------
 const PO_KEY = 'cahier_de_classe_pomodoro_v1';
 let PO = { work: 25, rest: 5, phase: 'idle', end: null, remaining: 25 * 60, cycles: {} };
 try{ const o = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (o && o.work) PO = Object.assign(PO, o); }catch(e){}
-let poAudio = null;
+let poAudio = null; let PO_OPEN = false;
 function poSave(){ try{ localStorage.setItem(PO_KEY, JSON.stringify(PO)); }catch(e){} }
 function poLeft(){ return PO.end ? Math.max(0, Math.round((PO.end - Date.now()) / 1000)) : PO.remaining; }
-function poBeep(){
-  try{ if (navigator.vibrate) navigator.vibrate([250, 120, 250]); }catch(e){}
-  try{
-    poAudio = poAudio || new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.25, 0.5].forEach(t => { const o = poAudio.createOscillator(), g = poAudio.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(poAudio.destination); o.start(poAudio.currentTime + t); o.stop(poAudio.currentTime + t + 0.15); });
-  }catch(e){}
-}
+function poBeep(kind){ alarmPlay(kind || 'end'); }
 function poNext(auto){
   const today = fmtDate(new Date());
   if (PO.phase === 'work'){ PO.cycles[today] = (PO.cycles[today] || 0) + 1; PO.phase = 'rest'; PO.remaining = PO.rest * 60; if (auto) showToast('☕ Pause de ' + PO.rest + ' min'); }
@@ -8506,6 +8704,7 @@ function poTick(){
   const s = poLeft(); el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
 function poAction(a, el){
+  setTimeout(() => alKeepAwake(!!CT.end || !!PO.end), 50);
   if (a === 'go'){
     try{ poAudio = poAudio || new (window.AudioContext || window.webkitAudioContext)(); if (poAudio.resume) poAudio.resume(); }catch(e){}
     if (PO.phase === 'idle'){ PO.phase = 'work'; PO.remaining = PO.work * 60; }
@@ -8534,7 +8733,9 @@ function ttRender(){
   const tags = TT_TAGS.map(t => t.name); Object.keys(w.byTag).forEach(n => { if (!tags.includes(n)) tags.push(n); });
   const dayTot = w.days.map(d => w.entries.filter(e => e.date === d).reduce((a, e) => a + e.min, 0));
   box.innerHTML = `
-    ${poHtml()}
+    ${ctHtml()}
+    ${alHtml()}
+    <details class="plan-box" id="poDetails" ${PO_OPEN || PO.end ? 'open' : ''}><summary>🍅 Pomodoro (travail / pause) — option</summary>${poHtml()}</details>
     <div class="tt-run">${TT_RUN ? `<span class="tt-dot" style="background:${ttColor(TT_RUN.tag)}"></span><b>${escHtml(TT_RUN.tag)}</b>${TT_RUN.ind ? ` <span class="tt-ind on">${escHtml(TT_RUN.ind)}</span>` : ''} <span id="ttClock" class="tt-clock">00:00:00</span> <button class="plan-btn main" data-tt="stop">■ Arrêter</button>` : '<span class="plan-hint">Touche une étiquette pour lancer le chrono (une autre étiquette arrête la précédente).</span>'}</div>
     <div class="nl-chips">${TT_TAGS.map(t => `<button class="tt-tag${TT_RUN && TT_RUN.tag === t.name ? ' on' : ''}" style="background:${t.color}" data-tt="start" data-tag="${escHtml(t.name)}">${TT_RUN && TT_RUN.tag === t.name ? '⏸ ' : '▶ '}${escHtml(t.name)}</button>`).join('')}</div>
     <div class="tt-indrow"><small>Indication :</small> <button class="tt-ind${(TT_RUN ? TT_RUN.ind : ttInd) === '' ? ' on' : ''}" data-tt="ind" data-ind="">aucune</button>${TT_INDS.map(n => `<button class="tt-ind${(TT_RUN ? TT_RUN.ind : ttInd) === n ? ' on' : ''}" data-tt="ind" data-ind="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div>
@@ -8564,6 +8765,8 @@ function ttInit(){
     if (a === 'ind'){ ttInd = b.dataset.ind; if (TT_RUN){ TT_RUN.ind = ttInd; ttSaveRun(); } return ttRender(); }
     if (a === 'delind'){ TT_INDS.splice(+b.dataset.i, 1); ttSaveTags(); return ttRender(); }
     if (a === 'po'){ return poAction(b.dataset.po, b); }
+    if (a === 'ct'){ return ctAction(b.dataset.ct, b); }
+    if (a === 'al'){ ctAudioWake(); return alarmPlay('end'); }
     if (a === 'deltag'){ TT_TAGS.splice(+b.dataset.i, 1); ttSaveTags(); return ttRender(); }
     if (a === 'copy') return safeCopyText(ttReport(ttWeek), 'Bilan copié : colle-le dans une conversation avec l\'IA');
     if (a === 'manual'){
@@ -8578,6 +8781,8 @@ function ttInit(){
     if (e.target.id === 'poWork' || e.target.id === 'poRest'){ PO.work = Math.max(1, +document.getElementById('poWork').value || 25); PO.rest = Math.max(1, +document.getElementById('poRest').value || 5); if (PO.phase === 'idle') PO.remaining = PO.work * 60; poSave(); return ttRender(); }
     if (e.target.classList.contains('tt-em')){ const row = e.target.closest('[data-eid]'), en = TT.find(x => x.id === row.dataset.eid); if (en && +e.target.value > 0){ en.min = Math.round(+e.target.value); ttTouch(en); ttRender(); } }
   });
+  box.addEventListener('toggle', e => { if (e.target.id === 'poDetails') PO_OPEN = e.target.open; if (e.target.id === 'alDetails') AL_OPEN = e.target.open; }, true);
+  box.addEventListener('change', e => { const i = e.target.id; if (i === 'alSound'){ AL.sound = e.target.value; alSave(); ctAudioWake(); alarmPlay('end'); ttRender(); } else if (i === 'alLong'){ AL.long = +e.target.value; alSave(); } else if (i === 'alVol'){ AL.vol = +e.target.value; alSave(); } else if (i === 'alPre'){ AL.pre = e.target.checked; alSave(); } });
   const addTag = () => {
     const i = document.getElementById('ttNewTag'), n = i.value.trim(); if (!n) return;
     if (!TT_TAGS.some(t => t.name.toLowerCase() === n.toLowerCase())){ TT_TAGS.push({ name: n, color: TT_COLORS[TT_TAGS.length % TT_COLORS.length] }); ttSaveTags(); }
@@ -8587,6 +8792,7 @@ function ttInit(){
   box.addEventListener('click', e => { if (e.target.id === 'ttAddTag') addTag(); if (e.target.id === 'ttAddInd') addInd(); });
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ttNewTag') addTag(); if (e.key === 'Enter' && e.target.id === 'ttNewInd') addInd(); });
   if (ttTimer) clearInterval(ttTimer); ttTimer = setInterval(ttTick, 1000);
+  if (window.__ctFast) clearInterval(window.__ctFast); window.__ctFast = setInterval(ctTick, 200);
 }
 function ttOnOpen(){ ttRender(); ttSyncFromSheet().then(() => { if (document.getElementById('temps').classList.contains('active') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) ttRender(); }); }
 
