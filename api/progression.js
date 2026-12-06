@@ -35,6 +35,16 @@ function linkOf(cell){
   if (cell.hyperlink) return cell.hyperlink;
   const runs = cell.textFormatRuns || [];
   for (const r of runs){ if (r && r.format && r.format.link && r.format.link.uri) return r.format.link.uri; }
+  // Puces intelligentes (fichiers Drive, liens enrichis)
+  for (const r of (cell.chipRuns || [])){
+    const c = r && r.chip; if (!c) continue;
+    if (c.richLinkProperties && c.richLinkProperties.uri) return c.richLinkProperties.uri;
+  }
+  // Formule =LIEN_HYPERTEXTE("url";"texte") / =HYPERLINK(...)
+  const f = cell.userEnteredValue && cell.userEnteredValue.formulaValue;
+  if (f){ const m = /HYPERLINK\s*\(\s*"([^"]+)"/i.exec(f) || /LIEN_HYPERTEXTE\s*\(\s*"([^"]+)"/i.exec(f); if (m) return m[1]; }
+  // URL écrite en clair dans la case
+  const t = cell.formattedValue; if (t){ const m = /https?:\/\/[^\s"<>)]+/i.exec(String(t)); if (m) return m[0]; }
   return null;
 }
 
@@ -99,7 +109,7 @@ async function extractSheet(sheets, spreadsheetId, sheetName){
   const resp = await sheets.spreadsheets.get({
     spreadsheetId,
     ranges: [`'${sheetName}'`],
-    fields: 'sheets.data.rowData.values(formattedValue,effectiveValue,userEnteredFormat.backgroundColor,effectiveFormat.backgroundColor,hyperlink,textFormatRuns.format.link)'
+    fields: 'sheets.data.rowData.values(formattedValue,effectiveValue,userEnteredFormat.backgroundColor,effectiveFormat.backgroundColor,hyperlink,textFormatRuns.format.link,chipRuns.chip.richLinkProperties.uri,userEnteredValue.formulaValue)'
   });
   const sheetData = resp.data.sheets && resp.data.sheets[0] && resp.data.sheets[0].data && resp.data.sheets[0].data[0];
   const rowData = (sheetData && sheetData.rowData) || [];
