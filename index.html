@@ -1414,6 +1414,56 @@
   .ct-row{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
   .ct-laps{ text-align:left; max-height:130px; overflow:auto; font-variant-numeric:tabular-nums; font-size:.9rem; margin-top:6px; } .ct-laps div{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding:2px 6px; }
   #ctFull{ position:fixed; inset:0; z-index:9999; background:#111; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; } #ctFull .ct-big{ font-size:min(26vw,22vh); font-weight:800; font-variant-numeric:tabular-nums; cursor:pointer; } #ctFull .ct-big.done{ background:#d32f2f; animation:ctblink .7s infinite; padding:0 20px; border-radius:20px; } #ctFull .ct-big.run{ color:#7be07b; } #ctFull button{ font-size:1.1rem; padding:10px 22px; border-radius:12px; border:0; cursor:pointer; }
+
+  /* ===== Onglet Classe (design fluide) ===== */
+  .cl-seg{ display:flex; gap:4px; background:#EFE9DD; border-radius:16px; padding:4px; margin-bottom:12px; position:sticky; top:0; z-index:5; }
+  .cl-seg button{ flex:1; border:0; background:transparent; border-radius:12px; padding:9px 4px; font-size:.85rem; font-family:-apple-system,sans-serif; cursor:pointer; transition:background .2s, box-shadow .2s, transform .1s; color:#5a5246; }
+  .cl-seg button.on{ background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.12); color:#222; font-weight:700; }
+  .cl-seg button:active{ transform:scale(.97); }
+  .cl-bar{ display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; font-family:-apple-system,sans-serif; } .cl-sp{ flex:1; }
+  .cl-ic{ width:34px; height:34px; border-radius:50%; border:0; background:#fff; box-shadow:0 1px 5px rgba(0,0,0,.15); font-size:1.2rem; cursor:pointer; line-height:1; }
+  .cl-seg2{ display:inline-flex; background:#EFE9DD; border-radius:999px; padding:3px; } .cl-seg2 button{ border:0; background:transparent; border-radius:999px; padding:5px 14px; font-size:.82rem; cursor:pointer; } .cl-seg2 button.on{ background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15); font-weight:700; }
+  .cl-legend{ font:.72rem -apple-system,sans-serif; color:#777; display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:6px; } .lg{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:3px; } .lg.vac{ background:#F2B8C6; } .lg.fer{ background:#F6C177; } .lg.bd{ background:#C9B6F2; } .lg.ev{ background:#4682B4; border-radius:50%; } .cl-warn{ color:#c0392b; }
+  .cl-year{ display:flex; gap:6px; overflow-x:auto; padding:4px 2px 10px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+  .cl-mcol{ flex:0 0 76px; background:#fff; border-radius:14px; box-shadow:0 1px 6px rgba(0,0,0,.1); overflow:hidden; scroll-snap-align:start; font-family:-apple-system,sans-serif; } .cl-mcol.cur{ outline:2px solid #F5A524; }
+  .cl-mh{ background:#4A4036; color:#fff; text-align:center; font-size:.72rem; letter-spacing:.06em; padding:7px 0; cursor:pointer; }
+  .cl-day{ display:flex; align-items:center; gap:3px; height:27px; padding:0 5px; font-size:.72rem; border-top:1px solid #f0ece4; cursor:pointer; position:relative; transition:background .15s; } .cl-day:active{ background:#FFF3D6; }
+  .cl-day .n{ width:16px; text-align:right; font-weight:700; } .cl-day .w{ color:#999; width:9px; } .cl-day .mk{ margin-left:auto; display:flex; align-items:center; gap:2px; font-size:.65rem; } .cl-day .mk i{ width:7px; height:7px; border-radius:50%; background:#4682B4; }
+  .cl-day.we{ background:#F4F1EA; color:#999; } .cl-day.vac{ background:#F9D5DE; } .cl-day.fer{ background:#FBD9A5; } .cl-day.bd{ box-shadow:inset 3px 0 #9B7FD6; } .cl-day.today{ background:#F5A524; color:#fff; } .cl-day.today .w{ color:#fff; }
+  .cl-hint{ font:.75rem -apple-system,sans-serif; color:#8a8174; margin:6px 2px 10px; }
+  .cl-mgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; font-family:-apple-system,sans-serif; } .cl-wh{ text-align:center; font-size:.72rem; color:#999; padding:4px 0; }
+  .cl-mc{ min-height:78px; background:#fff; border-radius:10px; padding:4px; font-size:.7rem; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.08); overflow:hidden; } .cl-mc.empty{ background:transparent; box-shadow:none; } .cl-mc b{ display:block; font-size:.78rem; margin-bottom:2px; }
+  .cl-mc.we{ background:#F4F1EA; } .cl-mc.vac{ background:#F9D5DE; } .cl-mc.fer{ background:#FBD9A5; } .cl-mc.today b{ background:#F5A524; color:#fff; border-radius:8px; display:inline-block; padding:0 6px; }
+  .chip{ display:block; border-radius:6px; padding:1px 4px; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.62rem; } .chip.ev{ background:#DCEBF7; } .chip.bd{ background:#E4DAF8; } .chip.fer{ background:#FDE9C8; }
+  #clSheet{ position:fixed; inset:0; z-index:9000; display:flex; align-items:flex-end; } .cl-back{ position:absolute; inset:0; background:rgba(0,0,0,.35); animation:clfade .2s; }
+  .cl-pan{ position:relative; width:100%; max-height:80vh; overflow:auto; background:#FFFDF8; border-radius:24px 24px 0 0; padding:8px 18px 22px; box-shadow:0 -8px 30px rgba(0,0,0,.25); animation:clup .25s ease-out; font-family:-apple-system,sans-serif; }
+  @keyframes clup{ from{ transform:translateY(100%); } } @keyframes clfade{ from{ opacity:0; } }
+  .cl-grab{ width:42px; height:5px; border-radius:3px; background:#d8d0c0; margin:4px auto 10px; } .cl-ph{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:1.05rem; }
+  .cl-tag{ display:inline-block; border-radius:999px; padding:4px 12px; font-size:.8rem; margin:0 6px 6px 0; } .cl-tag.fer{ background:#FBD9A5; } .cl-tag.vac{ background:#F9D5DE; } .cl-tag.bd{ background:#E4DAF8; }
+  .cl-evr{ display:flex; gap:10px; background:#fff; border-radius:12px; padding:9px 12px; margin:6px 0; box-shadow:0 1px 4px rgba(0,0,0,.08); } .cl-evr span{ color:#4682B4; min-width:54px; font-weight:600; font-size:.85rem; }
+  .cl-empty{ color:#8a8174; font:.9rem -apple-system,sans-serif; padding:14px 4px; }
+  .cl-add{ margin-top:12px; border-top:1px dashed #ddd2bd; padding-top:12px; } .cl-add input[type=text]{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid #ddd2bd; font-size:1rem; margin-bottom:8px; }
+  .cl-adr{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .cl-adr input{ padding:7px; border-radius:10px; border:1px solid #ddd2bd; }
+  .cl-bgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:10px 0; } .cl-bm{ background:#fff; border-radius:16px; padding:10px 12px; box-shadow:0 2px 8px rgba(0,0,0,.09); min-height:80px; font-family:-apple-system,sans-serif; transition:transform .15s; } .cl-bm.cur{ outline:2px solid #F5A524; }
+  .cl-bm h4{ margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:#8a6d2a; } .cl-br{ display:flex; gap:8px; align-items:baseline; margin:3px 0; } .cl-br span{ color:#999; font-size:.8rem; width:18px; text-align:right; } .cl-br b{ font-weight:600; }
+  .cl-vr{ display:flex; align-items:center; gap:6px; margin:5px 0; flex-wrap:wrap; } .cl-vr input{ padding:6px; border:1px solid #ddd2bd; border-radius:10px; min-width:0; }
+  .cl-chips{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; } .cl-pill{ border:0; border-radius:999px; padding:7px 14px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.12); font-size:.82rem; cursor:pointer; transition:all .15s; } .cl-pill.on{ background:#4A4036; color:#fff; } .cl-pill.add{ background:transparent; box-shadow:none; border:1px dashed #b9ad98; color:#6a5f4f; }
+  .cl-title{ font:700 1.05rem -apple-system,sans-serif; border:0; background:transparent; border-bottom:2px solid transparent; padding:4px 2px; min-width:0; } .cl-title:focus{ outline:none; border-bottom-color:#F5A524; }
+  .nl-chip.warn{ color:#c0392b; } .cl-ed{ display:flex; gap:6px; align-items:center; background:#FFF3D6; border-radius:14px; padding:8px; margin:6px 0; flex-wrap:wrap; } .cl-ed input{ padding:8px; border-radius:10px; border:1px solid #ddd2bd; } .cl-ed input[type=text]:nth-child(2){ flex:1; min-width:120px; }
+  .cl-tw{ overflow:auto; background:#fff; border-radius:16px; box-shadow:0 1px 8px rgba(0,0,0,.1); max-height:70vh; }
+  .cl-tbl{ border-collapse:separate; border-spacing:0; font-family:-apple-system,sans-serif; font-size:.82rem; } .cl-tbl th,.cl-tbl td{ padding:4px 6px; text-align:center; } .cl-tbl th.s{ position:sticky; left:0; background:#FAF7F0; text-align:left; font-weight:600; min-width:92px; z-index:2; border-right:1px solid #eee6d6; }
+  .cl-tbl thead th{ position:sticky; top:0; background:#fff; z-index:3; cursor:pointer; min-width:64px; vertical-align:bottom; } .cl-tbl thead th.s{ z-index:4; } .cl-tbl th .e{ display:block; font-size:1.4rem; } .cl-tbl th .t{ display:block; font-size:.62rem; color:#777; font-weight:500; line-height:1.1; }
+  .cl-tbl tbody tr:nth-child(even) td{ background:#FCFAF5; } .cl-tbl tfoot th,.cl-tbl tfoot td{ position:sticky; bottom:0; background:#FAF7F0; }
+  .cl-mk{ width:30px; height:30px; border-radius:50%; border:2px solid #cfc6b4; background:#fff; cursor:pointer; transition:all .15s; padding:0; } .cl-mk:active{ transform:scale(.88); } .cl-mk.v1{ background:#48C774; border-color:#38A169; box-shadow:0 0 0 3px rgba(72,199,116,.25); } .cl-mk.v2{ background:#F6993F; border-color:#DD6B20; }
+  .cl-tgrid{ display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:start; } @media(max-width:560px){ .cl-tgrid{ grid-template-columns:110px 1fr; } }
+  .cl-pool{ background:#F4F1EA; border-radius:16px; padding:8px; position:sticky; top:56px; max-height:75vh; overflow:auto; } .cl-pool h5{ margin:2px 4px 6px; font:700 .72rem -apple-system,sans-serif; text-transform:uppercase; color:#8a8174; } .cl-pool h5 small{ display:block; text-transform:none; font-weight:400; }
+  .cl-chip{ background:#fff; border-radius:10px; padding:7px 10px; margin:4px 0; font:.85rem -apple-system,sans-serif; box-shadow:0 1px 3px rgba(0,0,0,.12); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; transition:transform .12s, opacity .12s; display:flex; justify-content:space-between; }
+  .cl-chip.done{ opacity:.45; } .cl-chip.done i{ color:#38A169; font-style:normal; } .cl-chip.pick{ outline:2px solid #F5A524; background:#FFF3D6; } .cl-chip.drag{ opacity:.3; } .cl-chip.in{ background:var(--tc); color:#fff; font-weight:600; }
+  .cl-ghost{ position:fixed; z-index:9999; transform:translate(-50%,-60%) scale(1.08); pointer-events:none; box-shadow:0 8px 20px rgba(0,0,0,.3); }
+  .cl-teams{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; } .cl-team{ background:#fff; border:2.5px solid var(--tc); border-radius:20px; padding:8px; min-height:110px; transition:background .15s, transform .15s; } .cl-team.cl-over,.cl-pool.cl-over{ background:#FFF3D6; transform:scale(1.02); }
+  .cl-th{ display:flex; align-items:center; gap:4px; } .cl-tn{ flex:1; min-width:0; border:0; background:var(--tc); color:#fff; font:700 .78rem -apple-system,sans-serif; border-radius:999px; padding:5px 10px; } .cl-tn::placeholder{ color:#fff; } .cl-cnt{ font:.8rem -apple-system,sans-serif; color:#888; } .cl-x{ border:0; background:transparent; color:#bbb; cursor:pointer; }
+  .cl-ph2{ color:#bbb; font:.78rem -apple-system,sans-serif; text-align:center; padding:18px 4px; }
+  @media print{ body.cl-printing > *:not(#app-root):not(main){ } body.cl-printing .tab-bar, body.cl-printing nav, body.cl-printing header, body.cl-printing .cl-seg, body.cl-printing .cl-bar, body.cl-printing .cl-chips, body.cl-printing .cl-ed{ display:none !important; } body.cl-printing .panel:not(#classe){ display:none !important; } body.cl-printing .cl-tw{ max-height:none; box-shadow:none; } }
   .po-card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; } .po-card.rest{ background:#E9F6EC; }
   .po-top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .po-label{ font-weight:700; } .po-clock{ font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .po-btns{ display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; } .po-set{ font-size:0.8rem; display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .po-set input{ width:52px; padding:4px; border:1px solid var(--line); border-radius:6px; } .po-pre{ display:flex; gap:4px; margin-left:6px; }
@@ -1424,7 +1474,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-06 10h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:-apple-system,sans-serif;">Version app : 2026-12-06 17h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1463,6 +1513,10 @@
   <button class="tab-btn" data-tab="evaluations">
     <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M15 3.5v4h4"/><path d="M8.5 13.5l2 2 4-4.5"/></svg>
     <span>Évals</span>
+  </button>
+  <button class="tab-btn" data-tab="classe">
+    <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4"/></svg>
+    <span>Classe</span>
   </button>
   <button class="tab-btn" data-tab="temps">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 1.8M9.5 3.5h5"/></svg>
@@ -1536,6 +1590,7 @@
     </div>
     <div class="day-label" id="dayLabel"></div>
     <div class="ct-row" style="margin:8px 0 4px;"><button class="plan-btn main" id="openAM">☀️ Ouvrir les liens du matin</button><button class="plan-btn main" id="openPM">🌤 Ouvrir les liens de l'après-midi</button></div>
+    <div id="bdayBanner"></div>
     <div id="openPanel"></div>
     <br>
     <div class="legend">
@@ -1613,6 +1668,10 @@
   </section>
 
   <!-- TEMPS -->
+  <section id="classe" class="panel">
+    <div class="cl-seg"><button data-cl="cal" class="on">📅 Calendrier</button><button data-cl="anniv">🎂 Anniv.</button><button data-cl="liste">☑️ Listes</button><button data-cl="team">👥 Équipes</button></div>
+    <div id="clView"></div>
+  </section>
   <section id="temps" class="panel"><div id="nlTempsView"></div></section>
 
   <!-- OBSERVATIONS -->
@@ -2353,7 +2412,8 @@ function matiereIcon(matiere){
   return MATIERE_ICON[matiere] || "📌";
 }
 
-async function renderJournal(dateStr){ const op = document.getElementById('openPanel'); if (op) op.innerHTML = ''; await renderJournalCore(dateStr); tnRenderReview(); tnSyncOnce(); }
+function clBanner(d){ const el = document.getElementById('bdayBanner'); if (!el) return; const bd = (typeof clBdaysOn === 'function') ? clBdaysOn(d) : []; el.innerHTML = bd.length ? `<div class="cl-tag bd" style="background:#E4DAF8;border-radius:999px;padding:5px 14px;display:inline-block;margin:4px 0">🎂 Anniversaire : ${bd.map(escHtml).join(', ')}</div>` : ''; }
+async function renderJournal(dateStr){ clBanner(dateStr); const op = document.getElementById('openPanel'); if (op) op.innerHTML = ''; await renderJournalCore(dateStr); tnRenderReview(); tnSyncOnce(); }
 async function renderJournalCore(dateStr){
   const mySeq = ++journalRenderSeq;
   document.getElementById('journalDate').value = dateStr;
@@ -7730,6 +7790,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     }
     if (btn.dataset.tab === 'devoirs') devoirsSubRefresh();
     if (btn.dataset.tab === 'temps') ttOnOpen();
+    if (btn.dataset.tab === 'classe') clOnOpen();
     if (btn.dataset.tab === 'evaluations'){
       syncEvalFromSheet().then(() => renderEvaluations(document.getElementById('evalDate').value));
       refreshProgressionData().then(ok => { if (ok) renderEvaluations(document.getElementById('evalDate').value); });
@@ -8527,6 +8588,7 @@ function devoirsSubRefresh(){
   refreshProgressionData().then(ok => { if (!ok) return; if (devoirsSub === 'lecons') renderLecons(document.getElementById('leconsWeekLabel').dataset.monday); else renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday); });
 }
 function initNotesListes(){
+  clInit();
   document.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { devoirsSub = b.dataset.dsub; devoirsSubRefresh(); }));
   ttInit();
   document.querySelectorAll('.nl-subtab-btn').forEach(b => b.addEventListener('click', () => nlSwitchSub(b.dataset.lsub)));
@@ -8833,6 +8895,296 @@ function ttInit(){
   if (window.__ctFast) clearInterval(window.__ctFast); window.__ctFast = setInterval(ctTick, 200);
 }
 function ttOnOpen(){ ttRender(); ttSyncFromSheet().then(() => { if (document.getElementById('temps').classList.contains('active') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) ttRender(); }); }
+
+
+// ================= Onglet « Classe » : calendrier de l'année, anniversaires, listes à colonnes, équipes =================
+const HUB_KEY = 'cahier_classe_hub_v1', HUB_TAB = 'Classe';
+const EVENTS_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/events';
+let HUB = {}; try{ HUB = JSON.parse(localStorage.getItem(HUB_KEY) || '{}') || {}; }catch(e){ HUB = {}; }
+let clSub = 'cal', clSynced = false;
+const CL = { view: 'year', sy: null, my: null, mm: null, events: [], evErr: '', listId: null, teamId: null, pick: null, edCol: null, askDel: null, sheetDay: null };
+function hubSaveLocal(){ try{ localStorage.setItem(HUB_KEY, JSON.stringify(HUB)); }catch(e){} }
+function hubRowOut(id){ const e = HUB[id]; debouncedSheetSaveRow('HUB|' + id, HUB_TAB, [id, e.type, e.name || '', e.deleted ? '__deleted__' : JSON.stringify(e.data), e.ts], [0]); }
+function hubPut(id, type, name, data){ HUB[id] = { type, name, data, ts: new Date().toISOString() }; hubSaveLocal(); hubRowOut(id); }
+function hubRemove(id){ if (!HUB[id]) return; HUB[id] = { type: HUB[id].type, name: HUB[id].name, data: null, deleted: true, ts: new Date().toISOString() }; hubSaveLocal(); hubRowOut(id); }
+function hubOf(type){ return Object.entries(HUB).filter(([id, e]) => e.type === type && !e.deleted).map(([id, e]) => Object.assign({ id }, e)).sort((a, b) => a.ts.localeCompare(b.ts) * 0 + (a.id < b.id ? -1 : 1)); }
+function hubNewId(p){ return p + ':' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4); }
+async function hubSync(){
+  const rows = await sheetGetRows(HUB_TAB); if (!rows) return;
+  let ch = false; const seen = new Set();
+  rows.slice(1).forEach(r => {
+    const id = String(r[0] || '').trim(); if (!id) return; seen.add(id);
+    const ts = r[4] || ''; if (HUB[id] && HUB[id].ts >= ts) return;
+    if (r[3] === '__deleted__') HUB[id] = { type: r[1], name: r[2], data: null, deleted: true, ts };
+    else { try{ HUB[id] = { type: r[1], name: r[2] || '', data: JSON.parse(r[3]), ts }; }catch(e){ return; } }
+    ch = true;
+  });
+  Object.keys(HUB).forEach(id => { if (!seen.has(id) && HUB[id].ts) hubRowOut(id); });
+  if (ch){ hubSaveLocal(); clRender(); }
+}
+function hubStudents(){ return missionsStudentList().map(x => x.name).slice().sort((a, b) => a.localeCompare(b, 'fr')); }
+
+// ---------- dates scolaires ----------
+const CL_MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const CL_WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+const CL_VAC_DEFAULT = { 2026: [
+  { n: 'Toussaint', from: '2026-10-17', to: '2026-11-01' }, { n: 'Noël', from: '2026-12-19', to: '2027-01-03' },
+  { n: 'Hiver', from: '2027-02-13', to: '2027-02-28' }, { n: 'Printemps', from: '2027-04-10', to: '2027-04-25' },
+  { n: 'Pont de l\'Ascension', from: '2027-05-06', to: '2027-05-09' }, { n: 'Été', from: '2027-07-03', to: '2027-08-31' } ] };
+function clVacList(sy){ const e = HUB['vac:' + sy]; return e && !e.deleted ? e.data : (CL_VAC_DEFAULT[sy] || []); }
+function clEaster(y){ const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = (h + l - 7 * m + 114) % 31 + 1; return `${y}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`; }
+const clFerCache = {};
+function clFeries(y){
+  if (clFerCache[y]) return clFerCache[y];
+  const o = {}, p = n => String(n).padStart(2, '0'), E = clEaster(y);
+  [['01-01', 'Jour de l\'an'], ['05-01', 'Fête du travail'], ['05-08', 'Victoire 1945'], ['07-14', 'Fête nationale'], ['08-15', 'Assomption'], ['11-01', 'Toussaint'], ['11-11', 'Armistice'], ['12-25', 'Noël']].forEach(([d, n]) => { o[y + '-' + d] = n; });
+  o[addDays(E, 1)] = 'Lundi de Pâques'; o[addDays(E, 39)] = 'Ascension'; o[addDays(E, 50)] = 'Lundi de Pentecôte';
+  return (clFerCache[y] = o);
+}
+function clVacOn(d, sy){ return clVacList(sy).find(v => d >= v.from && d <= v.to); }
+function clSchoolYear(d){ const dt = new Date(d + 'T12:00:00'); return dt.getMonth() >= 7 ? dt.getFullYear() : dt.getFullYear() - 1; }
+function clBdaysOn(d){ const md = d.slice(5), b = (HUB.bday && !HUB.bday.deleted ? HUB.bday.data : {}); return Object.keys(b).filter(n => b[n] && b[n].slice(5) === md); }
+function clEventsOn(d){ return CL.events.filter(e => e.date === d); }
+const clToday = () => fmtDate(new Date());
+
+// ---------- événements Google Agenda ----------
+async function clLoadEvents(sy){
+  const key = 'cahier_classe_events_' + sy;
+  try{ const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && c.events){ CL.events = c.events; } else CL.events = []; }catch(e){ CL.events = []; }
+  CL.evErr = '';
+  try{
+    const resp = await fetch(`${EVENTS_API_URL}?from=${sy}-08-01&to=${sy + 1}-07-31&_=${Date.now()}`, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const d = await resp.json(); if (d.error) throw new Error(d.error);
+    CL.events = d.events || []; try{ localStorage.setItem(key, JSON.stringify({ at: Date.now(), events: CL.events })); }catch(e){}
+  }catch(e){ CL.evErr = String(e.message || e); }
+  if (document.getElementById('classe').classList.contains('active')) clRender();
+}
+
+// ---------- rendu général ----------
+function clRender(){
+  const box = document.getElementById('clView'); if (!box) return;
+  document.querySelectorAll('.cl-seg button').forEach(b => b.classList.toggle('on', b.dataset.cl === clSub));
+  const keepScroll = box.querySelector('.cl-year') ? box.querySelector('.cl-year').scrollLeft : 0;
+  box.innerHTML = clSub === 'cal' ? clHtmlCal() : clSub === 'anniv' ? clHtmlAnniv() : clSub === 'liste' ? clHtmlListes() : clHtmlTeams();
+  const y = box.querySelector('.cl-year'); if (y){ if (keepScroll) y.scrollLeft = keepScroll; else { const t = y.querySelector('.cl-day.today, .cl-mcol.cur'); if (t) y.scrollLeft = Math.max(0, t.closest('.cl-mcol').offsetLeft - 8); } }
+  clSheetRender();
+}
+function clOnOpen(){
+  if (CL.sy == null){ const t = clToday(); CL.sy = clSchoolYear(t); CL.my = +t.slice(0, 4); CL.mm = +t.slice(5, 7) - 1; clLoadEvents(CL.sy); }
+  clRender();
+  if (!clSynced){ clSynced = true; hubSync(); }
+}
+
+// ---------- Calendrier ----------
+function clHtmlCal(){
+  const sy = CL.sy, today = clToday();
+  const head = `<div class="cl-bar"><button class="cl-ic" data-cl-a="sy-" aria-label="Année précédente">‹</button><b>Année ${sy}-${sy + 1}</b><button class="cl-ic" data-cl-a="sy+" aria-label="Année suivante">›</button>
+    <span class="cl-sp"></span><span class="cl-seg2"><button class="${CL.view === 'year' ? 'on' : ''}" data-cl-a="vyear">Année</button><button class="${CL.view === 'month' ? 'on' : ''}" data-cl-a="vmonth">Mois</button></span></div>
+    <div class="cl-legend"><i class="lg vac"></i>Vacances <i class="lg fer"></i>Férié <i class="lg bd"></i>Anniversaire <i class="lg ev"></i>Événement ${CL.evErr ? `<span class="cl-warn" title="${escHtml(CL.evErr)}">⚠️ Agenda non lu</span>` : ''}</div>`;
+  const cell = d => {
+    const dt = new Date(d + 'T12:00:00'), wd = dt.getDay(), vac = clVacOn(d, sy), fer = clFeries(+d.slice(0, 4))[d], bd = clBdaysOn(d), ev = clEventsOn(d);
+    const cls = ['cl-day']; if (wd === 0 || wd === 6) cls.push('we'); if (vac) cls.push('vac'); if (fer) cls.push('fer'); if (d === today) cls.push('today'); if (bd.length) cls.push('bd'); if (ev.length) cls.push('hasev');
+    const tip = [fer, vac && vac.n, bd.length && '🎂 ' + bd.join(', '), ...ev.map(e => e.title)].filter(Boolean).join(' · ');
+    return { cls, wd, tip };
+  };
+  if (CL.view === 'year'){
+    let cols = '';
+    for (let k = 0; k < 12; k++){
+      const m = (7 + k) % 12, y = m >= 7 ? sy : sy + 1, n = new Date(y, m + 1, 0).getDate(); let rows = '';
+      for (let i = 1; i <= n; i++){
+        const d = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, c = cell(d), bd = clBdaysOn(d).length, ev = clEventsOn(d).length;
+        rows += `<div class="${c.cls.join(' ')}" data-cl-day="${d}" title="${escHtml(c.tip)}"><span class="n">${i}</span><span class="w">${CL_WD[c.wd]}</span><span class="mk">${bd ? '🎂' : ''}${ev ? '<i></i>' : ''}</span></div>`;
+      }
+      cols += `<div class="cl-mcol${y === +today.slice(0, 4) && m === +today.slice(5, 7) - 1 ? ' cur' : ''}"><div class="cl-mh" data-cl-a="gomonth" data-y="${y}" data-m="${m}">${CL_MONTHS[m].slice(0, 4).toUpperCase()}${CL_MONTHS[m].length > 4 ? '.' : ''}</div>${rows}</div>`;
+    }
+    return head + `<div class="cl-year">${cols}</div><div class="cl-hint">Touche un jour pour voir ou ajouter un événement (envoyé dans ton Google Agenda). Touche un mois pour l'afficher en grand.</div>` + clVacEditor();
+  }
+  const y = CL.my, m = CL.mm, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  let g = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="cl-wh">${x}</div>`).join('');
+  for (let i = 0; i < lead; i++) g += '<div class="cl-mc empty"></div>';
+  for (let i = 1; i <= n; i++){
+    const d = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, c = cell(d), ev = clEventsOn(d), bd = clBdaysOn(d), fer = clFeries(y)[d];
+    const chips = [...bd.map(b => `<span class="chip bd">🎂 ${escHtml(b)}</span>`), ...(fer ? [`<span class="chip fer">${escHtml(fer)}</span>`] : []), ...ev.map(e => `<span class="chip ev">${escHtml(e.title)}</span>`)];
+    g += `<div class="cl-mc ${c.cls.filter(x => x !== 'cl-day').join(' ')}" data-cl-day="${d}"><b>${i}</b>${chips.slice(0, 3).join('')}${chips.length > 3 ? `<small>+${chips.length - 3}</small>` : ''}</div>`;
+  }
+  return head + `<div class="cl-bar"><button class="cl-ic" data-cl-a="m-">‹</button><b>${CL_MONTHS[m]} ${y}</b><button class="cl-ic" data-cl-a="m+">›</button></div><div class="cl-mgrid">${g}</div>` + clVacEditor();
+}
+function clVacEditor(){
+  const v = clVacList(CL.sy);
+  return `<details class="plan-box cl-vac"><summary>🏖 Vacances scolaires (${v.length})</summary>${v.map((x, i) => `<div class="cl-vr"><input type="text" data-vac="n" data-i="${i}" value="${escHtml(x.n)}"><input type="date" data-vac="from" data-i="${i}" value="${x.from}"><input type="date" data-vac="to" data-i="${i}" value="${x.to}"><button class="nl-chip" data-cl-a="vacdel" data-i="${i}">✕</button></div>`).join('') || '<small>Aucune date pour cette année : ajoute-les ci-dessous.</small>'}
+    <button class="nl-chip" data-cl-a="vacadd">＋ Ajouter une période</button> <small class="plan-hint">Zone A, dates officielles 2026-2027 déjà remplies.</small></details>`;
+}
+function clSheetOpen(d){ CL.sheetDay = d; clSheetRender(); }
+function clSheetRender(){
+  let s = document.getElementById('clSheet');
+  if (!CL.sheetDay){ if (s) s.remove(); return; }
+  const d = CL.sheetDay, sy = clSchoolYear(d), vac = clVacOn(d, sy), fer = clFeries(+d.slice(0, 4))[d], bd = clBdaysOn(d), ev = clEventsOn(d);
+  if (!s){ s = document.createElement('div'); s.id = 'clSheet'; document.body.appendChild(s); s.addEventListener('click', clSheetClick); }
+  const keep = { t: (document.getElementById('clEvT') || {}).value || '', a: (document.getElementById('clEvA') || {}).value || '', b: (document.getElementById('clEvB') || {}).value || '' };
+  s.innerHTML = `<div class="cl-back" data-cl-a="sheetx"></div><div class="cl-pan"><div class="cl-grab"></div>
+    <div class="cl-ph"><b>${escHtml(dayLabelFr(d))}</b><button class="cl-ic" data-cl-a="sheetx">✕</button></div>
+    ${fer ? `<div class="cl-tag fer">${escHtml(fer)}</div>` : ''}${vac ? `<div class="cl-tag vac">🏖 ${escHtml(vac.n)}</div>` : ''}${bd.map(b => `<div class="cl-tag bd">🎂 Anniversaire de ${escHtml(b)}</div>`).join('')}
+    ${ev.map(e => `<div class="cl-evr"><span>${e.allDay ? 'Journée' : escHtml(e.start)}</span><b>${escHtml(e.title)}</b></div>`).join('') || '<div class="cl-empty">Aucun événement.</div>'}
+    <div class="cl-add"><input type="text" id="clEvT" placeholder="Nouvel événement (ex. Réunion parents)" value="${escHtml(keep.t)}"><div class="cl-adr"><input type="time" id="clEvA" value="${keep.a}"><span>→</span><input type="time" id="clEvB" value="${keep.b}"><button class="plan-btn main" data-cl-a="evadd">＋ Ajouter à Google Agenda</button></div><small class="plan-hint">Sans horaire : journée entière.</small></div></div>`;
+}
+async function clAddEvent(){
+  const t = document.getElementById('clEvT').value.trim(); if (!t){ showToast('Donne un titre'); return; }
+  const a = document.getElementById('clEvA').value, b = document.getElementById('clEvB').value, d = CL.sheetDay;
+  try{
+    await nlEventCall({ action: 'create', title: t, date: d, start: a || undefined, end: b || a || undefined, description: '' });
+    CL.events.push({ date: d, title: t, allDay: !a, start: a ? a.replace(':', 'h') : '', end: b ? b.replace(':', 'h') : '' });
+    try{ localStorage.setItem('cahier_classe_events_' + CL.sy, JSON.stringify({ at: Date.now(), events: CL.events })); }catch(e){}
+    showToast('✓ Ajouté à Google Agenda'); document.getElementById('clEvT').value = ''; clRender();
+  }catch(e){ showToast('⚠️ Agenda : ' + e.message); }
+}
+function clSheetClick(e){
+  const b = e.target.closest('[data-cl-a]'); if (!b) return; const a = b.dataset.clA;
+  if (a === 'sheetx'){ CL.sheetDay = null; clSheetRender(); }
+  else if (a === 'evadd') clAddEvent();
+}
+
+// ---------- Anniversaires ----------
+function clBdayData(){ return HUB.bday && !HUB.bday.deleted ? HUB.bday.data : {}; }
+function clHtmlAnniv(){
+  const b = clBdayData(), by = {};
+  Object.keys(b).forEach(n => { if (b[n]){ const m = +b[n].slice(5, 7) - 1; (by[m] = by[m] || []).push({ n, d: +b[n].slice(8, 10) }); } });
+  const order = [7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6], curM = new Date().getMonth();
+  const cards = order.map(m => `<div class="cl-bm${m === curM ? ' cur' : ''}"><h4>${CL_MONTHS[m]}</h4>${(by[m] || []).sort((x, y) => x.d - y.d).map(x => `<div class="cl-br"><span>${x.d}</span><b>${escHtml(x.n)}</b></div>`).join('') || '<small>—</small>'}</div>`).join('');
+  const studs = hubStudents();
+  return `<div class="cl-bar"><b>🎂 Anniversaires</b><span class="cl-sp"></span><button class="nl-chip" data-cl-a="bdimport">📥 Importer de mon Google Agenda</button></div>
+    <div class="cl-bgrid">${cards}</div>
+    <details class="plan-box"><summary>✏️ Saisir les dates de naissance (${Object.keys(b).filter(k => b[k]).length}/${studs.length})</summary>
+      ${studs.map(n => `<div class="cl-vr"><b style="flex:1">${escHtml(n)}</b><input type="date" data-bd="${escHtml(n)}" value="${b[n] || ''}"></div>`).join('')}
+      <small class="plan-hint">Seuls le jour et le mois comptent pour l'affichage. Les anniversaires apparaissent aussi dans le calendrier.</small></details>`;
+}
+function clBdaySet(name, val){ const b = Object.assign({}, clBdayData()); if (val) b[name] = val; else delete b[name]; hubPut('bday', 'bday', 'Anniversaires', b); }
+async function clBdayImport(){
+  const studs = hubStudents(), b = Object.assign({}, clBdayData()); let n = 0;
+  const list = CL.events.filter(e => /anniv/i.test(e.title));
+  list.forEach(e => { const t = gptNorm(e.title); const s = studs.find(x => new RegExp('\\b' + gptNorm(x).replace(/[^a-z]/g, '') + '\\b').test(t.replace(/[^a-z ]/g, ''))); if (s && !b[s]){ b[s] = e.date; n++; } });
+  if (n){ hubPut('bday', 'bday', 'Anniversaires', b); showToast('✓ ' + n + ' anniversaire(s) importé(s)'); clRender(); }
+  else showToast(list.length ? 'Aucun prénom d\'élève reconnu dans « ' + list[0].title + ' »' : 'Aucun événement « anniversaire » trouvé dans ton agenda');
+}
+
+// ---------- Listes à colonnes ----------
+const CL_TPL = {
+  vide: { name: 'Nouvelle liste', cols: [{ id: 'c1', e: '', n: 'Colonne 1' }] },
+  infos: { name: 'Infos et santé', cols: [['🍴', 'Cantine'], ['🚌', 'Car'], ['🕑', 'Garderie'], ['🥗', 'PAI / régime'], ['📷', 'Droit à l\'image'], ['🕶️', 'Lunettes'], ['👂', 'Audition'], ['🗣️', 'Orthophonie'], ['✍️', 'Gaucher']].map((x, i) => ({ id: 'c' + (i + 1), e: x[0], n: x[1] })) },
+  autor: { name: 'Autorisations / documents', cols: [['📝', 'Fiche renseignements'], ['💶', 'Argent sortie'], ['✅', 'Autorisation sortie'], ['📚', 'Livret signé']].map((x, i) => ({ id: 'c' + (i + 1), e: x[0], n: x[1] })) }
+};
+function clCurList(){ const ls = hubOf('liste'); if (!ls.length) return null; return ls.find(l => l.id === CL.listId) || ls[0]; }
+function clHtmlListes(){
+  const ls = hubOf('liste'), cur = clCurList();
+  let h = `<div class="cl-bar"><b>☑️ Listes d'élèves</b><span class="cl-sp"></span></div><div class="cl-chips">${ls.map(l => `<button class="cl-pill${cur && l.id === cur.id ? ' on' : ''}" data-cl-a="pick" data-id="${l.id}">${escHtml(l.name)}</button>`).join('')}
+    <button class="cl-pill add" data-cl-a="newlist" data-tpl="infos">＋ Infos et santé</button><button class="cl-pill add" data-cl-a="newlist" data-tpl="autor">＋ Autorisations</button><button class="cl-pill add" data-cl-a="newlist" data-tpl="vide">＋ Liste vide</button></div>`;
+  if (!cur) return h + '<div class="cl-empty">Crée une liste pour suivre des infos par élève (cantine, PAI, lunettes, documents rendus…). Touche une case pour cocher : ● fait, ◐ à relancer.</div>';
+  const d = cur.data, studs = hubStudents(), ed = CL.edCol && d.cols.find(c => c.id === CL.edCol);
+  h += `<div class="cl-bar"><input class="cl-title" type="text" data-lname="${cur.id}" value="${escHtml(cur.name)}"><span class="cl-sp"></span><button class="nl-chip" data-cl-a="addcol">＋ Colonne</button><button class="nl-chip" data-cl-a="print">🖨 Imprimer</button><button class="nl-chip warn" data-cl-a="dellist">${CL.askDel === cur.id ? 'Confirmer ?' : '🗑'}</button></div>`;
+  if (ed) h += `<div class="cl-ed"><input type="text" id="clColE" maxlength="4" placeholder="🙂" value="${escHtml(ed.e)}" style="width:56px;text-align:center"><input type="text" id="clColN" placeholder="Nom de la colonne" value="${escHtml(ed.n)}"><button class="plan-btn main" data-cl-a="colok">OK</button><button class="nl-chip warn" data-cl-a="coldel">${CL.askDel === ed.id ? 'Confirmer ?' : 'Supprimer'}</button></div>`;
+  const tot = c => studs.filter(n => (d.marks[n] || {})[c.id] === 1).length;
+  h += `<div class="cl-tw"><table class="cl-tbl"><thead><tr><th class="s"></th>${d.cols.map(c => `<th data-cl-a="editcol" data-id="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span></th>`).join('')}</tr></thead><tbody>
+    ${studs.map(n => `<tr><th class="s">${escHtml(n)}</th>${d.cols.map(c => { const v = (d.marks[n] || {})[c.id] || 0; return `<td><button class="cl-mk v${v}" data-cl-a="mark" data-n="${escHtml(n)}" data-c="${c.id}" aria-label="${escHtml(n + ' ' + c.n)}"></button></td>`; }).join('')}</tr>`).join('')}
+    </tbody><tfoot><tr><th class="s">Total</th>${d.cols.map(c => `<td><b>${tot(c)}</b></td>`).join('')}</tr></tfoot></table></div>`;
+  return h;
+}
+function clListSave(l){ hubPut(l.id, 'liste', l.name, l.data); }
+
+// ---------- Équipes ----------
+const CL_TEAM_COLORS = ['#E53E3E', '#F6993F', '#ECC318', '#38A169', '#3182CE', '#805AD5', '#E668B3', '#8B5E3C', '#718096'];
+function clCurTeamSet(){ const ts = hubOf('equipes'); if (!ts.length) return null; return ts.find(t => t.id === CL.teamId) || ts[0]; }
+function clHtmlTeams(){
+  const ts = hubOf('equipes'), cur = clCurTeamSet();
+  let h = `<div class="cl-bar"><b>👥 Groupes en équipes</b></div><div class="cl-chips">${ts.map(t => `<button class="cl-pill${cur && t.id === cur.id ? ' on' : ''}" data-cl-a="pickt" data-id="${t.id}">${escHtml(t.name)}</button>`).join('')}<button class="cl-pill add" data-cl-a="newteams">＋ Nouveau jeu de groupes</button></div>`;
+  if (!cur) return h + '<div class="cl-empty">Crée un jeu de groupes (Missions, Lecture…), puis glisse les prénoms dans les équipes.</div>';
+  const d = cur.data, studs = hubStudents(), placed = new Set(); d.teams.forEach(t => t.m.forEach(n => placed.add(n)));
+  h += `<div class="cl-bar"><input class="cl-title" type="text" data-tname="${cur.id}" value="${escHtml(cur.name)}"><span class="cl-sp"></span><button class="nl-chip" data-cl-a="addteam">＋ Équipe</button><button class="nl-chip" data-cl-a="randteams">🎲 Au hasard</button><button class="nl-chip" data-cl-a="clearteams">Vider</button><button class="nl-chip warn" data-cl-a="delteams">${CL.askDel === cur.id ? 'Confirmer ?' : '🗑'}</button></div>
+    <div class="cl-tgrid"><div class="cl-pool" data-drop="pool"><h5>Élèves <small>${studs.length - placed.size} sans équipe</small></h5>${studs.map(n => `<div class="cl-chip${placed.has(n) ? ' done' : ''}${CL.pick === n ? ' pick' : ''}" data-drag="${escHtml(n)}">${escHtml(n)}${placed.has(n) ? '<i>✓</i>' : ''}</div>`).join('')}</div>
+    <div class="cl-teams">${d.teams.map((t, i) => `<div class="cl-team" data-drop="${i}" style="--tc:${t.c}"><div class="cl-th"><input type="text" class="cl-tn" data-tm="${i}" value="${escHtml(t.n)}"><span class="cl-cnt">${t.m.length}</span><button class="cl-x" data-cl-a="delteam" data-i="${i}" aria-label="Retirer l'équipe">✕</button></div>
+      <div class="cl-tm">${t.m.map(n => `<div class="cl-chip in" data-drag="${escHtml(n)}" data-from="${i}">${escHtml(n)}</div>`).join('') || '<div class="cl-ph2">＋ glisse des prénoms…</div>'}</div></div>`).join('')}</div></div>
+    <div class="cl-hint">Glisse un prénom vers une équipe, ou touche-le puis touche l'équipe. Touche un prénom dans une équipe pour le renvoyer dans la liste.</div>`;
+  return h;
+}
+function clTeamSave(t){ hubPut(t.id, 'equipes', t.name, t.data); }
+function clTeamMove(name, to){
+  const t = clCurTeamSet(); if (!t) return;
+  t.data.teams.forEach(x => { x.m = x.m.filter(n => n !== name); });
+  if (to !== 'pool' && t.data.teams[+to]) t.data.teams[+to].m.push(name);
+  CL.pick = null; clTeamSave(t); clRender();
+}
+let clDrag = null;
+function clPointerDown(e){
+  const ch = e.target.closest('[data-drag]'); if (!ch || clSub !== 'team') return;
+  clDrag = { name: ch.dataset.drag, from: ch.dataset.from, x: e.clientX, y: e.clientY, ghost: null, el: ch, moved: false };
+}
+function clPointerMove(e){
+  if (!clDrag) return;
+  if (!clDrag.moved && Math.hypot(e.clientX - clDrag.x, e.clientY - clDrag.y) < 8) return;
+  if (!clDrag.moved){ clDrag.moved = true; const g = document.createElement('div'); g.className = 'cl-chip cl-ghost'; g.textContent = clDrag.name; document.body.appendChild(g); clDrag.ghost = g; clDrag.el.classList.add('drag'); }
+  e.preventDefault(); clDrag.ghost.style.left = e.clientX + 'px'; clDrag.ghost.style.top = e.clientY + 'px';
+  document.querySelectorAll('.cl-over').forEach(x => x.classList.remove('cl-over'));
+  const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('[data-drop]'); if (z) z.classList.add('cl-over');
+}
+function clPointerEnd(e){
+  if (!clDrag) return; const d = clDrag; clDrag = null;
+  document.querySelectorAll('.cl-over').forEach(x => x.classList.remove('cl-over'));
+  if (d.ghost) d.ghost.remove();
+  if (d.moved){ const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('[data-drop]'); if (z) clTeamMove(d.name, z.dataset.drop); else clRender(); return; }
+  // simple touche
+  if (d.from !== undefined){ clTeamMove(d.name, 'pool'); return; }
+  CL.pick = CL.pick === d.name ? null : d.name; clRender();
+}
+
+// ---------- clics ----------
+function clClick(e){
+  const dayEl = e.target.closest('[data-cl-day]'); if (dayEl && !e.target.closest('[data-cl-a]')){ return clSheetOpen(dayEl.dataset.clDay); }
+  const drop = e.target.closest('[data-drop]');
+  if (drop && CL.pick && clSub === 'team' && !e.target.closest('[data-drag]') && !e.target.closest('input,button')){ return clTeamMove(CL.pick, drop.dataset.drop); }
+  const b = e.target.closest('[data-cl-a]'); if (!b) return; const a = b.dataset.clA, ls = clCurList(), ts = clCurTeamSet();
+  if (a === 'sy-' || a === 'sy+'){ CL.sy += a === 'sy+' ? 1 : -1; CL.my = CL.sy; CL.mm = 8; clLoadEvents(CL.sy); return clRender(); }
+  if (a === 'vyear'){ CL.view = 'year'; return clRender(); }
+  if (a === 'vmonth'){ CL.view = 'month'; return clRender(); }
+  if (a === 'gomonth'){ CL.my = +b.dataset.y; CL.mm = +b.dataset.m; CL.view = 'month'; return clRender(); }
+  if (a === 'm-' || a === 'm+'){ CL.mm += a === 'm+' ? 1 : -1; if (CL.mm < 0){ CL.mm = 11; CL.my--; } if (CL.mm > 11){ CL.mm = 0; CL.my++; } return clRender(); }
+  if (a === 'vacadd'){ const v = clVacList(CL.sy).slice(); v.push({ n: 'Vacances', from: CL.sy + '-10-01', to: CL.sy + '-10-01' }); hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return clRender(); }
+  if (a === 'vacdel'){ const v = clVacList(CL.sy).slice(); v.splice(+b.dataset.i, 1); hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return clRender(); }
+  if (a === 'bdimport') return clBdayImport();
+  if (a === 'pick'){ CL.listId = b.dataset.id; CL.edCol = null; CL.askDel = null; return clRender(); }
+  if (a === 'newlist'){ const tp = CL_TPL[b.dataset.tpl], id = hubNewId('liste'); hubPut(id, 'liste', tp.name, { cols: JSON.parse(JSON.stringify(tp.cols)), marks: {} }); CL.listId = id; return clRender(); }
+  if (a === 'mark' && ls){ const n = b.dataset.n, c = b.dataset.c; ls.data.marks[n] = ls.data.marks[n] || {}; const v = ((ls.data.marks[n][c] || 0) + 1) % 3; if (v) ls.data.marks[n][c] = v; else delete ls.data.marks[n][c]; clListSave(ls); b.className = 'cl-mk v' + v; const tdTot = document.querySelectorAll('.cl-tbl tfoot td'); const idx = ls.data.cols.findIndex(x => x.id === c); if (tdTot[idx]) tdTot[idx].innerHTML = '<b>' + hubStudents().filter(s => (ls.data.marks[s] || {})[c] === 1).length + '</b>'; return; }
+  if (a === 'addcol' && ls){ const id = 'c' + Date.now().toString(36); ls.data.cols.push({ id, e: '', n: 'Nouvelle colonne' }); CL.edCol = id; clListSave(ls); return clRender(); }
+  if (a === 'editcol'){ CL.edCol = CL.edCol === b.dataset.id ? null : b.dataset.id; CL.askDel = null; return clRender(); }
+  if (a === 'colok' && ls){ const c = ls.data.cols.find(x => x.id === CL.edCol); if (c){ c.e = document.getElementById('clColE').value.trim(); c.n = document.getElementById('clColN').value.trim() || 'Colonne'; clListSave(ls); } CL.edCol = null; return clRender(); }
+  if (a === 'coldel' && ls){ if (CL.askDel !== CL.edCol){ CL.askDel = CL.edCol; return clRender(); } ls.data.cols = ls.data.cols.filter(x => x.id !== CL.edCol); Object.values(ls.data.marks).forEach(m => delete m[CL.edCol]); CL.edCol = null; CL.askDel = null; clListSave(ls); return clRender(); }
+  if (a === 'dellist' && ls){ if (CL.askDel !== ls.id){ CL.askDel = ls.id; return clRender(); } hubRemove(ls.id); CL.askDel = null; CL.listId = null; return clRender(); }
+  if (a === 'print'){ document.body.classList.add('cl-printing'); setTimeout(() => { try{ window.print(); }catch(x){} document.body.classList.remove('cl-printing'); }, 100); return; }
+  if (a === 'pickt'){ CL.teamId = b.dataset.id; CL.askDel = null; return clRender(); }
+  if (a === 'newteams'){ const id = hubNewId('equipes'); hubPut(id, 'equipes', 'Groupes', { teams: [1, 2, 3, 4].map(i => ({ n: 'Équipe ' + i, c: CL_TEAM_COLORS[i - 1], m: [] })) }); CL.teamId = id; return clRender(); }
+  if (a === 'addteam' && ts){ const i = ts.data.teams.length; ts.data.teams.push({ n: 'Équipe ' + (i + 1), c: CL_TEAM_COLORS[i % CL_TEAM_COLORS.length], m: [] }); clTeamSave(ts); return clRender(); }
+  if (a === 'delteam' && ts){ ts.data.teams.splice(+b.dataset.i, 1); clTeamSave(ts); return clRender(); }
+  if (a === 'clearteams' && ts){ ts.data.teams.forEach(t => { t.m = []; }); clTeamSave(ts); return clRender(); }
+  if (a === 'randteams' && ts){
+    const names = hubStudents().slice(), T = ts.data.teams; for (let i = names.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+    T.forEach(t => { t.m = []; }); names.forEach((n, i) => T[i % T.length].m.push(n)); clTeamSave(ts); showToast('Répartition au hasard'); return clRender();
+  }
+  if (a === 'delteams' && ts){ if (CL.askDel !== ts.id){ CL.askDel = ts.id; return clRender(); } hubRemove(ts.id); CL.askDel = null; CL.teamId = null; return clRender(); }
+}
+function clChange(e){
+  const t = e.target;
+  if (t.dataset.bd !== undefined) { clBdaySet(t.dataset.bd, t.value); return; }
+  if (t.dataset.vac){ const v = clVacList(CL.sy).map(x => Object.assign({}, x)), i = +t.dataset.i; v[i][t.dataset.vac] = t.value; hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return; }
+  if (t.dataset.lname){ const l = clCurList(); if (l){ l.name = t.value.trim() || 'Liste'; clListSave(l); } return; }
+  if (t.dataset.tname){ const l = clCurTeamSet(); if (l){ l.name = t.value.trim() || 'Groupes'; clTeamSave(l); } return; }
+  if (t.dataset.tm !== undefined){ const l = clCurTeamSet(); if (l){ l.data.teams[+t.dataset.tm].n = t.value.trim() || 'Équipe'; clTeamSave(l); } return; }
+}
+function clInit(){
+  const box = document.getElementById('clView');
+  box.addEventListener('click', clClick); box.addEventListener('change', clChange);
+  box.addEventListener('pointerdown', clPointerDown);
+  window.addEventListener('pointermove', clPointerMove, { passive: false });
+  window.addEventListener('pointerup', clPointerEnd); window.addEventListener('pointercancel', clPointerEnd);
+  document.querySelectorAll('.cl-seg button').forEach(b => b.addEventListener('click', () => { clSub = b.dataset.cl; CL.askDel = null; clRender(); }));
+}
 
 // ================= Plan de classe (sous-onglet de Appel) =================
 const PLAN_KEY = 'cahier_de_classe_plan_v1';
