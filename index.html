@@ -1511,7 +1511,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-06 21h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-07 21h45 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -3825,6 +3825,22 @@ function renderEvaluations(dateStr){
   });
   getFrMathsEvaluationsForDate(dateStr).forEach(pushCol);
 
+  // Ordre personnalisé des colonnes (par jour) : touche un titre → la colonne passe en premier ; ◀ ▶ pour la déplacer
+  const colKey = c => c.subjectKey + '||' + c.titre;
+  const EVORD_KEY = 'cahier_de_classe_eval_order_v1';
+  let evOrd = {}; try{ evOrd = JSON.parse(localStorage.getItem(EVORD_KEY) || '{}'); }catch(e){}
+  const saveOrd = list => { evOrd[dateStr] = list; try{ localStorage.setItem(EVORD_KEY, JSON.stringify(evOrd)); }catch(e){} };
+  const savedOrd = evOrd[dateStr] || [];
+  columns.sort((a, b) => {
+    const ia = savedOrd.indexOf(colKey(a)), ib = savedOrd.indexOf(colKey(b));
+    if (ia < 0 && ib < 0) return 0; if (ia < 0) return 1; if (ib < 0) return -1; return ia - ib;
+  });
+  if (window.evalSelCol && !columns.some(c => colKey(c) === window.evalSelCol)) window.evalSelCol = null;
+  const moveCol = (k, to) => {
+    const keys = columns.map(colKey); const i = keys.indexOf(k); if (i < 0) return;
+    keys.splice(i, 1); keys.splice(Math.max(0, Math.min(keys.length, to)), 0, k); saveOrd(keys);
+  };
+
   if (columns.length === 0){
     const note = document.createElement('div');
     note.className = 'empty-note';
@@ -3853,10 +3869,26 @@ function renderEvaluations(dateStr){
   const cornerTh = document.createElement('th');
   cornerTh.textContent = 'Élève';
   headRow.appendChild(cornerTh);
-  columns.forEach(col => {
+  columns.forEach((col, ci) => {
     const th = document.createElement('th');
-    th.textContent = `${col.subjectKey} — ${col.label || col.titre}`;
-    th.title = col.titre;
+    const k = colKey(col), sel = window.evalSelCol === k;
+    th.style.cursor = 'pointer'; if (sel) th.style.cssText += ';outline:3px solid #2E7D32;outline-offset:-3px;background:#E8F5E9;';
+    const lab = document.createElement('div'); lab.textContent = `${col.subjectKey} — ${col.label || col.titre}`; th.title = 'Touche pour mettre cette colonne en premier'; th.appendChild(lab);
+    lab.addEventListener('click', () => {
+      if (sel){ window.evalSelCol = null; }
+      else { window.evalSelCol = k; moveCol(k, 0); }
+      renderEvaluations(dateStr);
+    });
+    if (sel){
+      const mv = document.createElement('div'); mv.style.cssText = 'display:flex;gap:6px;justify-content:center;margin-top:4px;';
+      [['◀', -1], ['▶', 1]].forEach(([t, d]) => {
+        const b = document.createElement('button'); b.textContent = t; b.className = 'missions-mini-chip'; b.setAttribute('aria-label', d < 0 ? 'Décaler à gauche' : 'Décaler à droite');
+        b.disabled = (d < 0 && ci === 0) || (d > 0 && ci === columns.length - 1);
+        b.addEventListener('click', e => { e.stopPropagation(); moveCol(k, ci + d); renderEvaluations(dateStr); });
+        mv.appendChild(b);
+      });
+      th.appendChild(mv);
+    }
     headRow.appendChild(th);
   });
   thead.appendChild(headRow);
