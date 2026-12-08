@@ -1511,7 +1511,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-07 21h45 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-08 19h15 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1983,7 +1983,14 @@ function resolveCellLink(row, cell, modalityName){
   const consider = (col, l) => { if (l && col < myCol && col > bestCol){ bestCol = col; bestLink = l; } };
   Object.entries(row.cells).forEach(([k, v]) => consider(parseInt(k, 10), v && v.l));
   Object.entries(row.links || {}).forEach(([k, l]) => consider(parseInt(k, 10), l));
-  return bestLink || row.link || null;
+  return bestLink || row.link || calcMentalDefaultLink(row);
+}
+// Calcul mental : si aucun lien n'est posé dans la feuille, on ouvre l'application Calcul mental / boulier
+const CALC_MENTAL_URL = 'https://calcul-mental-xi.vercel.app/';
+function calcMentalDefaultLink(row){
+  if (!row) return null;
+  const d = String(row.domain || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (/calcul\s*mental/.test(d) || /^\s*calc-?\s*ment/i.test(String(row.title || ''))) ? CALC_MENTAL_URL : null;
 }
 
 // Titres de lecture "f, d, è ê" : un son par élément, séparés par des virgules
