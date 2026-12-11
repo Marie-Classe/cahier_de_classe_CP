@@ -1511,7 +1511,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-08 19h15 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 12h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -3244,7 +3244,7 @@ function upsertEvalRecord(rec){
   debouncedSheetSaveRow(
     `Évaluation|${rec.date}|${rec.discipline}|${rec.titre}|${rec.eleve}`,
     'Évaluation',
-    [rec.date, rec.discipline, rec.domaine || '', rec.titre, rec.eleve, rec.score],
+    [rec.date, rec.discipline, rec.domaine || '', rec.titre, rec.eleve, rec.score, rec.tried ? 'essai' : ''],
     [0, 1, 3, 4] // upsert sur Date + Discipline + Titre + Élève
   );
 }
@@ -3326,13 +3326,14 @@ async function syncEvalFromSheet(){
   const known = new Map(store.map(r => [key(r), r]));
   let changed = false;
   rows.slice(1).forEach(r => {
-    const [dateRaw, discipline, domaine, titre, eleve, score] = r;
+    const [dateRaw, discipline, domaine, titre, eleve, score, essai] = r;
     const date = normalizeDateStr(dateRaw);
     if (!date || !discipline || !titre || !eleve) return;
     const rec = { date, discipline, domaine: domaine || '', titre, eleve, score: score || '0' };
+    if (essai === 'essai') rec.tried = '1';
     const k = key(rec);
     const existing = known.get(k);
-    if (!existing || existing.score !== rec.score){
+    if (!existing || existing.score !== rec.score || (existing.tried || '') !== (rec.tried || '')){
       known.set(k, rec);
       changed = true;
     }
@@ -3867,6 +3868,14 @@ function renderEvaluations(dateStr){
     upsertEvalRecord({ date: dateStr, discipline: col.subjectKey, domaine: col.domaine, titre: col.titre, eleve, score: String(newScore) });
     return newScore;
   }
+  // « a essayé sans valider » : le 0 devient gris (touche le nombre du milieu)
+  function getTried(col, eleve){
+    const rec = loadEvalStore().find(r => r.date === dateStr && r.discipline === col.subjectKey && r.titre === col.titre && r.eleve === eleve);
+    return !!(rec && rec.tried && (parseInt(rec.score, 10) || 0) === 0);
+  }
+  function setTried(col, eleve, on){
+    upsertEvalRecord({ date: dateStr, discipline: col.subjectKey, domaine: col.domaine, titre: col.titre, eleve, score: '0', tried: on ? '1' : '' });
+  }
 
   const table = document.createElement('table');
   table.className = 'missions-table';
@@ -3954,8 +3963,11 @@ function renderEvaluations(dateStr){
 
       const valSpan = document.createElement('span');
       valSpan.textContent = score;
-      const stc = counterStyle(score);
-      valSpan.style.cssText = `min-width:28px;height:24px;line-height:24px;display:inline-block;text-align:center;border-radius:6px;font-weight:700;border:1px solid var(--line);background:${stc.bg};color:${stc.fg};`;
+      const tried = score === 0 && getTried(col, name);
+      const stc = tried ? { bg: '#BDBDBD', fg: '#fff' } : counterStyle(score);
+      valSpan.style.cssText = `min-width:28px;height:24px;line-height:24px;display:inline-block;text-align:center;border-radius:6px;font-weight:700;border:1px solid var(--line);background:${stc.bg};color:${stc.fg};cursor:pointer;`;
+      valSpan.title = 'Touche : a essayé sans valider (gris)';
+      valSpan.addEventListener('click', () => { if (score === 0){ setTried(col, name, !tried); renderEvaluations(dateStr); } });
 
       const plus = document.createElement('button');
       plus.className = 'missions-mini-chip';
@@ -4071,6 +4083,28 @@ function renderEvalDomaine(){
 
   let columns = rubriqueColumns(key);
   if (domaine) columns = columns.filter(c => c.domaine === domaine);
+  // Graphie / Dictée : même saisie − / + que les autres rubriques (ou ronds, au choix)
+  const isDotsSubj = LIVRET_DOTS_SUBJECTS.has(key);
+  const dotsPref = (() => { try{ return localStorage.getItem('cahier_de_classe_evdom_dots') === '1'; }catch(e){ return false; } })();
+  if (isDotsSubj && !dotsPref) columns = columns.map(c => Object.assign({}, c, { mode: 'count' }));
+  // Ordre personnalisé des colonnes (par rubrique + domaine)
+  const ORD_KEY = 'cahier_de_classe_evdom_order_v1', ordId = key + '|' + domaine;
+  let ords = {}; try{ ords = JSON.parse(localStorage.getItem(ORD_KEY) || '{}'); }catch(e){}
+  const savedOrd = ords[ordId] || [];
+  columns = columns.map((c, i) => ({ c, i })).sort((a, b) => {
+    const ia = savedOrd.indexOf(a.c.titre), ib = savedOrd.indexOf(b.c.titre);
+    if (ia < 0 && ib < 0) return a.i - b.i; if (ia < 0) return 1; if (ib < 0) return -1; return ia - ib;
+  }).map(x => x.c);
+  const moveCol = (ci, to) => {
+    const t = columns.map(c => c.titre); const [x] = t.splice(ci, 1); t.splice(Math.max(0, Math.min(t.length, to)), 0, x);
+    ords[ordId] = t; try{ localStorage.setItem(ORD_KEY, JSON.stringify(ords)); }catch(e){} renderEvalDomaine();
+  };
+  if (isDotsSubj){
+    const tg = document.createElement('button'); tg.className = 'missions-mini-chip'; tg.style.cssText = 'margin:0 0 8px;width:auto;padding:4px 12px;';
+    tg.textContent = dotsPref ? 'Saisie : ronds → passer en − / +' : 'Saisie : − / + → passer en ronds';
+    tg.addEventListener('click', () => { try{ localStorage.setItem('cahier_de_classe_evdom_dots', dotsPref ? '0' : '1'); }catch(e){} renderEvalDomaine(); });
+    container.appendChild(tg);
+  }
   if (columns.length === 0){
     const note = document.createElement('div');
     note.className = 'empty-note';
@@ -4086,11 +4120,17 @@ function renderEvalDomaine(){
   const cornerTh = document.createElement('th');
   cornerTh.textContent = 'Élève';
   headRow.appendChild(cornerTh);
-  columns.forEach(col => {
+  columns.forEach((col, ci) => {
     const th = document.createElement('th');
-    th.textContent = col.label;
-    th.title = col.titre + ' — toucher pour voir les séances de l\'année';
-    makeTitleClickable(th, col.subjectKey, col.titre, col.label, null);
+    const lab = document.createElement('span'); lab.textContent = col.label; th.appendChild(lab);
+    th.title = col.titre + ' — toucher le titre pour voir les séances de l\'année';
+    makeTitleClickable(lab, col.subjectKey, col.titre, col.label, null);
+    const mv = document.createElement('div'); mv.style.cssText = 'display:flex;gap:2px;justify-content:center;margin-top:4px;';
+    [['⏮', 'Tout au début', () => moveCol(ci, 0), ci === 0], ['◀', 'Une colonne à gauche', () => moveCol(ci, ci - 1), ci === 0], ['▶', 'Une colonne à droite', () => moveCol(ci, ci + 1), ci === columns.length - 1], ['⏭', 'Tout à la fin', () => moveCol(ci, columns.length), ci === columns.length - 1]].forEach(([t, ti, fn, dis]) => {
+      const b = document.createElement('button'); b.textContent = t; b.title = ti; b.setAttribute('aria-label', ti); b.className = 'missions-mini-chip'; b.style.cssText = 'min-width:24px;padding:2px 4px;font-size:.7rem;'; b.disabled = dis;
+      b.addEventListener('click', e => { e.stopPropagation(); fn(); }); mv.appendChild(b);
+    });
+    th.appendChild(mv);
     headRow.appendChild(th);
   });
   thead.appendChild(headRow);
