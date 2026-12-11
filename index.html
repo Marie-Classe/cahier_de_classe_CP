@@ -456,6 +456,18 @@
   #autoSubtabs, #apc > details:first-of-type{ display:none; }
   .en-seg{ display:flex; gap:6px; position:sticky; top:0; z-index:6; background:var(--bg,#fbf8f2); padding:6px 0 8px; overflow-x:auto; } .en-sg{ flex:1 0 auto; display:flex; flex-direction:column; align-items:center; gap:1px; border:1px solid var(--line); background:#fff; border-radius:14px; padding:8px 12px; font:inherit; font-size:.74rem; cursor:pointer; position:relative; } .en-sg span{ font-size:1.15rem; } .en-sg b{ position:absolute; top:3px; right:7px; font-size:.62rem; background:#eee; border-radius:999px; padding:0 6px; } .en-sg.on{ background:#2b2b2b; color:#fff; border-color:#2b2b2b; } .en-sg.on b{ background:#F5A524; color:#fff; }
   .proj-overlay .en-seg{ display:none; }
+  .proj-overlay .en-h{ display:none; }
+  .proj-overlay .proj-body .en-grid{ grid-template-columns:repeat(auto-fit,minmax(clamp(300px,30vw,520px),1fr)); gap:18px; }
+  .proj-overlay .en-card{ font-size:1em; padding:20px 22px; border-radius:24px; border-top-width:12px; } .proj-overlay .en-card h3{ font-size:clamp(1.5rem,2.6vw,2.4rem); line-height:1.15; margin-bottom:4px; } .proj-overlay .en-dom{ font-size:clamp(.9rem,1.4vw,1.2rem); }
+  .proj-overlay .en-line{ font-size:clamp(1.4rem,2.4vw,2.2rem); font-weight:700; padding:8px 14px; border-radius:14px; margin-top:8px; line-height:1.2; } .proj-overlay .en-line i{ font-size:.7em; margin:0 .4em; } .proj-overlay .en-line small{ font-size:.5em; font-weight:400; } .proj-overlay .en-line.me{ background:#faf7f0; }
+  .proj-overlay .en-pill{ font-size:clamp(1.2rem,2.2vw,2rem); padding:8px 20px; font-weight:700; } .proj-overlay .en-badge{ font-size:clamp(.9rem,1.6vw,1.4rem); padding:5px 14px; } .proj-overlay .en-row{ gap:10px; margin-top:14px; }
+  .proj-overlay .en-p{ font-size:clamp(1.2rem,2vw,1.9rem); padding:10px 14px; } .proj-overlay .en-p span{ font-size:.65em; } .proj-overlay .en-sel{ display:none; }
+  .en-fold{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:0 14px 12px; margin:10px 0; } .en-fold > summary{ cursor:pointer; padding:12px 0; font-weight:700; font-size:.95rem; } .en-fold > summary small{ font-weight:400; color:var(--ink-soft); font-size:.72rem; margin-left:6px; }
+  .en-notion{ border-left:5px solid var(--c); padding-left:10px; margin:12px 0; } .en-nt{ margin-bottom:6px; font-size:.9rem; } .en-nt small{ color:var(--ink-soft); } .en-pair.me{ background:#FFE9B8; }
+  .proj-overlay .en-fold{ border:0; padding:0; } .proj-overlay .en-fold > summary{ display:none; } .proj-overlay .en-nt{ font-size:clamp(1.3rem,2.2vw,2rem); }
+  .en-mode{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 0 10px; } .en-chip.keep{ background:#2E7D32; color:#fff; border-color:#2E7D32; } .en-hint{ font-size:.7rem; color:var(--ink-soft); margin:8px 0; }
+  .en-pairs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; } .en-pair{ background:#fff; border-radius:14px; padding:10px 12px; box-shadow:0 2px 8px rgba(0,0,0,.07); } .en-pn{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; } .en-pn i{ font-style:normal; color:var(--ink-soft); } .en-pp{ font-weight:700; font-size:.95rem; } .en-pp small,.en-pill.grp small{ font-weight:400; font-size:.62rem; color:var(--ink-soft); margin-left:3px; } .en-pp.t::after{ content:' 🌟'; } .en-pill.grp{ background:#f6f1e6; cursor:default; }
+  .proj-overlay .en-mode,.proj-overlay .en-hint,.proj-overlay .en-pp small,.proj-overlay .en-pill.grp small,.proj-overlay .en-tg{ display:none; } .proj-overlay .en-pairs{ grid-template-columns:repeat(auto-fit,minmax(clamp(300px,30vw,520px),1fr)); gap:14px; } .proj-overlay .en-pair{ padding:16px 20px; border-radius:20px; } .proj-overlay .en-pp{ font-size:clamp(1.5rem,2.6vw,2.4rem); } .proj-overlay .en-pn i{ font-size:1.6rem; }
   .en-h{ margin:12px 0 8px; font-size:.95rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .en-h small{ color:var(--ink-soft); font-weight:400; font-size:.7rem; } .en-per{ margin-left:auto; display:flex; gap:4px; } .en-chip.sm{ padding:4px 10px; font-size:.72rem; } .en-sel{ margin-left:auto; border:1px solid var(--line); border-radius:999px; padding:8px 12px; font:inherit; font-size:.8rem; background:#fff; }
   .en-row{ display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:7px; } .en-badge.t{ background:#2E7D32; } .en-pill.me{ outline:2px solid #2b2b2b; } .en-line{ padding:6px 8px; border-radius:10px; background:#faf7f0; margin-top:5px; font-size:.85rem; } .en-line i{ font-style:normal; color:var(--ink-soft); margin:0 4px; } .en-line.me{ background:#FFE9B8; } .en-line small{ color:var(--ink-soft); }
   .en-el h3{ font-size:.95rem; } .en-tg{ font-size:.62rem; color:#1F6B2A; font-weight:400; } .en-el.me{ box-shadow:0 0 0 3px #F5A524; } .en-p{ margin-top:7px; padding:6px 8px; border-left:4px solid var(--c,#999); background:#faf7f0; border-radius:0 8px 8px 0; display:flex; flex-direction:column; gap:1px; font-size:.82rem; } .en-p span{ font-size:.7rem; color:var(--ink-soft); } .en-p.r{ --c:#c62828; }
@@ -1526,8 +1538,8 @@
 
 <header>
   <h1>Cahier de classe — CP</h1>
-  <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 22h30 UTC</p>
+  <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 23h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1561,7 +1573,7 @@
   </button>
   <button class="tab-btn" data-tab="apc">
     <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4.3 4.3 0 0 1 7-3.3A4.3 4.3 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v4M10 11h4"/></svg>
-    <span>Autonomie</span>
+    <span>Entraînement</span>
   </button>
   <button class="tab-btn" data-tab="evaluations">
     <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M15 3.5v4h4"/><path d="M8.5 13.5l2 2 4-4.5"/></svg>
@@ -1825,7 +1837,7 @@
   <!-- APC -->
   <section id="apc" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-      <div style="font-family:Comfortaa,-apple-system,sans-serif;"><strong style="font-size:1.05rem;">Autonomie</strong> <span id="autoCount" style="color:var(--ink-soft);"></span><div style="font-size:0.72rem; color:var(--ink-soft);">Un travail, un camarade, à vous de jouer.</div></div>
+      <div style="font-family:Comfortaa,-apple-system,sans-serif;"><strong style="font-size:1.05rem;">Entraînement</strong> <span id="autoCount" style="color:var(--ink-soft);"></span><div style="font-size:0.72rem; color:var(--ink-soft);">Un travail, un camarade, à vous de jouer.</div></div>
       <button class="navbtn" id="autoProject" style="width:auto; padding:6px 12px;">⛶ Projeter</button>
     </div>
     <div class="auto-subtabs" id="autoSubtabs">
@@ -7758,7 +7770,8 @@ function computeAutonomiePlan(){
 const EN_BRIQUES = 7, EN_CHAP = 3; // tuteur : ≥ 7 validations dans ≥ 3 notions d'un même domaine
 const EN_GKEY = 'cahier_de_classe_entraide_groupes_v1';
 const EN_COL = { Lecture: '#4682B4', Graphie: '#BA55D3', Maths: '#E8833A', EDL: '#2E9E8F', Dictée: '#C2491D', 'Calcul mental': '#5B6ABF', Problèmes: '#8D6E63' };
-let enDom = 'Tous', enPer = 7, enStud = '', enSec = 'reprendre';
+let enFold = { bin: true, notion: false };
+let enDom = 'Tous', enPer = 7, enStud = '', enSec = 'reprendre', enMode = 'tuteur', enSize = 4, enSeed = 1;
 function enGroups(){ try{ return JSON.parse(localStorage.getItem(EN_GKEY) || '{}'); }catch(e){ return {}; } }
 function enSaveGroups(g){ try{ localStorage.setItem(EN_GKEY, JSON.stringify(g)); }catch(e){} }
 function computeEntraide(){
@@ -7786,6 +7799,41 @@ function computeEntraide(){
   Object.entries(tut).forEach(([d, m]) => { const l = Object.entries(m).filter(([, c]) => c >= EN_CHAP).sort((a, b) => b[1] - a[1]); if (l.length) tutors[d] = l; });
   return { reprendre, tutors };
 }
+
+// ---------- Propositions de binômes et de groupes hétérogènes ----------
+const EN_HKEY = 'cahier_de_classe_entrainement_hist_v1';
+function enHist(){ try{ return JSON.parse(localStorage.getItem(EN_HKEY) || '[]'); }catch(e){ return []; } }
+function enRng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function enLevels(dom){
+  const lv = {}; STUDENTS.forEach(n => lv[n] = 0);
+  const tot = {};
+  loadEvalStore().forEach(r => { if (!(r.eleve in lv)) return; if (dom !== 'Tous' && r.discipline !== dom) return; const k = r.discipline + '||' + r.titre + '||' + r.eleve; tot[k] = (tot[k] || 0) + (parseInt(r.score, 10) || 0); });
+  Object.entries(tot).forEach(([k, n]) => { lv[k.split('||')[2]] += Math.min(n, 5); });
+  return lv;
+}
+function enPairKey(a, b){ return a < b ? a + '|' + b : b + '|' + a; }
+function enPenalty(groups){
+  const seen = {}; enHist().forEach(h => (h.groups || []).forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) seen[enPairKey(g[i], g[j])] = (seen[enPairKey(g[i], g[j])] || 0) + 1; }));
+  let p = 0; groups.forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) p += seen[enPairKey(g[i], g[j])] || 0; });
+  return p;
+}
+function enBuild(kind, lv, seed){ // kind : 'tuteur' | 'proches' | 'melange' | nombre (taille des groupes)
+  const N = STUDENTS.length; let best = null, bs = 1e9;
+  for (let t = 0; t < 40; t++){
+    const rnd = enRng(seed * 977 + t * 31 + 7), jit = {}; STUDENTS.forEach(n => jit[n] = lv[n] + rnd() * 3);
+    let order = STUDENTS.slice().sort((a, b) => jit[b] - jit[a]), groups = [];
+    if (kind === 'tuteur'){ for (let i = 0; i < Math.floor(N / 2); i++) groups.push([order[i], order[N - 1 - i]]); if (N % 2) groups[groups.length - 1].push(order[Math.floor(N / 2)]); }
+    else if (kind === 'proches'){ for (let i = 0; i + 1 < N; i += 2) groups.push([order[i], order[i + 1]]); if (N % 2) groups[groups.length - 1].push(order[N - 1]); }
+    else if (kind === 'melange'){ const o = STUDENTS.slice(); for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } for (let i = 0; i + 1 < N; i += 2) groups.push([o[i], o[i + 1]]); if (N % 2) groups[groups.length - 1].push(o[N - 1]); }
+    else { const k = +kind, g = Math.max(1, Math.ceil(N / k)); groups = Array.from({ length: g }, () => []); order.forEach((n, i) => { const r = Math.floor(i / g), p = i % g; groups[r % 2 ? g - 1 - p : p].push(n); }); }
+    const sums = groups.map(g => g.reduce((a, n) => a + lv[n], 0)), spread = typeof kind === 'number' || /^\d$/.test(String(kind)) ? Math.max(...sums) - Math.min(...sums) : 0;
+    const sc = enPenalty(groups) * 10 + spread;
+    if (sc < bs){ bs = sc; best = groups; }
+  }
+  return best || [];
+}
+function enKeep(kind, groups){ const h = enHist(); h.push({ date: fmtDate(new Date()), type: kind, groups }); try{ localStorage.setItem(EN_HKEY, JSON.stringify(h.slice(-8))); }catch(e){} showToast('Proposition gardée : elle ne sera pas reproposée tout de suite'); }
+
 function renderEntraide(content){
   const { reprendre, tutors } = computeEntraide();
   let P = { comps: [], plan: {}, units: [] }; try{ P = computeAutonomiePlan(); }catch(e){}
@@ -7801,7 +7849,7 @@ function renderEntraide(content){
   const ngroups = new Set(P.units.filter(u => u.comp && okD(u.comp.discipline) && okS([u.a, u.b].filter(Boolean))).map(u => u.comp.label)).size;
   const nel = (enStud ? [enStud] : STUDENTS).filter(n => (P.plan[n] || []).some(p => okD(p.comp.discipline)) || rl0.some(o => o.zero.includes(n) || o.tried.includes(n))).length;
   const ntut = Object.keys(tutors).filter(okD).reduce((n, d) => n + tutors[d].length, 0);
-  let h = `<div class="en-seg">${[['reprendre', '🔁', 'À reprendre', rl0.length], ['ateliers', '🧩', 'Ateliers', ngroups], ['eleves', '🎯', 'Par élève', nel], ['tuteurs', '🌟', 'Tuteurs', ntut]].map(([k, ic, t, n]) => `<button class="en-sg${enSec === k ? ' on' : ''}" data-en="sec" data-v="${k}"><span>${ic}</span>${t}<b>${n}</b></button>`).join('')}</div>`;
+  let h = `<div class="en-seg">${[['reprendre', '🔁', 'À reprendre', rl0.length], ['binomes', '🧩', 'Binômes', ngroups], ['groupes', '👥', 'Groupes', ''], ['eleves', '🎯', 'Par élève', nel], ['tuteurs', '🌟', 'Tuteurs', ntut]].map(([k, ic, t, n]) => `<button class="en-sg${enSec === k ? ' on' : ''}" data-en="sec" data-v="${k}"><span>${ic}</span>${t}${n !== '' ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`;
   h += `<div class="en-bar">${['Tous'].concat(doms).map(d => `<button class="en-chip${d === enDom ? ' on' : ''}" data-en="dom" data-d="${escHtml(d)}">${escHtml(d)}</button>`).join('')}<select class="en-sel" id="enStud"><option value="">Tous les élèves</option>${STUDENTS.map(n => `<option value="${escHtml(n)}"${n === enStud ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}</select></div>`;
   // --- 1. À reprendre
   const rl = reprendre.filter(o => okD(o.disc) && okS(o.zero.concat(o.tried)));
@@ -7820,14 +7868,21 @@ function renderEntraide(content){
   const groups = {};
   P.units.forEach(u => { if (!u.comp || !okD(u.comp.discipline) || !okS([u.a, u.b].filter(Boolean))) return; (groups[u.comp.label] = groups[u.comp.label] || { d: u.comp.discipline, us: [] }).us.push(u); });
   const gk = Object.keys(groups).sort();
-  if (enSec === 'ateliers'){
-  h += `<h4 class="en-h">🧩 Ateliers d'autonomie</h4>`;
+  if (enSec === 'binomes'){
+  const lv = enLevels(enDom), mk = (g, i) => `<div class="en-pair"><span class="en-pn">${g.map(n => `<span class="en-pp${isTut(enDom === 'Tous' ? (Object.keys(tutors).find(d => isTut(d, n)) || '') : enDom, n) ? ' t' : ''}">${fn(n)}<small>${lv[n]}</small></span>`).join('<i>＋</i>')}</span></div>`;
+  const prop = enBuild(enMode, lv, enSeed);
+  h += `<details class="en-fold" data-f="bin"${enFold.bin ? ' open' : ''}><summary>🧩 Binômes d'entraînement <small>${enDom === 'Tous' ? 'tous domaines' : escHtml(enDom)}</small></summary><div class="en-mode">${[['tuteur', '🌟 Un fort + un qui a besoin'], ['proches', '⚖️ Niveaux proches'], ['melange', '🎲 Mélange']].map(([k, t]) => `<button class="en-chip${enMode === k ? ' on' : ''}" data-en="mode" data-v="${k}">${t}</button>`).join('')}<span class="en-sp"></span><button class="en-chip" data-en="shuffle">🔀 Autre proposition</button><button class="en-chip keep" data-en="keep">✓ Garder</button></div><div class="en-pairs">${prop.map(mk).join('')}</div><div class="en-hint">Le petit nombre = niveau (validations sur ${enDom === 'Tous' ? 'tous les domaines' : escHtml(enDom)}). « Garder » évite de reproposer les mêmes paires.</div></details>`;
+  h += `<details class="en-fold" data-f="notion"${enFold.notion ? ' open' : ''}><summary>📚 Binômes par notion <small>${gk.length} notion(s) · selon les pistes de chacun</small></summary>`;
   if (!gk.length) h += '<div class="empty-note">Pas encore assez de validations pour proposer des binômes.</div>';
-  h += '<div class="en-grid">' + gk.map(k => { const g = groups[k]; const nm = (n, d) => `${fn(n)}${isTut(d, n) ? ' 🌟' : ''}`;
-    return `<div class="en-card" style="--c:${col(g.d)}"><h3>${escHtml(k)}</h3><div class="en-dom">${escHtml(g.d)}</div><div class="en-lines">${g.us.map(u => `<div class="en-line${u.a === enStud || u.b === enStud ? ' me' : ''}">${u.b ? `${nm(u.a, g.d)} <i>＋</i> ${nm(u.b, g.d)}` : `${nm(u.a, g.d)} <small>${u.type === 'indiv' ? 'seul(e)' : 'au choix'}</small>`}</div>`).join('')}</div></div>`; }).join('') + '</div>';
+  const nm2 = (n, d) => `<span class="en-pp${isTut(d, n) ? ' t' : ''}">${fn(n)}</span>`;
+  h += gk.map(k => { const g = groups[k]; return `<div class="en-notion" style="--c:${col(g.d)}"><div class="en-nt"><b>${escHtml(k)}</b> <small>${escHtml(g.d)}</small></div><div class="en-pairs">${g.us.map(u => `<div class="en-pair${u.a === enStud || u.b === enStud ? ' me' : ''}"><span class="en-pn">${u.b ? `${nm2(u.a, g.d)}<i>＋</i>${nm2(u.b, g.d)}` : `${nm2(u.a, g.d)} <small>${u.type === 'indiv' ? 'seul(e)' : 'au choix'}</small>`}</span></div>`).join('')}</div></div>`; }).join('') + '</details>';
   }
   // --- 3. Pistes de travail par élève
   const who = (enStud ? [enStud] : STUDENTS).filter(n => (P.plan[n] || []).some(p => okD(p.comp.discipline)) || rl.some(o => o.zero.includes(n) || o.tried.includes(n)));
+  if (enSec === 'groupes'){
+  const lv = enLevels(enDom), prop = enBuild(enSize, lv, enSeed);
+  h += `<h4 class="en-h">👥 Groupes hétérogènes <small>${enDom === 'Tous' ? 'tous domaines' : escHtml(enDom)}</small></h4><div class="en-mode">${[3, 4, 5].map(k => `<button class="en-chip${enSize === k ? ' on' : ''}" data-en="size" data-v="${k}">Groupes de ${k}</button>`).join('')}<span class="en-sp"></span><button class="en-chip" data-en="shuffle">🔀 Autre proposition</button><button class="en-chip keep" data-en="keepg">✓ Garder</button></div><div class="en-grid en-gr">${prop.map((g, i) => `<div class="en-card" style="--c:${['#4682B4', '#E8833A', '#2E9E8F', '#BA55D3', '#C2491D', '#5B6ABF', '#8D6E63', '#7CB342'][i % 8]}"><h3>Groupe ${i + 1} <small class="en-tg">niveau ${g.reduce((a, n) => a + lv[n], 0)}</small></h3><div class="en-pills">${g.map(n => `<span class="en-pill grp">${fn(n)}<small>${lv[n]}</small></span>`).join('')}</div></div>`).join('')}</div><div class="en-hint">Chaque groupe mélange des niveaux (répartition « en serpentin ») et évite les groupes déjà gardés.</div>`;
+  }
   if (enSec === 'eleves'){
   h += `<h4 class="en-h">🎯 Pistes de travail par élève</h4>`;
   if (!who.length) h += '<div class="empty-note">Aucune piste pour le moment.</div>';
@@ -7842,12 +7897,18 @@ function renderEntraide(content){
   const tdoms = Object.keys(tutors).filter(okD);
   if (enSec === 'tuteurs') h += `<div class="en-tut-all"><h4 class="en-h">🌟 Tuteurs possibles <small>(≥ ${EN_BRIQUES} validations dans ≥ ${EN_CHAP} notions d'un domaine)</small></h4><div class="en-strip">${tdoms.length ? tdoms.map(d => `<div class="en-sc" style="--c:${col(d)}"><b>${escHtml(d)}</b><div>${tutors[d].map(([s, c]) => `<span class="en-pill tut">${fn(s)} <small>${c}</small></span>`).join('')}</div></div>`).join('') : '<span class="en-none">Pas encore de tuteur.</span>'}</div></div>`;
   content.innerHTML = h;
+  content.querySelectorAll('details.en-fold').forEach(d => d.addEventListener('toggle', () => { enFold[d.dataset.f] = d.open; }));
   const sel = content.querySelector('#enStud'); if (sel) sel.addEventListener('change', () => { enStud = sel.value; renderAutonomie(); });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#autonomieContent [data-en]'); if (!b) return;
   if (b.dataset.en === 'dom') enDom = b.dataset.d;
   else if (b.dataset.en === 'sec') enSec = b.dataset.v;
+  else if (b.dataset.en === 'mode'){ enMode = b.dataset.v; enSeed++; }
+  else if (b.dataset.en === 'size'){ enSize = +b.dataset.v; enSeed++; }
+  else if (b.dataset.en === 'shuffle') enSeed++;
+  else if (b.dataset.en === 'keep'){ enKeep(enMode, enBuild(enMode, enLevels(enDom), enSeed)); enSeed++; }
+  else if (b.dataset.en === 'keepg'){ enKeep(enSize, enBuild(enSize, enLevels(enDom), enSeed)); enSeed++; }
   else if (b.dataset.en === 'per') enPer = parseInt(b.dataset.v, 10) || 0;
   renderAutonomie();
 });
@@ -10043,7 +10104,7 @@ function planOnOpen(){
 
   document.querySelectorAll('#autoSubtabs button').forEach(b => b.addEventListener('click', () => { autoView = b.dataset.v; renderAutonomie(); }));
   document.getElementById('autoProject').addEventListener('click', () => {
-    const titres = { entraide: 'Autonomie', binomes: 'Autonomie — Binômes', eleve: 'Autonomie — Par élève', ateliers: 'Autonomie — Ateliers' };
+    const titres = { entraide: { reprendre: 'À reprendre avec moi', binomes: 'Binômes d\'entraînement', groupes: 'Groupes hétérogènes', eleves: 'Pistes de travail', tuteurs: 'Tuteurs possibles' }[enSec] || 'Entraînement', binomes: 'Autonomie — Binômes', eleve: 'Autonomie — Par élève', ateliers: 'Autonomie — Ateliers' };
     projectElement(titres[autoView], [document.getElementById('autonomieContent')]);
   });
   document.getElementById('comportProject').addEventListener('click', () => {
