@@ -1511,7 +1511,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 12h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 12h45 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -3997,26 +3997,36 @@ function evStudentLink(td, name){
   td.style.cursor = 'pointer'; td.style.textDecoration = 'underline dotted'; td.title = 'Voir les validations de ' + name;
   td.addEventListener('click', () => evStudentOpen(name));
 }
-function evStudentOpen(name){
+function evStudentOpen(name, from, to){
   const old = document.getElementById('evStOverlay'); if (old) old.remove();
   const ov = document.createElement('div'); ov.id = 'evStOverlay';
   ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;';
+  from = from || ''; to = to || '';
+  const recs = loadEvalStore().filter(r => r.eleve === name && (!from || r.date >= from) && (!to || r.date <= to));
+  const tot = (disc, titre) => recs.filter(r => r.discipline === disc && r.titre === titre).reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
   let body = '', total = 0;
   EVAL_RUBRIQUES.forEach(key => {
     let cols = []; try{ cols = rubriqueColumns(key); }catch(e){}
-    const items = cols.map(c => ({ c, n: evalTotalFor(c.subjectKey, c.titre, name) })).filter(x => x.n > 0);
+    const items = cols.map(c => ({ c, n: tot(c.subjectKey, c.titre) })).filter(x => x.n > 0);
     if (!items.length) return;
     total += items.length;
     body += `<div style="margin:12px 0 4px;font-weight:700;">${escHtml(key)} <span style="color:var(--ink-soft);font-weight:400;font-size:.8rem;">· ${items.length}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;">` +
       items.map(x => { const st = counterStyle(x.n); return `<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:.82rem;background:#fff;">${escHtml(x.c.label)}<b style="min-width:24px;text-align:center;border-radius:999px;padding:1px 6px;background:${st.bg};color:${st.fg};">${x.n}</b></span>`; }).join('') + '</div>';
   });
-  if (!total) body = '<p class="empty-note">Aucune validation pour le moment.</p>';
+  if (!total) body = '<p class="empty-note">Aucune validation sur cette période.</p>';
+  const chip = (id, t) => `<button class="nl-chip" id="${id}">${t}</button>`;
   ov.innerHTML = `<div style="background:#fff;width:100%;max-width:640px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -4px 20px rgba(0,0,0,.25);">
-    <div style="display:flex;align-items:center;gap:8px;"><b style="font-size:1.1rem;flex:1;">${escHtml(name)} — validations</b><button id="evStFiche" class="missions-mini-chip" style="width:auto;padding:4px 10px;">Fiche élève ›</button><button id="evStX" style="border:0;background:none;font-size:1.2rem;cursor:pointer;" aria-label="Fermer">✕</button></div>${body}</div>`;
+    <div style="display:flex;align-items:center;gap:8px;"><b style="font-size:1.1rem;flex:1;">${escHtml(name)} — validations</b><button id="evStFiche" class="missions-mini-chip" style="width:auto;padding:4px 10px;">Fiche élève ›</button><button id="evStX" style="border:0;background:none;font-size:1.2rem;cursor:pointer;" aria-label="Fermer">✕</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px;">${chip('evStAll', 'Tout')}${chip('evStWeek', 'Cette semaine')}${chip('evStMonth', 'Ce mois')}<label style="font-size:.78rem;">du <input type="date" id="evStFrom" value="${from}"></label><label style="font-size:.78rem;">au <input type="date" id="evStTo" value="${to}"></label></div>${body}</div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   ov.querySelector('#evStX').addEventListener('click', close);
+  ov.querySelector('#evStAll').addEventListener('click', () => evStudentOpen(name));
+  ov.querySelector('#evStWeek').addEventListener('click', () => { const m = getMondayOfWeek(fmtDate(new Date())); const e = new Date(m + 'T12:00:00'); e.setDate(e.getDate() + 6); evStudentOpen(name, m, fmtDate(e)); });
+  ov.querySelector('#evStMonth').addEventListener('click', () => { const d = new Date(); const y = d.getFullYear(), m = d.getMonth(); evStudentOpen(name, fmtDate(new Date(y, m, 1, 12)), fmtDate(new Date(y, m + 1, 0, 12))); });
+  const dt = () => evStudentOpen(name, ov.querySelector('#evStFrom').value, ov.querySelector('#evStTo').value);
+  ov.querySelector('#evStFrom').addEventListener('change', dt); ov.querySelector('#evStTo').addEventListener('change', dt);
   ov.querySelector('#evStFiche').addEventListener('click', () => { close(); const t = document.querySelector('[data-tab="suivi"]'); if (t) t.click(); const sel = document.getElementById('suiviStudent'); sel.value = name; bilanDrill = null; renderSuivi(); window.scrollTo(0, 0); });
 }
 // ---------- Évaluations par rubrique (même logique que le livret du suivi individuel) ----------
