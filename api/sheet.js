@@ -44,6 +44,7 @@ const AUTO_TABS = {
   'Notes journal': ['ID', 'Date', 'Tâche', 'Note', 'Modifié le'],
   'Temps': ['ID', 'Date', 'Début', 'Étiquette', 'Minutes', 'Note', 'Semaine', 'Statut', 'Modifié le', 'Indication'],
   'Plans de classe': ['ID', 'Date', 'Période', 'Nom', 'Données'],
+  'Synthèse élève': ['Élève', 'Mis à jour', 'Infos et santé', 'Besoin d\'aide', 'Obstacles', 'Appuis', 'Actions à mettre en place', 'Observations', 'Validations', 'Comportement', 'Appréciations déjà écrites', 'Pistes de travail'],
   'Livret scolaire': ['Période', 'Élève', 'Genre', 'Domaine', 'Sous-domaine', 'Éléments travaillés', 'Niveau', 'Commentaire', 'Acquis', 'En cours', 'Envoyé le']
 };
 async function ensureTab(sheets, spreadsheetId, tab){
