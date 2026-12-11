@@ -446,6 +446,19 @@
   .livret-count{ display:flex; align-items:center; justify-content:center; gap:3px; }
   .livret-count button{ width:22px; height:24px; border:1px solid var(--ink-soft); border-radius:6px; background:white; font-size:0.9rem; line-height:1; padding:0; cursor:pointer; }
   .livret-num{ min-width:26px; height:24px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-weight:700; font-size:0.8rem; background:white; }
+  .en-bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0 12px; } .en-sp{ flex:1; } .en-chip{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font:inherit; font-size:.8rem; cursor:pointer; } .en-chip.on{ background:#2b2b2b; color:#fff; border-color:#2b2b2b; }
+  .en-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; } .en-card{ background:#fff; border-radius:18px; padding:14px; box-shadow:0 2px 10px rgba(0,0,0,.08); border-top:6px solid var(--c); } .en-card h3{ margin:0; font-size:.95rem; } .en-meta{ margin:4px 0 8px; } .en-dom{ font-size:.7rem; color:var(--ink-soft); }
+  .en-lbl{ font-size:.68rem; color:var(--ink-soft); margin:8px 0 4px; text-transform:uppercase; letter-spacing:.04em; } .en-badge{ font-size:.68rem; border-radius:999px; padding:3px 9px; color:#fff; text-transform:none; } .en-badge.l{ background:#4682B4; } .en-badge.m{ background:#E0B24E; color:#333; }
+  .en-pills{ display:flex; flex-wrap:wrap; gap:6px; } .en-pill{ border:2px solid transparent; border-radius:999px; padding:6px 12px; font:inherit; font-size:.8rem; cursor:pointer; background:#f1ece2; } .en-pill.zero{ background:#FDE0DE; color:#B3261E; } .en-pill.tried{ background:#E4E4E4; color:#555; } .en-pill.tut{ background:#DFF3E1; color:#1F6B2A; } .en-pill.tut small{ opacity:.7; } .en-pill.sel{ border-color:#2b2b2b; box-shadow:0 0 0 3px rgba(0,0,0,.08); } .en-pill.in{ border-color:#F5A524; box-shadow:0 0 0 3px #FFE9B8; }
+  .en-group{ margin-top:8px; font-size:.8rem; background:#FFF6DF; border-radius:10px; padding:8px 10px; } .en-x{ border:0; background:none; cursor:pointer; float:right; } .en-go{ margin-top:10px; width:100%; border:0; border-radius:12px; padding:10px; background:#2E7D32; color:#fff; font:inherit; font-weight:700; cursor:pointer; } .en-go[disabled]{ background:#cfcfcf; } .en-none{ font-size:.75rem; color:var(--ink-soft); }
+  .en-tut-all h4{ margin:20px 0 8px; font-size:.9rem; } .en-tut-all small{ color:var(--ink-soft); font-weight:400; } .en-strip{ display:flex; gap:10px; overflow:auto; padding-bottom:6px; } .en-sc{ flex:0 0 auto; background:#fff; border-radius:16px; padding:10px 12px; box-shadow:0 2px 8px rgba(0,0,0,.07); border-top:5px solid var(--c); } .en-sc .en-pill{ margin:3px 3px 0 0; cursor:default; }
+  .proj-overlay .en-tut,.proj-overlay .en-tut-all,.proj-overlay .en-go,.proj-overlay .en-bar{ display:none; } .proj-overlay .en-card{ font-size:1.2em; } .proj-overlay .en-pill{ cursor:default; }
+  #autoSubtabs, #apc > details:first-of-type{ display:none; }
+  .en-seg{ display:flex; gap:6px; position:sticky; top:0; z-index:6; background:var(--bg,#fbf8f2); padding:6px 0 8px; overflow-x:auto; } .en-sg{ flex:1 0 auto; display:flex; flex-direction:column; align-items:center; gap:1px; border:1px solid var(--line); background:#fff; border-radius:14px; padding:8px 12px; font:inherit; font-size:.74rem; cursor:pointer; position:relative; } .en-sg span{ font-size:1.15rem; } .en-sg b{ position:absolute; top:3px; right:7px; font-size:.62rem; background:#eee; border-radius:999px; padding:0 6px; } .en-sg.on{ background:#2b2b2b; color:#fff; border-color:#2b2b2b; } .en-sg.on b{ background:#F5A524; color:#fff; }
+  .proj-overlay .en-seg{ display:none; }
+  .en-h{ margin:12px 0 8px; font-size:.95rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .en-h small{ color:var(--ink-soft); font-weight:400; font-size:.7rem; } .en-per{ margin-left:auto; display:flex; gap:4px; } .en-chip.sm{ padding:4px 10px; font-size:.72rem; } .en-sel{ margin-left:auto; border:1px solid var(--line); border-radius:999px; padding:8px 12px; font:inherit; font-size:.8rem; background:#fff; }
+  .en-row{ display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:7px; } .en-badge.t{ background:#2E7D32; } .en-pill.me{ outline:2px solid #2b2b2b; } .en-line{ padding:6px 8px; border-radius:10px; background:#faf7f0; margin-top:5px; font-size:.85rem; } .en-line i{ font-style:normal; color:var(--ink-soft); margin:0 4px; } .en-line.me{ background:#FFE9B8; } .en-line small{ color:var(--ink-soft); }
+  .en-el h3{ font-size:.95rem; } .en-tg{ font-size:.62rem; color:#1F6B2A; font-weight:400; } .en-el.me{ box-shadow:0 0 0 3px #F5A524; } .en-p{ margin-top:7px; padding:6px 8px; border-left:4px solid var(--c,#999); background:#faf7f0; border-radius:0 8px 8px 0; display:flex; flex-direction:column; gap:1px; font-size:.82rem; } .en-p span{ font-size:.7rem; color:var(--ink-soft); } .en-p.r{ --c:#c62828; }
   .auto-subtabs{ display:flex; gap:4px; background:#f1efe9; padding:4px; border-radius:12px; width:fit-content; margin:8px 0; }
   .auto-subtabs button{ border:0; background:transparent; padding:7px 14px; border-radius:9px; font-family:Comfortaa,-apple-system,sans-serif; font-size:0.8rem; cursor:pointer; color:var(--ink-soft); }
   .auto-subtabs button.on{ background:white; color:#8a3d12; font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.12); }
@@ -1477,6 +1490,9 @@
   .pf-i{ position:relative; display:flex; flex-direction:column; align-items:center; width:62px; padding:6px 2px 4px; border:0; border-radius:14px; background:#F6F2E9; cursor:pointer; opacity:.55; transition:all .18s; } .pf-i .e{ font-size:1.5rem; line-height:1.2; } .pf-i .t{ font-size:.58rem; color:#6a5f4f; text-align:center; line-height:1.1; margin-top:2px; }
   .pf-i i{ position:absolute; top:5px; right:7px; width:9px; height:9px; border-radius:50%; background:transparent; transition:background .18s; } .pf-i:active{ transform:scale(.92); }
   .pf-i.v1{ opacity:1; background:#E7F7EC; } .pf-i.v1 i{ background:#38C172; } .pf-i.v2{ opacity:1; background:#FFEFD9; } .pf-i.v2 i{ background:#F6993F; }
+  .pf-compact .pf-i{ width:48px; padding:4px 2px 2px; border-radius:12px; } .pf-compact .pf-i .e{ font-size:1.15rem; } .pf-compact .pf-i .t{ font-size:.55rem; } .pf-none{ font-size:.75rem; color:#a0978a; } .pf-more{ margin-top:6px; } .pf-more summary{ font-size:.72rem; color:#8a7f6e; cursor:pointer; padding:4px 0; } .pf-more .pf-ic,.pf-more .pf-aide{ margin-top:6px; }
+  .pf-fold{ border-top:1px solid #efe7d8; padding:8px 0; } .pf-fold summary{ cursor:pointer; font-weight:700; font-size:.85rem; } .pf-fold summary em{ font-weight:400; font-style:normal; color:#8a7f6e; font-size:.74rem; margin-left:6px; } .pf-fold > *:not(summary){ margin-top:8px; }
+  .pf-sync{ margin-top:12px; border-top:1px solid #efe7d8; padding-top:10px; } .pf-syncb{ border:0; background:#2E7D32; color:#fff; border-radius:999px; padding:8px 14px; font:inherit; font-size:.78rem; margin:0 6px 6px 0; cursor:pointer; }
   .pf-hint{ font-size:.72rem; color:#a0978a; margin-top:6px; }
   .pf-aide{ display:flex; flex-wrap:wrap; gap:10px; } .pf-d{ display:flex; flex-direction:column; align-items:center; gap:3px; border:0; background:transparent; font-size:.68rem; color:#6a5f4f; cursor:pointer; } .pf-d span{ width:40px; height:40px; border-radius:50%; background:var(--dc); opacity:.28; border:2px solid transparent; transition:all .18s; } .pf-d.on span{ opacity:1; border-color:rgba(0,0,0,.25); box-shadow:0 2px 8px rgba(0,0,0,.2); transform:scale(1.08); } .pf-d.on{ font-weight:700; color:#222; }
   .pf-sec textarea{ width:100%; box-sizing:border-box; min-height:84px; border:1px solid #ece5d6; background:#FAF8F2; border-radius:16px; padding:12px 14px; font:1rem Comfortaa,-apple-system,sans-serif; resize:vertical; transition:border-color .15s, background .15s; } .pf-sec textarea:focus{ outline:none; border-color:#F5A524; background:#fff; }
@@ -1511,7 +1527,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Autonomie · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 12h45 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-11 22h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1813,7 +1829,7 @@
       <button class="navbtn" id="autoProject" style="width:auto; padding:6px 12px;">⛶ Projeter</button>
     </div>
     <div class="auto-subtabs" id="autoSubtabs">
-      <button data-v="binomes" class="on">Binômes</button><button data-v="eleve">Par élève</button><button data-v="ateliers">Ateliers</button>
+      <button data-v="entraide" class="on">Entraide</button><button data-v="binomes">Binômes</button><button data-v="eleve">Par élève</button><button data-v="ateliers">Ateliers</button>
     </div>
     <div id="autonomieContent"></div>
     <details style="margin-top:16px; border:1px solid var(--line); border-radius:10px; background:white;">
@@ -7691,7 +7707,7 @@ function projectElement(title, sourceEls){
 }
 
 // ---------- Autonomie : ce que chacun travaille en premier, avec quel camarade ----------
-let autoView = 'binomes';
+let autoView = 'entraide';
 function computeAutonomiePlan(){
   const comps = computeBilanClasse().filter(c => !c.noPiste).map(c => {
     const max = Math.max.apply(null, STUDENTS.map(n => c.totals[n]));
@@ -7738,6 +7754,104 @@ function computeAutonomiePlan(){
   return { comps, plan, units };
 }
 
+// ---------- Entraide : à reprendre (2ᵉ leçon / 2ᵉ modelage) + tuteurs possibles ----------
+const EN_BRIQUES = 7, EN_CHAP = 3; // tuteur : ≥ 7 validations dans ≥ 3 notions d'un même domaine
+const EN_GKEY = 'cahier_de_classe_entraide_groupes_v1';
+const EN_COL = { Lecture: '#4682B4', Graphie: '#BA55D3', Maths: '#E8833A', EDL: '#2E9E8F', Dictée: '#C2491D', 'Calcul mental': '#5B6ABF', Problèmes: '#8D6E63' };
+let enDom = 'Tous', enPer = 7, enStud = '', enSec = 'reprendre';
+function enGroups(){ try{ return JSON.parse(localStorage.getItem(EN_GKEY) || '{}'); }catch(e){ return {}; } }
+function enSaveGroups(g){ try{ localStorage.setItem(EN_GKEY, JSON.stringify(g)); }catch(e){} }
+function computeEntraide(){
+  const store = loadEvalStore().filter(r => STUDENTS.includes(r.eleve));
+  const today = fmtDate(new Date());
+  let from = ''; if (enPer){ const d = new Date(); d.setDate(d.getDate() - enPer); from = fmtDate(d); }
+  const notions = {}, tot = {};
+  store.forEach(r => {
+    const n = parseInt(r.score, 10) || 0, k = r.discipline + '||' + r.titre;
+    tot[k] = tot[k] || {}; tot[k][r.eleve] = (tot[k][r.eleve] || 0) + n;
+    if (r.date > today || (from && r.date < from)) return;
+    if (!n && !r.tried) return;
+    const o = notions[k] = notions[k] || { disc: r.discipline, titre: r.titre, domaine: r.domaine || '', last: '', tried: new Set() };
+    if (r.date > o.last) o.last = r.date;
+    if (r.tried && !n) o.tried.add(r.eleve);
+  });
+  const reprendre = Object.entries(notions).map(([k, o]) => {
+    const zero = STUDENTS.filter(s => !((tot[k] || {})[s] > 0) && !o.tried.has(s));
+    const tried = STUDENTS.filter(s => !((tot[k] || {})[s] > 0) && o.tried.has(s));
+    return Object.assign({}, o, { key: k, zero, tried });
+  }).filter(o => o.zero.length || o.tried.length).sort((a, b) => b.last.localeCompare(a.last));
+  const tut = {};
+  Object.entries(tot).forEach(([k, byS]) => { const disc = k.split('||')[0]; Object.entries(byS).forEach(([s, n]) => { if (n >= EN_BRIQUES){ tut[disc] = tut[disc] || {}; tut[disc][s] = (tut[disc][s] || 0) + 1; } }); });
+  const tutors = {};
+  Object.entries(tut).forEach(([d, m]) => { const l = Object.entries(m).filter(([, c]) => c >= EN_CHAP).sort((a, b) => b[1] - a[1]); if (l.length) tutors[d] = l; });
+  return { reprendre, tutors };
+}
+function renderEntraide(content){
+  const { reprendre, tutors } = computeEntraide();
+  let P = { comps: [], plan: {}, units: [] }; try{ P = computeAutonomiePlan(); }catch(e){}
+  const doms = Array.from(new Set(reprendre.map(o => o.disc).concat(Object.keys(tutors)).concat(P.comps.map(c => c.discipline))));
+  if (enDom !== 'Tous' && !doms.includes(enDom)) enDom = 'Tous';
+  if (enStud && !STUDENTS.includes(enStud)) enStud = '';
+  const col = d => EN_COL[d] || '#7a7a7a', fn = n => escHtml(n.split(' ')[0]);
+  const okD = d => enDom === 'Tous' || d === enDom, okS = arr => !enStud || arr.includes(enStud);
+  const isTut = (d, s) => (tutors[d] || []).some(([n]) => n === s);
+  const tutDoms = s => Object.keys(tutors).filter(d => isTut(d, s));
+  // --- barre
+  const rl0 = reprendre.filter(o => okD(o.disc) && okS(o.zero.concat(o.tried)));
+  const ngroups = new Set(P.units.filter(u => u.comp && okD(u.comp.discipline) && okS([u.a, u.b].filter(Boolean))).map(u => u.comp.label)).size;
+  const nel = (enStud ? [enStud] : STUDENTS).filter(n => (P.plan[n] || []).some(p => okD(p.comp.discipline)) || rl0.some(o => o.zero.includes(n) || o.tried.includes(n))).length;
+  const ntut = Object.keys(tutors).filter(okD).reduce((n, d) => n + tutors[d].length, 0);
+  let h = `<div class="en-seg">${[['reprendre', '🔁', 'À reprendre', rl0.length], ['ateliers', '🧩', 'Ateliers', ngroups], ['eleves', '🎯', 'Par élève', nel], ['tuteurs', '🌟', 'Tuteurs', ntut]].map(([k, ic, t, n]) => `<button class="en-sg${enSec === k ? ' on' : ''}" data-en="sec" data-v="${k}"><span>${ic}</span>${t}<b>${n}</b></button>`).join('')}</div>`;
+  h += `<div class="en-bar">${['Tous'].concat(doms).map(d => `<button class="en-chip${d === enDom ? ' on' : ''}" data-en="dom" data-d="${escHtml(d)}">${escHtml(d)}</button>`).join('')}<select class="en-sel" id="enStud"><option value="">Tous les élèves</option>${STUDENTS.map(n => `<option value="${escHtml(n)}"${n === enStud ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}</select></div>`;
+  // --- 1. À reprendre
+  const rl = reprendre.filter(o => okD(o.disc) && okS(o.zero.concat(o.tried)));
+  if (enSec === 'reprendre'){
+  h += `<h4 class="en-h">🔁 À reprendre avec moi <span class="en-per">${[[7, '7 j'], [15, '15 j'], [0, 'Tout']].map(([v, t]) => `<button class="en-chip sm${enPer === v ? ' on' : ''}" data-en="per" data-v="${v}">${t}</button>`).join('')}</span></h4>`;
+  if (!rl.length) h += '<div class="empty-note">Rien à reprendre sur cette période. 🎉</div>';
+  h += '<div class="en-grid">' + rl.map(o => {
+    const tl = (tutors[o.disc] || []).map(([n]) => n).filter(n => !o.zero.includes(n) && !o.tried.includes(n)).slice(0, 5);
+    const pl = (arr, c) => arr.map(n => `<span class="en-pill ${c}${n === enStud ? ' me' : ''}">${fn(n)}</span>`).join('');
+    return `<div class="en-card" style="--c:${col(o.disc)}"><h3>${escHtml(o.titre)}</h3><div class="en-dom">${escHtml(o.disc)} · ${new Date(o.last + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'numeric' })}</div>
+      ${o.zero.length ? `<div class="en-row"><span class="en-badge l">2ᵉ leçon</span>${pl(o.zero, 'zero')}</div>` : ''}${o.tried.length ? `<div class="en-row"><span class="en-badge m">2ᵉ modelage</span>${pl(o.tried, 'tried')}</div>` : ''}
+      ${tl.length ? `<div class="en-row"><span class="en-badge t">🌟 peuvent aider</span>${pl(tl, 'tut')}</div>` : ''}</div>`;
+  }).join('') + '</div>';
+  }
+  // --- 2. Ateliers d'autonomie
+  const groups = {};
+  P.units.forEach(u => { if (!u.comp || !okD(u.comp.discipline) || !okS([u.a, u.b].filter(Boolean))) return; (groups[u.comp.label] = groups[u.comp.label] || { d: u.comp.discipline, us: [] }).us.push(u); });
+  const gk = Object.keys(groups).sort();
+  if (enSec === 'ateliers'){
+  h += `<h4 class="en-h">🧩 Ateliers d'autonomie</h4>`;
+  if (!gk.length) h += '<div class="empty-note">Pas encore assez de validations pour proposer des binômes.</div>';
+  h += '<div class="en-grid">' + gk.map(k => { const g = groups[k]; const nm = (n, d) => `${fn(n)}${isTut(d, n) ? ' 🌟' : ''}`;
+    return `<div class="en-card" style="--c:${col(g.d)}"><h3>${escHtml(k)}</h3><div class="en-dom">${escHtml(g.d)}</div><div class="en-lines">${g.us.map(u => `<div class="en-line${u.a === enStud || u.b === enStud ? ' me' : ''}">${u.b ? `${nm(u.a, g.d)} <i>＋</i> ${nm(u.b, g.d)}` : `${nm(u.a, g.d)} <small>${u.type === 'indiv' ? 'seul(e)' : 'au choix'}</small>`}</div>`).join('')}</div></div>`; }).join('') + '</div>';
+  }
+  // --- 3. Pistes de travail par élève
+  const who = (enStud ? [enStud] : STUDENTS).filter(n => (P.plan[n] || []).some(p => okD(p.comp.discipline)) || rl.some(o => o.zero.includes(n) || o.tried.includes(n)));
+  if (enSec === 'eleves'){
+  h += `<h4 class="en-h">🎯 Pistes de travail par élève</h4>`;
+  if (!who.length) h += '<div class="empty-note">Aucune piste pour le moment.</div>';
+  h += '<div class="en-grid en-pistes">' + who.map(n => {
+    const pistes = (P.plan[n] || []).filter(p => okD(p.comp.discipline)), rep = rl.filter(o => o.zero.includes(n) || o.tried.includes(n));
+    return `<div class="en-card en-el${n === enStud ? ' me' : ''}"><h3>${escHtml(n)}${tutDoms(n).length ? ` <small class="en-tg">🌟 tuteur : ${tutDoms(n).map(escHtml).join(', ')}</small>` : ''}</h3>
+      ${rep.map(o => `<div class="en-p r"><b>🔁 ${escHtml(o.titre)}</b><span>${o.tried.includes(n) ? '2ᵉ modelage' : '2ᵉ leçon'}</span></div>`).join('')}
+      ${pistes.map((p, i) => `<div class="en-p" style="--c:${col(p.comp.discipline)}"><b>${i + 1}. ${escHtml(p.comp.label)}</b><span>${p.total} validation(s) · max classe ${p.comp.max}${p.helpers.length ? ' · avec ' + p.helpers.slice(0, 3).map(fn).join(', ') : ''}</span></div>`).join('')}</div>`;
+  }).join('') + '</div>';
+  }
+  // --- 4. Tuteurs
+  const tdoms = Object.keys(tutors).filter(okD);
+  if (enSec === 'tuteurs') h += `<div class="en-tut-all"><h4 class="en-h">🌟 Tuteurs possibles <small>(≥ ${EN_BRIQUES} validations dans ≥ ${EN_CHAP} notions d'un domaine)</small></h4><div class="en-strip">${tdoms.length ? tdoms.map(d => `<div class="en-sc" style="--c:${col(d)}"><b>${escHtml(d)}</b><div>${tutors[d].map(([s, c]) => `<span class="en-pill tut">${fn(s)} <small>${c}</small></span>`).join('')}</div></div>`).join('') : '<span class="en-none">Pas encore de tuteur.</span>'}</div></div>`;
+  content.innerHTML = h;
+  const sel = content.querySelector('#enStud'); if (sel) sel.addEventListener('change', () => { enStud = sel.value; renderAutonomie(); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#autonomieContent [data-en]'); if (!b) return;
+  if (b.dataset.en === 'dom') enDom = b.dataset.d;
+  else if (b.dataset.en === 'sec') enSec = b.dataset.v;
+  else if (b.dataset.en === 'per') enPer = parseInt(b.dataset.v, 10) || 0;
+  renderAutonomie();
+});
+
 function renderAutonomie(){
   const content = document.getElementById('autonomieContent');
   const detail = document.getElementById('autonomieDetail');
@@ -7745,6 +7859,7 @@ function renderAutonomie(){
   content.innerHTML = ''; detail.innerHTML = '';
   document.getElementById('autoCount').textContent = `· ${STUDENTS.length} élèves`;
   document.querySelectorAll('#autoSubtabs button').forEach(b => b.classList.toggle('on', b.dataset.v === autoView));
+  if (autoView === 'entraide'){ renderEntraide(content); return; }
   const { comps, plan, units } = computeAutonomiePlan();
   if (comps.length === 0){
     const n = document.createElement('div'); n.className = 'empty-note';
@@ -9418,14 +9533,40 @@ const PF_DOMS = [['FRA', 'Français', '#BFDDF7'], ['MAT', 'Maths', '#F9D3E0'], [
 function pfData(){ const e = HUB.profil; return e && !e.deleted ? e.data : {}; }
 function pfGet(st){ const d = pfData(); return d[st] || { aide: {}, obs: '', app: '', act: '' }; }
 function pfSet(st, rec){ const d = Object.assign({}, pfData()); d[st] = rec; hubPut('profil', 'profil', 'Fiches élèves', d); }
+const pfOpenSet = new Set();
+// ---------- Synthèse élève → Google Sheet (pour demander l'appréciation à l'IA) ----------
+function pfSynthese(name){
+  const rec = pfGet(name), lists = hubOf('liste'), now = new Date().toLocaleDateString('fr-FR');
+  const infos = [];
+  lists.forEach(l => (l.data.cols || []).forEach(c => { const v = ((l.data.marks[name] || {})[c.id]) || 0; if (v) infos.push(`${c.n}${v === 2 ? ' (à surveiller)' : ''}`); }));
+  const aide = PF_DOMS.filter(d => rec.aide[d[0]]).map(d => d[1]).join(', ');
+  const obs = loadObsStore().filter(o => o.eleve === name).sort((a, b) => a.date.localeCompare(b.date)).map(o => `${o.date} : ${o.texte}`).join('\n');
+  const val = [];
+  EVAL_RUBRIQUES.forEach(key => { let cols = []; try{ cols = rubriqueColumns(key); }catch(e){} const it = cols.map(c => ({ c, n: evalTotalFor(c.subjectKey, c.titre, name) })).filter(x => x.n > 0); if (it.length) val.push(`${key} : ` + it.map(x => `${x.c.label} (${x.n})`).join(', ')); });
+  const d30 = new Date(); d30.setDate(d30.getDate() - 30); const lim = fmtDate(d30);
+  const cmp = loadComportStore().filter(r => r.eleve === name && r.date >= lim);
+  const rappels = cmp.reduce((n, r) => n + (r.quarters || []).filter(q => q > 0).length, 0);
+  const comport = cmp.length ? `30 derniers jours : ${rappels} rappel(s) sur ${cmp.length} jour(s) saisi(s)` : '';
+  const apps = loadAppreciations().filter(a => a.eleve === name && !a.deleted).map(a => `${a.periode || a.date} : ${a.texte}`).join('\n');
+  let pist = ''; try{ pist = (computeAutonomiePlan().plan[name] || []).map((p, i) => `${i + 1}. ${p.comp.label} (${p.total} validation(s))` + (p.helpers.length ? ' avec ' + p.helpers.slice(0, 3).join(', ') : '')).join('\n'); }catch(e){}
+  return [name, now, infos.join(', '), aide, rec.obs || '', rec.app || '', rec.act || '', obs, val.join('\n'), comport, apps, pist];
+}
+function pfSyncStudents(names){
+  names.forEach(n => debouncedSheetSaveRow('SYN|' + n, 'Synthèse élève', pfSynthese(n), [0]));
+  showToast(names.length > 1 ? 'Toute la classe envoyée vers « Synthèse élève »' : 'Synthèse envoyée vers « Synthèse élève »');
+}
+
 function buildProfilCard(student){
   const rec = pfGet(student), lists = hubOf('liste'), bd = clBdayData()[student] || '';
   const card = document.createElement('div'); card.className = 'pf-card';
   const born = bd ? new Date(bd + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   let h = `<div class="pf-head"><div class="pf-name">${escHtml(student)}</div><label class="pf-born">Né(e) le <input type="date" id="pfBorn" value="${bd}"><span>${escHtml(born) || 'Touche pour saisir'}</span></label></div>`;
-  h += `<div class="pf-sec"><h4>🩺 Infos et santé</h4>${lists.length ? lists.map(l => `<div class="pf-list">${lists.length > 1 ? `<small>${escHtml(l.name)}</small>` : ''}<div class="pf-ic">${l.data.cols.map(c => { const v = ((l.data.marks[student] || {})[c.id]) || 0; return `<button class="pf-i v${v}" data-pf="info" data-l="${l.id}" data-c="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span><i></i></button>`; }).join('')}</div></div>`).join('') : '<div class="cl-empty">Crée une liste « Infos et santé » dans l\'onglet Classe pour la voir ici.</div>'}<div class="pf-hint">Touche une icône : vert = oui, orange = à surveiller.</div></div>`;
-  h += `<div class="pf-sec"><h4>🆘 Besoin d'aide</h4><div class="pf-aide">${PF_DOMS.map(d => `<button class="pf-d${rec.aide[d[0]] ? ' on' : ''}" data-pf="aide" data-d="${d[0]}" style="--dc:${d[2]}"><span></span>${d[0]}</button>`).join('')}</div></div>`;
-  [['obs', '🧱 Obstacles'], ['app', '💪 Appuis'], ['act', '💡 Actions à mettre en place']].forEach(([k, t]) => { h += `<div class="pf-sec"><h4>${t}</h4><textarea data-pf="txt" data-k="${k}" placeholder="Saisissez ici…">${escHtml(rec[k] || '')}</textarea></div>`; });
+  h += `<div class="pf-sec"><h4>🩺 Infos et santé</h4>${lists.length ? lists.map(l => `<div class="pf-list">${lists.length > 1 ? `<small>${escHtml(l.name)}</small>` : ''}${(() => { const mk = (c, v) => `<button class="pf-i v${v}" data-pf="info" data-l="${l.id}" data-c="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span><i></i></button>`; const vv = c => ((l.data.marks[student] || {})[c.id]) || 0; const act = l.data.cols.filter(c => vv(c)); return `<div class="pf-ic pf-compact">${act.length ? act.map(c => mk(c, vv(c))).join('') : '<span class="pf-none">Rien à signaler</span>'}</div><details class="pf-more"${pfOpenSet.has('i' + l.id) ? ' open' : ''} data-k="i${l.id}"><summary>Voir / modifier tout (${l.data.cols.length})</summary><div class="pf-ic">${l.data.cols.map(c => mk(c, vv(c))).join('')}</div></details>`; })()}</div>`).join('') : '<div class="cl-empty">Crée une liste « Infos et santé » dans l\'onglet Classe pour la voir ici.</div>'}<div class="pf-hint">Touche une icône : vert = oui, orange = à surveiller.</div></div>`;
+  const fold = (k, title, summ, inner) => `<details class="pf-fold"${pfOpenSet.has(k) ? ' open' : ''} data-k="${k}"><summary>${title}${summ ? ` <em>${escHtml(summ)}</em>` : ''}</summary>${inner}</details>`;
+  const aideAct = PF_DOMS.filter(d => rec.aide[d[0]]).map(d => d[0]).join(', ');
+  h += fold('f-aide', '🆘 Besoin d\'aide', aideAct, `<div class="pf-aide">${PF_DOMS.map(d => `<button class="pf-d${rec.aide[d[0]] ? ' on' : ''}" data-pf="aide" data-d="${d[0]}" style="--dc:${d[2]}"><span></span>${d[0]}</button>`).join('')}</div>`);
+  [['obs', '🧱 Obstacles'], ['app', '💪 Appuis'], ['act', '💡 Actions à mettre en place']].forEach(([k, t]) => { const v = rec[k] || ''; h += fold('f-' + k, t, v ? v.replace(/\s+/g, ' ').slice(0, 46) + (v.length > 46 ? '…' : '') : '', `<textarea data-pf="txt" data-k="${k}" placeholder="Saisissez ici…">${escHtml(v)}</textarea>`); });
+  h += `<div class="pf-sync"><button class="pf-syncb" data-pf="sync1">📤 Copier cet élève dans le Google Sheet</button><button class="pf-syncb" data-pf="syncall">📤 Toute la classe</button><div class="pf-hint">Onglet « Synthèse élève » : infos, besoins, obstacles, appuis, actions, observations, validations, comportement — prêt à donner à l'IA pour l'appréciation.</div></div>`;
   card.innerHTML = h;
   card.addEventListener('click', e => {
     const b = e.target.closest('[data-pf]'); if (!b) return;
@@ -9433,12 +9574,15 @@ function buildProfilCard(student){
       const l = hubOf('liste').find(x => x.id === b.dataset.l); if (!l) return; const c = b.dataset.c;
       l.data.marks[student] = l.data.marks[student] || {}; const v = ((l.data.marks[student][c] || 0) + 1) % 3;
       if (v) l.data.marks[student][c] = v; else delete l.data.marks[student][c];
-      clListSave(l); b.className = 'pf-i v' + v;
+      clListSave(l); card.replaceWith(buildProfilCard(student));
+    } else if (b.dataset.pf === 'sync1'){ pfSyncStudents([student]);
+    } else if (b.dataset.pf === 'syncall'){ pfSyncStudents(STUDENTS.slice());
     } else if (b.dataset.pf === 'aide'){
       const r = pfGet(student), a = Object.assign({}, r.aide); if (a[b.dataset.d]) delete a[b.dataset.d]; else a[b.dataset.d] = 1;
-      pfSet(student, Object.assign({}, r, { aide: a })); b.classList.toggle('on');
+      pfSet(student, Object.assign({}, r, { aide: a })); card.replaceWith(buildProfilCard(student));
     }
   });
+  card.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.k){ d.open ? pfOpenSet.add(d.dataset.k) : pfOpenSet.delete(d.dataset.k); } }, true);
   card.addEventListener('input', e => { const t = e.target; if (t.dataset.pf === 'txt'){ const r = pfGet(student); r[t.dataset.k] = t.value; clearTimeout(t._pt); t._pt = setTimeout(() => pfSet(student, r), 600); } });
   card.addEventListener('change', e => { if (e.target.id === 'pfBorn'){ clBdaySet(student, e.target.value); const sp = card.querySelector('.pf-born span'); sp.textContent = e.target.value ? new Date(e.target.value + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Touche pour saisir'; } });
   return card;
@@ -9899,7 +10043,7 @@ function planOnOpen(){
 
   document.querySelectorAll('#autoSubtabs button').forEach(b => b.addEventListener('click', () => { autoView = b.dataset.v; renderAutonomie(); }));
   document.getElementById('autoProject').addEventListener('click', () => {
-    const titres = { binomes: 'Autonomie — Binômes', eleve: 'Autonomie — Par élève', ateliers: 'Autonomie — Ateliers' };
+    const titres = { entraide: 'Autonomie', binomes: 'Autonomie — Binômes', eleve: 'Autonomie — Par élève', ateliers: 'Autonomie — Ateliers' };
     projectElement(titres[autoView], [document.getElementById('autonomieContent')]);
   });
   document.getElementById('comportProject').addEventListener('click', () => {
