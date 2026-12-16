@@ -1539,7 +1539,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 17h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 17h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1673,7 +1673,7 @@ th{background:#F4EEDF;font-size:12px}
       <div class="small" id="brMsg" style="margin-top:6px"></div></div>
     <div id="plan"></div></div>
   <div class="card"><h2>5 · Applications liées (un lien selon la modalité travaillée)</h2>
-    <div class="small">Pour chaque application, colle l'adresse d'une page d'exemple et remplace les numéros par <b>{n}</b> (numéro de la notion) et <b>{ex}</b> (numéro de l'exercice : 0 pour le modelage, 1, 2, 3… pour les entraînements et évaluations). <b>{mod}</b> = lecon, modelage, entrainement, evaluation ou mission. Exemple : https://mon-appli.vercel.app/?chap={n}&amp;ex={ex}. Ensuite, choisis l'application de chaque domaine à l'étape 4 : un 🔗 apparaît dans la vue de la semaine.</div>
+    <div class="small">Pour chaque application, colle l'adresse d'une page d'exemple et remplace les numéros par <b>{c}</b> (code du chapitre), <b>{n}</b> (numéro de la notion) et <b>{ex}</b> (numéro de l'exercice : 0 pour le modelage, 1, 2, 3… pour les entraînements et évaluations). <b>{mod}</b> = lecon, modelage, entrainement, evaluation ou mission. <b>{c}</b> = le code du chapitre (colonne « Code » de l'étape 3, ex. 0.1, 1.1, A) et à défaut le numéro de la notion. Exemple (Calcul mental) : …/#m=eleve&amp;c={c}&amp;v=les&amp;f={ex}. Ensuite, choisis l'application de chaque domaine à l'étape 4 : un 🔗 apparaît dans la vue de la semaine.</div>
     <div id="apps"></div><button id="addApp">＋ Application</button></div>
   <div class="card small">Tout est enregistré sur cet appareil. <button id="reset">Remettre l'exemple</button></div>
 </section>
@@ -1696,9 +1696,9 @@ function demo(){return{start:'2026-12-14',days:[1,2,4,5],
   {name:'Lecture',notions:'Lecture | Son [a]\nLecture | Son [i]\nLecture | Son [o]\nLecture | Son [u]\nLecture | Son [é]\nLecture | Son [r]\nLecture | Son [l]\nLecture | Son [ch]\nDictée | Dictée de syllabes a-i-o\nDictée | Dictée de mots a-i-o-u\nDictée | Dictée de syllabes é-r-l\nDictée | Dictée de mots é-r-l'}],
  apps:defaultApps(),over:{},plan:{'Maths|Nombres':{lesson:4,eval:[5],support:'Livret nombres et calcul'},'Maths|Calcul mental':{lesson:1,eval:[5],support:'Livret calcul mental'},'Maths|Problèmes':{lesson:2,eval:[5],support:'Livret problèmes'},
   'EDL|Étude de la langue':{lesson:5,eval:[1],support:'Livret évaluation EDL'},'Lecture|Lecture':{lesson:2,eval:[2],support:'Livret évaluation lecture'},'Lecture|Dictée':{lesson:4,eval:[4],support:'Cahier de dictée'}}}}
-let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};if(!C.apps)C.apps=defaultApps();C.progs.forEach(migr)}
+let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};if(!C.apps)C.apps=defaultApps();C.apps.forEach(a=>{if(a.name==='Calcul mental'&&(a.exo==='https://calcul-mental-xi.vercel.app/'||!a.exo)){a.lecon='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les';a.exo='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f={ex}'}});C.progs.forEach(migr)}
 const PRESET_DOM=['Nombres','Calcul mental','Problèmes','Mesure','Géométrie','Étude de la langue','Lecture','Compréhension','Dictée','Écriture','Rédaction','Questionner le monde'];
-function defaultApps(){return[{name:'Calcul mental',lecon:'https://calcul-mental-xi.vercel.app/',exo:'https://calcul-mental-xi.vercel.app/'},{name:'EDL',lecon:'',exo:''},{name:'Problèmes',lecon:'',exo:''},{name:'Encodage (lecture)',lecon:'',exo:''},{name:'Questionner le monde',lecon:'',exo:''},{name:'Art',lecon:'',exo:''}]}
+function defaultApps(){return[{name:'Calcul mental',lecon:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les',exo:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f={ex}'},{name:'EDL',lecon:'',exo:''},{name:'Problèmes',lecon:'',exo:''},{name:'Encodage (lecture)',lecon:'',exo:''},{name:'Questionner le monde',lecon:'',exo:''},{name:'Art',lecon:'',exo:''}]}
 const APP_BY_DOM={'calcul mental':'Calcul mental','étude de la langue':'EDL','problèmes':'Problèmes','lecture':'Encodage (lecture)','questionner le monde':'Questionner le monde','art':'Art'};
 function migr(p){if(!p.rows){p.rows=(p.notions||'').split('\n').filter(l=>l.trim()).map(l=>{const i=l.indexOf('|');return i>=0?{d:l.slice(0,i).trim()||p.name,n:l.slice(i+1).trim()}:{d:p.name,n:l.trim()}})}
   if(!p.domains)p.domains=[];p.rows.forEach(r=>{if(r.d&&!p.domains.includes(r.d))p.domains.push(r.d)});if(!p.domains.length)p.domains.push(p.name)}function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
@@ -1707,7 +1707,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const iso=d=>d.toISOString().slice(0,10),pd=s=>new Date(s+'T00:00:00Z'),wd=s=>pd(s).getUTCDay();
 function addDays(s,n){const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
 function mondayOf(s){const w=wd(s);return addDays(s,-((w+6)%7))}
-function pistes(){const out=[],seen={};C.progs.forEach(p=>{p.rows.forEach(r=>{if(!r.n.trim())return;const d=r.d||p.name,key=p.name+'|'+d;if(!seen[key]){seen[key]={key,prog:p.name,dom:d,notions:[]};out.push(seen[key])}seen[key].notions.push(r.n.trim())})});return out}
+function pistes(){const out=[],seen={};C.progs.forEach(p=>{p.rows.forEach(r=>{if(!r.n.trim())return;const d=r.d||p.name,key=p.name+'|'+d;if(!seen[key]){seen[key]={key,prog:p.name,dom:d,notions:[],codes:[]};out.push(seen[key])}seen[key].notions.push(r.n.trim());seen[key].codes.push((r.c||'').trim())})});return out}
 function plan(k){if(!C.plan[k])C.plan[k]={lessonDays:[1],eval:[5],support:''};const p=C.plan[k];if(!p.lessonDays)p.lessonDays=[p.lesson||1];if(p.app===undefined)p.app=APP_BY_DOM[k.split('|').pop().toLowerCase()]||'';return p}
 function nominalDays(){const vac=C.vac.split('\n').map(l=>l.trim().split(/\s+/)).filter(a=>a.length>=2);const out=[];
   for(let i=0;i<420;i++){const d=addDays(C.start,i);if(!C.days.includes(wd(d)))continue;if(vac.some(v=>d>=v[0]&&d<=v[1]))continue;out.push(d)}return out}
@@ -1723,17 +1723,17 @@ function bricks(){const sd=schoolDays(),nom=nominalDays(),idx={};sd.forEach((d,i
     P.notions.forEach((n,k)=>{const ld=lessons[k];if(!ld)return;const li=idx[ld];
       toks.forEach((tk,j)=>{if(!tk.t)return;let di=li+j;if(di>=sd.length)return;let date=sd[di];
         if(tk.t==='V'&&pl.eval.length){let q=di;while(q<sd.length&&!pl.eval.includes(wd(sd[q])))q++;if(q>=sd.length)return;date=sd[q]}
-        out.push({date,t:tk.t,l:tk.l,P,k,n,pl,due:sd[di]})})})});
+        out.push({date,t:tk.t,l:tk.l,P,k,n,pl,due:sd[di],code:P.codes[k]||''})})})});
   const spread=Object.keys(C.over).filter(d=>C.over[d].mode==='spread');
   spread.forEach(d=>{const nx=sd.filter(x=>x>d),ov=C.over[d];if(!nx.length)return;
     const Es=out.filter(b=>b.date===d&&b.t==='E').sort((a,b)=>(a.l||'')<(b.l||'')?-1:1);
     Es.forEach((b,i)=>{b.from=d;b.date=nx[i%Math.min(3,nx.length)];b.slot=ov.slot});
     out.filter(b=>b.date===d&&b.t!=='E').forEach(b=>{b.from=d;b.date=nx[0]})});
   return out}
-function brickUrl(b){const app=(C.apps||[]).find(a=>a.name===b.pl.app);if(!app)return '';let tpl=b.t==='L'?app.lecon:app.exo;if(!tpl)return '';
+function brickUrl(b){const app=(C.apps||[]).find(a=>a.name===b.pl.app);if(!app)return '';let tpl=(b.t==='L'||b.t==='R')?app.lecon:app.exo;if(!tpl)return '';
   const en=(b.l||'').replace(/\D/g,'');const ex=b.t==='M'?'0':(b.t==='E'||b.t==='V')?en:(b.t==='R'?'mission':'');
   const mod={L:'lecon',M:'modelage',E:'entrainement',V:'evaluation',R:'mission'}[b.t];
-  return tpl.replace(/\{n\}/g,b.k+1).replace(/\{ex\}/g,ex).replace(/\{mod\}/g,mod)}
+  return tpl.replace(/\{c\}/g,encodeURIComponent(b.code||(b.k+1))).replace(/\{n\}/g,b.k+1).replace(/\{ex\}/g,ex).replace(/\{mod\}/g,mod)}
 function lnk(b){const u=brickUrl(b);return u?` <a href="${esc(u)}" target="_blank" rel="noopener" title="Ouvrir ${esc(b.pl.app)}" style="text-decoration:none">🔗</a>`:''}
 function tag(b){return lnk(b)+(b.from?` <span class="small">↪ de ${WD[wd(b.from)].toLowerCase()}${b.slot?' · '+(b.slot==='matin'?'matin':'après-midi'):''}</span>`:'')}
 function label(b){return `n°${b.k+1} ${b.n}`}
@@ -1767,12 +1767,12 @@ function renderSet(){_wk=null;
   $('#cdays').innerHTML=[1,2,3,4,5,6].map(w=>`<label class="dc"><span>${DL[w]}</span><input type="checkbox" data-wd="${w}" ${C.days.includes(w)?'checked':''}></label>`).join('');
   $('#progs').innerHTML=C.progs.map((p,i)=>{const used=d=>p.rows.some(r=>r.d===d);
     return `<div class="card" style="background:#fafbf8"><div class="row"><b>Matière :</b><input type="text" value="${esc(p.name)}" data-pn="${i}"><button data-dp="${i}">🗑 supprimer la matière</button></div>
-    <div class="row" style="margin:6px 0"><span class="small">Domaines :</span>${p.domains.map(d=>`<span style="background:#eef2ea;border-radius:12px;padding:2px 8px">${esc(d)}${used(d)?'':` <a href="#" data-dd="${i}|${esc(d)}" style="text-decoration:none">×</a>`}</span>`).join('')}
+    <div class="row" style="margin:6px 0"><span class="small">Domaines :</span>${p.domains.map(d=>`<span style="background:#F4EEDF;border-radius:12px;padding:2px 8px">${esc(d)} ▸ <select data-pa="${esc(p.name+'|'+d)}" title="Application liée à ce domaine" style="font-size:11px"><option value="">application…</option>${C.apps.map(a=>`<option ${plan(p.name+'|'+d).app===a.name?'selected':''}>${esc(a.name)}</option>`).join('')}</select>${used(d)?'':` <a href="#" data-dd="${i}|${esc(d)}" style="text-decoration:none">×</a>`}</span>`).join('')}
       <select data-ap="${i}"><option value="">＋ ajouter un domaine…</option>${PRESET_DOM.filter(d=>!p.domains.includes(d)).map(d=>`<option>${esc(d)}</option>`).join('')}<option value="__new">Autre (je l'écris)…</option></select>
       <input type="text" data-an="${i}" placeholder="Nouveau domaine" style="display:none"><button data-anb="${i}" style="display:none">Ajouter</button></div>
-    <table><tr><th style="width:34px"></th><th style="width:30%">Domaine</th><th>Notion</th><th style="width:44px"></th></tr>${p.rows.map((r,j)=>`<tr data-row="${i},${j}"><td class="grab" data-grab="${i},${j}" title="Glisser pour déplacer">⠿</td><td><select data-rd="${i},${j}">${p.domains.map(d=>`<option ${r.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td><td><input type="text" data-rn="${i},${j}" value="${esc(r.n)}" style="width:100%"></td><td><button data-rx="${i},${j}">×</button></td></tr>`).join('')}</table>
+    <table><tr><th style="width:34px"></th><th style="width:26%">Domaine</th><th style="width:90px" title="Le chapitre tel qu'il s'appelle dans l'application (1.1, A, B…)">Code</th><th>Notion</th><th style="width:44px"></th></tr>${p.rows.map((r,j)=>`<tr data-row="${i},${j}"><td class="grab" data-grab="${i},${j}" title="Glisser pour déplacer">⠿</td><td><select data-rd="${i},${j}">${p.domains.map(d=>`<option ${r.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td><td><input type="text" data-rc="${i},${j}" value="${esc(r.c||'')}" style="width:80px" placeholder="1.1"></td><td><input type="text" data-rn="${i},${j}" value="${esc(r.n)}" style="width:100%"></td><td><button data-rx="${i},${j}">×</button></td></tr>`).join('')}</table>
     <div class="row" style="margin-top:6px"><button data-ar="${i}">＋ Notion</button><button data-sortd="${i}" title="Regroupe les lignes domaine par domaine, dans l'ordre des domaines ci-dessus">⇅ Regrouper par domaine</button>
-      <details><summary class="small" style="cursor:pointer">Coller depuis un tableur (2 colonnes : domaine, notion)</summary><textarea data-imp="${i}" style="min-height:60px"></textarea><button data-impb="${i}">Importer ces lignes</button></details></div></div>`}).join('');
+      <details><summary class="small" style="cursor:pointer">Coller depuis un tableur (colonnes : domaine, notion, code du chapitre)</summary><textarea data-imp="${i}" style="min-height:60px"></textarea><button data-impb="${i}">Importer ces lignes</button></details></div></div>`}).join('');
   $('#apps').innerHTML='<table><tr><th>Application</th><th>Lien de la leçon</th><th>Lien des exercices (modelage, entraînements, évaluations)</th><th></th></tr>'+C.apps.map((a,i)=>`<tr><td><input type="text" data-apn="${i}" value="${esc(a.name)}"></td><td><input type="text" data-apl="${i}" value="${esc(a.lecon)}" style="width:100%" placeholder="https://…{n}"></td><td><input type="text" data-ape="${i}" value="${esc(a.exo)}" style="width:100%" placeholder="https://…{n}…{ex}"></td><td><button data-apd="${i}">×</button></td></tr>`).join('')+'</table>';
   const P=pistes();
   const maxN=Math.max(1,...P.map(x=>x.notions.length));
@@ -1796,6 +1796,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.apn!==undefined){C.apps[+t.dataset.apn].name=t.value}
   else if(t.dataset.apl!==undefined){C.apps[+t.dataset.apl].lecon=t.value}
   else if(t.dataset.ape!==undefined){C.apps[+t.dataset.ape].exo=t.value}
+  else if(t.dataset.rc){const[a,b]=t.dataset.rc.split(',');C.progs[+a].rows[+b].c=t.value}
   else if(t.dataset.rn){const[a,b]=t.dataset.rn.split(',');C.progs[+a].rows[+b].n=t.value}
   else if(t.dataset.ovn!==undefined){C.over[t.dataset.ovn].note=t.value}
   else return;save();if(t.dataset.pn!==undefined){clearTimeout(window._t);window._t=setTimeout(renderSet,900)}});
@@ -1821,7 +1822,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.ar!==undefined){const p=C.progs[+t.dataset.ar],l=p.rows[p.rows.length-1];p.rows.push({d:l?l.d:p.domains[0],n:''});save();renderSet();return}
   if(t.dataset.anb!==undefined){const i=+t.dataset.anb,v=document.querySelector(`[data-an="${i}"]`).value.trim();if(v&&!C.progs[i].domains.includes(v))C.progs[i].domains.push(v);save();renderSet();return}
   if(t.dataset.impb!==undefined){const p=C.progs[+t.dataset.impb],txt=document.querySelector(`[data-imp="${t.dataset.impb}"]`).value;
-    txt.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const c=l.split('\t');let d,n;if(c.length>=2){d=c[0].trim();n=c.slice(1).join(' ').trim()}else{d=p.domains[0];n=l.trim()}if(!n)return;if(d&&!p.domains.includes(d))p.domains.push(d);p.rows.push({d:d||p.domains[0],n})});save();renderSet();return}
+    txt.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const c=l.split('\t');let d,n;if(c.length>=2){d=c[0].trim();n=c.slice(1).join(' ').trim()}else{d=p.domains[0];n=l.trim()}if(!n)return;if(d&&!p.domains.includes(d))p.domains.push(d);p.rows.push({d:d||p.domains[0],n,c:(c[2]||'').trim()})});save();renderSet();return}
   if(t.dataset.t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));$('#week').classList.toggle('hide',t.dataset.t!=='week');$('#set').classList.toggle('hide',t.dataset.t!=='set');if(t.dataset.t==='week')renderWeek();else renderSet()}
   if(t.dataset.dp!==undefined){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Confirmer ?';setTimeout(()=>{t.textContent='🗑';delete t.dataset.arm},2000);return}C.progs.splice(+t.dataset.dp,1);save();renderSet()}});
 $('#addApp').onclick=()=>{C.apps.push({name:'Nouvelle application',lecon:'',exo:''});save();renderSet()};
