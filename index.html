@@ -1539,7 +1539,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 17h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 18h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1661,6 +1661,13 @@ th{background:#F4EEDF;font-size:12px}
     <textarea id="rhy" style="min-height:60px"></textarea>
     <div class="row" style="margin-top:6px"><textarea id="rhyPaste" style="min-height:40px" placeholder="Ou colle ici une ligne de ta grille (L  M  E1  E2  E1 …)"></textarea><button id="rhyConv">↧ Convertir</button></div></div>
   <div class="card"><h2>3 · Progressions (une par matière) — une notion par ligne : domaine (menu) + notion</h2>
+    <div style="background:#FFF8E8;border:1px solid #E8D9A8;border-radius:12px;padding:10px;margin-bottom:10px">
+      <b>📄 Entrer les notions et leurs liens par un fichier CSV</b>
+      <div class="small" style="margin:4px 0">Une ligne par notion, colonnes : <b>matière ; domaine ; code ; notion ; leçon ; ex0 ; ex1 ; ex2 … ex9 ; mission</b>. « leçon » = lien de la leçon, « ex0 » = lien du modelage (exercice 0), « ex1 »… = liens des exercices (les évaluations E1, E2… ouvrent les mêmes). Tu peux les écrire dans Google Sheets ou Excel, copier les cellules et les coller ici (ou charger un fichier .csv). Les cases de liens peuvent rester vides.</div>
+      <div class="row"><button id="csvModel">Voir le modèle</button><button id="csvExport">Exporter mes notions en CSV</button><input type="file" id="csvFile" accept=".csv,.tsv,.txt"></div>
+      <textarea id="csvText" style="min-height:90px;margin-top:6px" placeholder="Colle ici ton CSV (avec ou sans ligne de titres)…"></textarea>
+      <div class="row"><label class="small"><input type="checkbox" id="csvRep" checked> remplacer les notions des matières présentes dans le CSV</label><button class="pri" id="csvGo">Importer le CSV</button><button id="csvDl">⬇ Télécharger le texte ci-dessus</button></div>
+      <div class="small" id="csvMsg"></div></div>
     <div id="progs"></div><button id="addProg">＋ Progression</button></div>
   <div class="card"><h2>4 · Programmation : combien de notions par semaine, quels jours, quand ça se termine</h2>
     <div class="small">Leçon : jour où démarre chaque nouvelle notion. Évaluation : jour(s) de la semaine qui reprennent toutes les évaluations du domaine, avec <b>un seul support</b>.</div>
@@ -1707,7 +1714,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const iso=d=>d.toISOString().slice(0,10),pd=s=>new Date(s+'T00:00:00Z'),wd=s=>pd(s).getUTCDay();
 function addDays(s,n){const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
 function mondayOf(s){const w=wd(s);return addDays(s,-((w+6)%7))}
-function pistes(){const out=[],seen={};C.progs.forEach(p=>{p.rows.forEach(r=>{if(!r.n.trim())return;const d=r.d||p.name,key=p.name+'|'+d;if(!seen[key]){seen[key]={key,prog:p.name,dom:d,notions:[],codes:[]};out.push(seen[key])}seen[key].notions.push(r.n.trim());seen[key].codes.push((r.c||'').trim())})});return out}
+function pistes(){const out=[],seen={};C.progs.forEach(p=>{p.rows.forEach(r=>{if(!r.n.trim())return;const d=r.d||p.name,key=p.name+'|'+d;if(!seen[key]){seen[key]={key,prog:p.name,dom:d,notions:[],codes:[],links:[]};out.push(seen[key])}seen[key].notions.push(r.n.trim());seen[key].codes.push((r.c||'').trim());seen[key].links.push(r.k||{})})});return out}
 function plan(k){if(!C.plan[k])C.plan[k]={lessonDays:[1],eval:[5],support:''};const p=C.plan[k];if(!p.lessonDays)p.lessonDays=[p.lesson||1];if(p.app===undefined)p.app=APP_BY_DOM[k.split('|').pop().toLowerCase()]||'';return p}
 function nominalDays(){const vac=C.vac.split('\n').map(l=>l.trim().split(/\s+/)).filter(a=>a.length>=2);const out=[];
   for(let i=0;i<420;i++){const d=addDays(C.start,i);if(!C.days.includes(wd(d)))continue;if(vac.some(v=>d>=v[0]&&d<=v[1]))continue;out.push(d)}return out}
@@ -1730,7 +1737,10 @@ function bricks(){const sd=schoolDays(),nom=nominalDays(),idx={};sd.forEach((d,i
     Es.forEach((b,i)=>{b.from=d;b.date=nx[i%Math.min(3,nx.length)];b.slot=ov.slot});
     out.filter(b=>b.date===d&&b.t!=='E').forEach(b=>{b.from=d;b.date=nx[0]})});
   return out}
-function brickUrl(b){const app=(C.apps||[]).find(a=>a.name===b.pl.app);if(!app)return '';let tpl=(b.t==='L'||b.t==='R')?app.lecon:app.exo;if(!tpl)return '';
+function brickUrl(b){const en0=(b.l||'').replace(/\D/g,'');const lk=(b.P.links&&b.P.links[b.k])||{};
+  const key=b.t==='L'?'lecon':b.t==='M'?'ex0':(b.t==='E'||b.t==='V')?'ex'+en0:b.t==='R'?'mission':'';
+  if(key&&lk[key])return lk[key];
+  const app=(C.apps||[]).find(a=>a.name===b.pl.app);if(!app)return '';let tpl=(b.t==='L'||b.t==='R')?app.lecon:app.exo;if(!tpl)return '';
   const en=(b.l||'').replace(/\D/g,'');const ex=b.t==='M'?'0':(b.t==='E'||b.t==='V')?en:(b.t==='R'?'mission':'');
   const mod={L:'lecon',M:'modelage',E:'entrainement',V:'evaluation',R:'mission'}[b.t];
   return tpl.replace(/\{c\}/g,encodeURIComponent(b.code||(b.k+1))).replace(/\{n\}/g,b.k+1).replace(/\{ex\}/g,ex).replace(/\{mod\}/g,mod)}
@@ -1770,7 +1780,7 @@ function renderSet(){_wk=null;
     <div class="row" style="margin:6px 0"><span class="small">Domaines :</span>${p.domains.map(d=>`<span style="background:#F4EEDF;border-radius:12px;padding:2px 8px">${esc(d)} ▸ <select data-pa="${esc(p.name+'|'+d)}" title="Application liée à ce domaine" style="font-size:11px"><option value="">application…</option>${C.apps.map(a=>`<option ${plan(p.name+'|'+d).app===a.name?'selected':''}>${esc(a.name)}</option>`).join('')}</select>${used(d)?'':` <a href="#" data-dd="${i}|${esc(d)}" style="text-decoration:none">×</a>`}</span>`).join('')}
       <select data-ap="${i}"><option value="">＋ ajouter un domaine…</option>${PRESET_DOM.filter(d=>!p.domains.includes(d)).map(d=>`<option>${esc(d)}</option>`).join('')}<option value="__new">Autre (je l'écris)…</option></select>
       <input type="text" data-an="${i}" placeholder="Nouveau domaine" style="display:none"><button data-anb="${i}" style="display:none">Ajouter</button></div>
-    <table><tr><th style="width:34px"></th><th style="width:26%">Domaine</th><th style="width:90px" title="Le chapitre tel qu'il s'appelle dans l'application (1.1, A, B…)">Code</th><th>Notion</th><th style="width:44px"></th></tr>${p.rows.map((r,j)=>`<tr data-row="${i},${j}"><td class="grab" data-grab="${i},${j}" title="Glisser pour déplacer">⠿</td><td><select data-rd="${i},${j}">${p.domains.map(d=>`<option ${r.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td><td><input type="text" data-rc="${i},${j}" value="${esc(r.c||'')}" style="width:80px" placeholder="1.1"></td><td><input type="text" data-rn="${i},${j}" value="${esc(r.n)}" style="width:100%"></td><td><button data-rx="${i},${j}">×</button></td></tr>`).join('')}</table>
+    <table><tr><th style="width:34px"></th><th style="width:26%">Domaine</th><th style="width:90px" title="Le chapitre tel qu'il s'appelle dans l'application (1.1, A, B…)">Code</th><th>Notion</th><th style="width:44px"></th></tr>${p.rows.map((r,j)=>`<tr data-row="${i},${j}"><td class="grab" data-grab="${i},${j}" title="Glisser pour déplacer">⠿</td><td><select data-rd="${i},${j}">${p.domains.map(d=>`<option ${r.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td><td><input type="text" data-rc="${i},${j}" value="${esc(r.c||'')}" style="width:80px" placeholder="1.1">${r.k&&Object.keys(r.k).length?` <span class="small" title="Liens enregistrés pour cette notion">🔗${Object.keys(r.k).length}</span>`:''}</td><td><input type="text" data-rn="${i},${j}" value="${esc(r.n)}" style="width:100%"></td><td><button data-rx="${i},${j}">×</button></td></tr>`).join('')}</table>
     <div class="row" style="margin-top:6px"><button data-ar="${i}">＋ Notion</button><button data-sortd="${i}" title="Regroupe les lignes domaine par domaine, dans l'ordre des domaines ci-dessus">⇅ Regrouper par domaine</button>
       <details><summary class="small" style="cursor:pointer">Coller depuis un tableur (colonnes : domaine, notion, code du chapitre)</summary><textarea data-imp="${i}" style="min-height:60px"></textarea><button data-impb="${i}">Importer ces lignes</button></details></div></div>`}).join('');
   $('#apps').innerHTML='<table><tr><th>Application</th><th>Lien de la leçon</th><th>Lien des exercices (modelage, entraînements, évaluations)</th><th></th></tr>'+C.apps.map((a,i)=>`<tr><td><input type="text" data-apn="${i}" value="${esc(a.name)}"></td><td><input type="text" data-apl="${i}" value="${esc(a.lecon)}" style="width:100%" placeholder="https://…{n}"></td><td><input type="text" data-ape="${i}" value="${esc(a.exo)}" style="width:100%" placeholder="https://…{n}…{ex}"></td><td><button data-apd="${i}">×</button></td></tr>`).join('')+'</table>';
@@ -1830,6 +1840,37 @@ $('#addProg').onclick=()=>{const p={name:'Nouvelle matière',rows:[],domains:[]}
 $('#prev').onclick=()=>{weekStart=addDays(weekStart,-7);renderWeek()};$('#next').onclick=()=>{weekStart=addDays(weekStart,7);renderWeek()};
 $('#print').onclick=()=>window.print();
 $('#rhyConv').onclick=()=>{const t=$('#rhyPaste').value;if(t.trim()){C.rhythm=seqToRhythm(t);$('#rhy').value=C.rhythm;save()}};
+function csvParse(t){const first=t.split(/\r?\n/)[0]||'';const cnt={';':first.split(';').length,'\t':first.split('\t').length,',':first.split(',').length};
+  const sep=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch=='"'&&f==='')q=true;else if(ch===sep){row.push(f);f=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=ch}
+  if(f!==''||row.length){row.push(f);out.push(row)}return out.filter(r=>r.some(x=>x.trim()!==''))}
+const CSV_COLS=['matiere','domaine','code','notion','lecon','ex0','ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','mission'];
+function csvKey(h){h=h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');let m;
+  if(h==='lecon')return 'lecon';if(h==='modelage')return 'ex0';if(h==='chapitre'||h==='code')return 'code';if(h==='titre'||h==='nom'||h==='notion')return 'notion';
+  if((m=/^(exercice|ex|e)(\d+)$/.exec(h)))return 'ex'+m[2];return CSV_COLS.includes(h)?h:null}
+function csvImport(text,replace){const rows=csvParse(text);if(!rows.length)return 'Rien à importer.';
+  let map={};const hk=rows[0].map(csvKey);const hasHead=hk.includes('notion');
+  if(hasHead)hk.forEach((k,i)=>{if(k)map[k]=i});else CSV_COLS.forEach((k,i)=>map[k]=i);
+  const body=hasHead?rows.slice(1):rows;const cleared={};let n=0;const mats={};
+  body.forEach(r=>{const g=k=>map[k]===undefined?'':(r[map[k]]||'').trim();const notion=g('notion');if(!notion)return;
+    const mat=g('matiere')||'Sans matière',dom=g('domaine')||mat;let p=C.progs.find(x=>x.name===mat);
+    if(!p){p={name:mat,rows:[],domains:[]};C.progs.push(p)}
+    if(replace&&!cleared[mat]){p.rows=[];p.domains=[];cleared[mat]=1}
+    if(!p.domains.includes(dom))p.domains.push(dom);
+    const k={};['lecon','ex0','ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','mission'].forEach(c=>{const v=g(c);if(v)k[c]=v});
+    p.rows.push({d:dom,n:notion,c:g('code'),k});n++;mats[mat]=1});
+  save();renderSet();return n+' notion(s) importée(s) dans '+Object.keys(mats).length+' matière(s).'}
+function csvExport(){const q=v=>{v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const L=[CSV_COLS.join(';')];C.progs.forEach(p=>p.rows.forEach(r=>{const k=r.k||{};L.push([p.name,r.d,r.c||'',r.n].concat(CSV_COLS.slice(4).map(c=>k[c]||'')).map(q).join(';'))}));return L.join('\n')}
+const CSV_MODEL='matiere;domaine;code;notion;lecon;ex0;ex1;ex2;ex3;ex4;ex5;ex6;ex7;ex8;ex9;mission\nMaths;Calcul mental;0.1;Ajouter 1;https://calcul-mental-xi.vercel.app/#m=eleve&c=0.1&v=les;https://calcul-mental-xi.vercel.app/#m=eleve&c=0.1&v=les&f=0;https://calcul-mental-xi.vercel.app/#m=eleve&c=0.1&v=les&f=1;https://calcul-mental-xi.vercel.app/#m=eleve&c=0.1&v=les&f=2;;;;;;;;\nMaths;Calcul mental;1.1;Ajouter 2;;;;;;;;;;;;\nFrançais;Étude de la langue;A;La phrase;;;;;;;;;;;;';
+$('#csvModel').onclick=()=>{$('#csvText').value=CSV_MODEL;$('#csvMsg').textContent='Modèle affiché : remplace-le par tes notions, puis « Importer le CSV ».'};
+$('#csvExport').onclick=()=>{$('#csvText').value=csvExport();$('#csvMsg').textContent='Tes notions sont affichées ci-dessus : copie-les ou télécharge-les.'};
+$('#csvFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('#csvText').value=t;$('#csvMsg').textContent='Fichier chargé : clique sur « Importer le CSV ».'})};
+$('#csvGo').onclick=()=>{const t=$('#csvText').value;if(!t.trim()){$('#csvMsg').textContent='Colle d\'abord ton CSV.';return}$('#csvMsg').textContent=csvImport(t,$('#csvRep').checked)};
+$('#csvDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+$('#csvText').value],{type:'text/csv'}));a.download='progression.csv';a.click()};
 let brSnap=null,brArm=0;
 $('#brGo').onclick=e=>{const btn=e.target;
   if(!brArm){brArm=1;btn.textContent='Confirmer : remplacer mes réglages ?';setTimeout(()=>{brArm=0;btn.textContent='Remplir automatiquement'},3500);return}
