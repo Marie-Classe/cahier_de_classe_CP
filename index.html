@@ -1539,7 +1539,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-14 21h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 13h45 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1558,6 +1558,10 @@
   <button class="tab-btn" data-tab="classe">
     <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4"/></svg>
     <span>Classe</span>
+  </button>
+  <button class="tab-btn" data-tab="prog">
+    <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/><path d="M4 9l6-4 6 6"/></svg>
+    <span>Progression</span>
   </button>
   <button class="tab-btn" data-tab="observations">
     <svg viewBox="0 0 24 24"><path d="M2 12c2.5-4.5 6-6.5 10-6.5s7.5 2 10 6.5c-2.5 4.5-6 6.5-10 6.5S4.5 16.5 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
@@ -1590,6 +1594,240 @@
 </nav>
 
 <main>
+
+  <!-- PROGRESSION EXPANSÉE -->
+  <section id="prog" class="panel">
+    <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
+    <iframe id="pxFrame" title="Progression expansée" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
+  </section>
+  <script type="text/plain" id="pxTpl"><!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progression expansée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2E7D32;--bd:#d9d9d9;--L:#4682B4;--M:#F5DEB3;--E:#BA55D3;--V:#FFA500;--R:#DC143C}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Comfortaa',system-ui,sans-serif;background:#f6f7f4;color:#222;font-size:13px}
+header{background:var(--g);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;flex:1}
+main{padding:12px;max-width:1500px;margin:auto}
+button,select,input,textarea{font:inherit;font-family:inherit}
+button{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+button.tab.on{background:#fff;color:var(--g);font-weight:700}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px} h3{font-size:13px;margin:10px 0 4px}
+.small{font-size:12px;color:#666}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea{width:100%;border:1px solid var(--bd);border-radius:8px;padding:6px;font-family:monospace;font-size:12px;min-height:90px}
+input[type=text],input[type=date],select{border:1px solid var(--bd);border-radius:6px;padding:3px 6px}
+table{border-collapse:collapse;width:100%} th,td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#eef2ea;font-size:12px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.day{background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.day h4{margin:0;padding:8px 10px;background:#eef2ea;display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:14px}.day h4 select{width:100%;font-size:12px;background:#fff}
+.day .sum{padding:6px 10px;font-size:12px;background:#fafaf5;border-bottom:1px solid #eee}
+.sec{padding:6px 10px;border-bottom:1px solid #f0f0f0}
+.sec b.t{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11px;margin-bottom:3px;color:#fff}
+.sec .it{margin:2px 0;line-height:1.3}
+.tL{background:var(--L)}.tM{background:#c9a55a}.tE{background:var(--E)}.tV{background:var(--V)}.tR{background:var(--R)}
+.en-strong{font-weight:700;color:#222}.en-weak{font-weight:400;color:#222}
+.lab{font-size:11px;border-radius:4px;padding:0 4px;color:#fff;background:var(--E);margin-right:3px}
+.lab.w{background:var(--E)}
+.sup{background:#fff3e0;border-radius:6px;padding:3px 6px;margin:3px 0}
+.hide{display:none}.grab{cursor:grab;touch-action:none;font-size:20px;text-align:center;color:#888;user-select:none}tr.dragging{opacity:.4}tr.dropB td{border-bottom:3px solid var(--g)}tr.dropT td{border-top:3px solid var(--g)}
+@media print{header,.noprint{display:none}body{background:#fff}.day{break-inside:avoid}}
+</style></head><body>
+<header><h1>🗓️ Progression expansée</h1>
+<button class="tab on" data-t="week">📅 Semaine</button><button class="tab" data-t="set">⚙️ Réglages</button></header>
+<main>
+<section id="week">
+  <div class="card noprint row">
+    <button id="prev">◀ Semaine précédente</button><b id="wlab"></b><button id="next">Semaine suivante ▶</button>
+    <span style="flex:1"></span><span class="small">Menu « ⚙ » sur chaque jour : décaler tout d'un jour, ou répartir la journée sur les autres jours.</span>
+    <button id="print">🖨 Imprimer</button>
+  </div>
+  <div id="wsum" class="card small"></div>
+  <div class="week" id="days"></div>
+</section>
+<section id="set" class="hide">
+  <div class="card"><h2>1 · Jours de classe, début, vacances</h2>
+    <div class="row"><label>Début de la progression : <input type="date" id="start"></label>
+      <span>Jours de classe :</span><span id="cdays"></span></div>
+    <h3>Vacances et jours sans classe (une période par ligne : AAAA-MM-JJ AAAA-MM-JJ)</h3>
+    <textarea id="vac" style="min-height:70px"></textarea></div>
+  <div class="card"><h2>2 · Rythme d'une notion (commun à toutes les progressions)</h2>
+    <div class="small">Chaque élément = un jour de classe après la leçon. <b>Leçon</b> = jour de la leçon, <b>_</b> = jour sans rien. « Entraînement(E1) » : E1 = n°. Une <b>Évaluation</b> est reportée au prochain jour d'évaluation de sa matière (étape 3).</div>
+    <textarea id="rhy" style="min-height:60px"></textarea>
+    <div class="row" style="margin-top:6px"><textarea id="rhyPaste" style="min-height:40px" placeholder="Ou colle ici une ligne de ta grille (L  M  E1  E2  E1 …)"></textarea><button id="rhyConv">↧ Convertir</button></div></div>
+  <div class="card"><h2>3 · Progressions (une par matière) — une notion par ligne : domaine (menu) + notion</h2>
+    <div id="progs"></div><button id="addProg">＋ Progression</button></div>
+  <div class="card"><h2>4 · Programmation : combien de notions par semaine, quels jours, quand ça se termine</h2>
+    <div class="small">Leçon : jour où démarre chaque nouvelle notion. Évaluation : jour(s) de la semaine qui reprennent toutes les évaluations du domaine, avec <b>un seul support</b>.</div>
+    <div class="row" style="margin:8px 0;background:#f1f8f1;border-radius:10px;padding:8px"><b>🔀 Brassage régulier</b>
+      <label>sur <input type="number" id="brW" value="26" min="4" max="40" style="width:60px"> semaines</label>
+      <button class="pri" id="brGo">Proposer un brassage régulier</button>
+      <span class="small" id="brMsg">Répartit chaque domaine de façon régulière sur les semaines (plusieurs notions par semaine s'il y en a beaucoup, ou une notion toutes les N semaines s'il y en a peu) et décale les jours et les semaines pour que tout ne tombe pas en même temps. Tu retouches ensuite à la main.</span></div>
+    <div id="plan"></div></div>
+  <div class="card small">Tout est enregistré sur cet appareil. <button id="reset">Remettre l'exemple</button></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), KEY='proto_expansee_v1';
+const WD=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const SEQ_ADAPT='L\tM\tE1\tE2\tE1\tE3\t\tE2\tE4\tMission\t\t\tE3\t\tE5\t\t\tE6\t\t\t\tE4\t\t\t\tE7\t\t\t\t\t\t\tE5\t\t\t\t\t\tE8\t\t\t\t\t\t\t\t\tE8\t\t\t\t\t\t\t\tE9';
+function seqToRhythm(str){const sep=str.indexOf('\t')>=0?'\t':(str.indexOf(';')>=0?';':',');
+  const toks=str.replace(/\r?\n/g,'').split(sep).map(x=>x.trim());while(toks.length&&toks[toks.length-1]==='')toks.pop();const seen={};
+  return toks.map(t=>{if(!t)return '_';if(/^l(e[cç]on)?$/i.test(t))return 'Leçon';if(/^m(odelage)?$/i.test(t))return 'Modelage';if(/^mission/i.test(t))return 'Mission';
+    const m=/^e\s*(\d+)$/i.exec(t);if(m){const k='E'+m[1];if(seen[k])return 'Évaluation('+k+')';seen[k]=1;return 'Entraînement('+k+')'}return t}).join(', ')}
+function demo(){return{start:'2026-12-14',days:[1,2,4,5],
+ vac:'2026-12-19 2027-01-03\n2027-02-13 2027-02-28\n2027-04-10 2027-04-25\n2027-05-06 2027-05-09',
+ rhythm:seqToRhythm(SEQ_ADAPT),
+ progs:[
+  {name:'Maths',notions:'Nombres | Les nombres jusqu\'à 10\nNombres | Comparer les nombres\nNombres | Les nombres jusqu\'à 20\nNombres | Décomposer 10\nNombres | Doubles et moitiés\nCalcul mental | Ajouter 1\nCalcul mental | Ajouter 2\nCalcul mental | Les compléments à 10\nCalcul mental | Soustraire 1\nCalcul mental | Les doubles\nProblèmes | Problèmes d\'ajout\nProblèmes | Problèmes de retrait\nProblèmes | Problèmes de partage'},
+  {name:'EDL',notions:'Étude de la langue | La phrase\nÉtude de la langue | Le point et la majuscule\nÉtude de la langue | Le nom\nÉtude de la langue | Le verbe\nÉtude de la langue | Singulier et pluriel\nÉtude de la langue | Le féminin'},
+  {name:'Lecture',notions:'Lecture | Son [a]\nLecture | Son [i]\nLecture | Son [o]\nLecture | Son [u]\nLecture | Son [é]\nLecture | Son [r]\nLecture | Son [l]\nLecture | Son [ch]\nDictée | Dictée de syllabes a-i-o\nDictée | Dictée de mots a-i-o-u\nDictée | Dictée de syllabes é-r-l\nDictée | Dictée de mots é-r-l'}],
+ over:{},plan:{'Maths|Nombres':{lesson:4,eval:[5],support:'Livret nombres et calcul'},'Maths|Calcul mental':{lesson:1,eval:[5],support:'Livret calcul mental'},'Maths|Problèmes':{lesson:2,eval:[5],support:'Livret problèmes'},
+  'EDL|Étude de la langue':{lesson:5,eval:[1],support:'Livret évaluation EDL'},'Lecture|Lecture':{lesson:2,eval:[2],support:'Livret évaluation lecture'},'Lecture|Dictée':{lesson:4,eval:[4],support:'Cahier de dictée'}}}}
+let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};C.progs.forEach(migr)}
+const PRESET_DOM=['Nombres','Calcul mental','Problèmes','Mesure','Géométrie','Étude de la langue','Lecture','Compréhension','Dictée','Écriture','Rédaction','Questionner le monde'];
+function migr(p){if(!p.rows){p.rows=(p.notions||'').split('\n').filter(l=>l.trim()).map(l=>{const i=l.indexOf('|');return i>=0?{d:l.slice(0,i).trim()||p.name,n:l.slice(i+1).trim()}:{d:p.name,n:l.trim()}})}
+  if(!p.domains)p.domains=[];p.rows.forEach(r=>{if(r.d&&!p.domains.includes(r.d))p.domains.push(r.d)});if(!p.domains.length)p.domains.push(p.name)}function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
+let weekStart=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.toISOString().slice(0,10),pd=s=>new Date(s+'T00:00:00Z'),wd=s=>pd(s).getUTCDay();
+function addDays(s,n){const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+function mondayOf(s){const w=wd(s);return addDays(s,-((w+6)%7))}
+function pistes(){const out=[],seen={};C.progs.forEach(p=>{p.rows.forEach(r=>{if(!r.n.trim())return;const d=r.d||p.name,key=p.name+'|'+d;if(!seen[key]){seen[key]={key,prog:p.name,dom:d,notions:[]};out.push(seen[key])}seen[key].notions.push(r.n.trim())})});return out}
+function plan(k){if(!C.plan[k])C.plan[k]={lessonDays:[1],eval:[5],support:''};const p=C.plan[k];if(!p.lessonDays)p.lessonDays=[p.lesson||1];return p}
+function nominalDays(){const vac=C.vac.split('\n').map(l=>l.trim().split(/\s+/)).filter(a=>a.length>=2);const out=[];
+  for(let i=0;i<420;i++){const d=addDays(C.start,i);if(!C.days.includes(wd(d)))continue;if(vac.some(v=>d>=v[0]&&d<=v[1]))continue;out.push(d)}return out}
+function schoolDays(){return nominalDays().filter(d=>!(C.over[d]&&C.over[d].mode==='shift'))}
+function parseTok(raw){raw=raw.trim();let l='';const m=/^(.*?)\s*\((.*)\)$/.exec(raw);if(m){raw=m[1];l=m[2]}
+  const r=raw.toLowerCase();let t=null;if(!r||r==='_'||r==='-')t=null;else if(r.startsWith('le'))t='L';else if(r.startsWith('mod'))t='M';else if(r.startsWith('entr'))t='E';else if(r.startsWith('éval')||r.startsWith('eval'))t='V';else if(r.startsWith('mis'))t='R';
+  return{t,l}}
+let _wk=null;function weekIdx(d){if(!_wk){_wk={};let n=0;nominalDays().forEach(x=>{const m=mondayOf(x);if(_wk[m]===undefined)_wk[m]=n++})}return _wk[mondayOf(d)]}
+function weekOK(d,pl){const ev=pl.every||1;if(ev<=1)return true;const idx=weekIdx(d);return (((idx-(pl.offset||0))%ev)+ev)%ev===0}
+function lessonDates(P){const pl=plan(P.key),sd=schoolDays(),nom=nominalDays();return nom.filter(d=>pl.lessonDays.includes(wd(d))&&(!pl.start||d>=pl.start)&&weekOK(d,pl)).map(d=>sd.find(x=>x>=d)).filter(Boolean)}
+function bricks(){const sd=schoolDays(),nom=nominalDays(),idx={};sd.forEach((d,i)=>idx[d]=i);const toks=C.rhythm.split(',').map(parseTok);const out=[];
+  pistes().forEach(P=>{const pl=plan(P.key);const lessons=nom.filter(d=>pl.lessonDays.includes(wd(d))&&(!pl.start||d>=pl.start)&&weekOK(d,pl)).map(d=>sd.find(x=>x>=d)).filter(Boolean);
+    P.notions.forEach((n,k)=>{const ld=lessons[k];if(!ld)return;const li=idx[ld];
+      toks.forEach((tk,j)=>{if(!tk.t)return;let di=li+j;if(di>=sd.length)return;let date=sd[di];
+        if(tk.t==='V'&&pl.eval.length){let q=di;while(q<sd.length&&!pl.eval.includes(wd(sd[q])))q++;if(q>=sd.length)return;date=sd[q]}
+        out.push({date,t:tk.t,l:tk.l,P,k,n,pl,due:sd[di]})})})});
+  const spread=Object.keys(C.over).filter(d=>C.over[d].mode==='spread');
+  spread.forEach(d=>{const nx=sd.filter(x=>x>d),ov=C.over[d];if(!nx.length)return;
+    const Es=out.filter(b=>b.date===d&&b.t==='E').sort((a,b)=>(a.l||'')<(b.l||'')?-1:1);
+    Es.forEach((b,i)=>{b.from=d;b.date=nx[i%Math.min(3,nx.length)];b.slot=ov.slot});
+    out.filter(b=>b.date===d&&b.t!=='E').forEach(b=>{b.from=d;b.date=nx[0]})});
+  return out}
+function tag(b){return b.from?` <span class="small">↪ de ${WD[wd(b.from)].toLowerCase()}${b.slot?' · '+(b.slot==='matin'?'matin':'après-midi'):''}</span>`:''}
+function label(b){return `n°${b.k+1} ${b.n}`}
+function renderWeek(){_wk=null;
+  if(!weekStart)weekStart=mondayOf(C.start);
+  const B=bricks(),end=addDays(weekStart,6);$('#wlab').textContent='Semaine du '+fr(weekStart)+' au '+fr(addDays(weekStart,4));
+  const sd=nominalDays().filter(d=>d>=weekStart&&d<=end);const showWeak=true;
+  // résumé
+  const les=B.filter(b=>b.t==='L'&&b.date>=weekStart&&b.date<=end);
+  $('#wsum').innerHTML='<b>Notions lancées cette semaine :</b> '+(les.length?les.sort((a,b)=>a.date<b.date?-1:1).map(b=>`${WD[wd(b.date)].slice(0,3)} ${esc(b.P.dom)} ${label(b)}`).map(x=>'<span style="margin-right:10px">'+esc(x).replace(/&amp;/g,'&')+'</span>').join(''):'aucune')
+    +'<br><b>Évaluations :</b> '+(()=>{const e=B.filter(b=>b.t==='V'&&b.date>=weekStart&&b.date<=end);const g={};e.forEach(b=>{const k=b.date+'|'+(b.pl.support||b.P.dom);g[k]=(g[k]||0)+1});return Object.keys(g).sort().map(k=>`${WD[wd(k.split('|')[0])].slice(0,3)} ${esc(k.split('|')[1])} (${g[k]})`).join(' · ')||'aucune'})();
+  $('#days').innerHTML=sd.length?sd.map(d=>{const bs=B.filter(b=>b.date===d);const g=t=>bs.filter(b=>b.t===t);
+    const sec=(t,cls,name,inner)=>inner?`<div class="sec"><b class="t ${cls}">${name}</b>${inner}</div>`:'';
+    const L=g('L'),M=g('M'),R=g('R'),V=g('V'),E=g('E').sort((a,b)=>(+((a.l||'').replace(/\D/g,''))||99)-(+((b.l||'').replace(/\D/g,''))||99));
+    const enN=b=>+((b.l||'').replace(/\D/g,''))||99;
+    const Ehtml=E.filter(b=>showWeak||enN(b)<=3).map(b=>`<div class="it ${enN(b)<=3?'en-strong':'en-weak'}"><span class="lab ${enN(b)<=3?'':'w'}">${esc(b.l||'E')}</span>${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('');
+    const sup={};V.forEach(b=>{const k=b.pl.support||'(support non défini)';(sup[k]=sup[k]||[]).push(b)});
+    const Vhtml=Object.keys(sup).map(k=>`<div class="sup">📘 <b>${esc(k)}</b>${sup[k].map(b=>`<div class="it">${esc(b.l||'')} ${esc(b.P.dom)} · ${esc(b.n)}</div>`).join('')}</div>`).join('');
+    const it=(arr)=>arr.map(b=>`<div class="it">${esc(b.P.dom)} ${esc(label(b))}${tag(b)}</div>`).join('');
+    const ov=C.over[d]||{mode:'normal'};
+    const ctl=`<select data-ov="${d}" class="noprint" title="Aménager ce jour"><option value="normal">⚙ Jour normal</option><option value="shift" ${ov.mode==='shift'?'selected':''}>Décaler tout d'un jour (jour sans classe)</option><option value="spread" ${ov.mode==='spread'?'selected':''}>Répartir sur les autres jours</option></select>`;
+    if(ov.mode==='shift')return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span>${ctl}</h4><div class="sec">⏭ Jour sans classe : toutes les briques suivantes sont décalées d'un jour de classe.</div></div>`;
+    const spreadBox=ov.mode==='spread'?`<div class="sec" style="background:#fff8e1">🏃 Journée aménagée : les leçons, évaluations et missions passent au prochain jour ; les entraînements sont répartis sur les 3 jours suivants, en <select data-ovs="${d}"><option value="matin" ${ov.slot==='matin'?'selected':''}>matin</option><option value="apres" ${ov.slot==='apres'?'selected':''}>après-midi</option></select>. <input type="text" data-ovn="${d}" value="${esc(ov.note||'')}" placeholder="Motif (sport, sortie…)" style="width:100%;margin-top:4px"></div>`:'';
+    return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span>${ctl}</h4>${spreadBox}
+      <div class="sum"><span class="small">${bs.length} brique${bs.length>1?'s':''}</span> · ${L.length?'🔵 '+L.map(b=>esc(b.P.dom)+' n°'+(b.k+1)).join(' · '):'— pas de nouvelle leçon'}</div>
+      ${sec('L','tL','Leçon',it(L))}${sec('M','tM','Modelage',it(M))}${sec('E','tE','Entraînement ('+E.length+')',Ehtml)}${sec('V','tV','Évaluation',Vhtml)}${sec('R','tR','Mission',it(R))}</div>`}).join(''):'<div class="card">Pas de jour de classe cette semaine (vacances ?).</div>'}
+function fr(s){const d=pd(s);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')}
+// réglages
+function renderSet(){_wk=null;
+  $('#start').value=C.start;$('#vac').value=C.vac;if(document.activeElement!==$('#rhy'))$('#rhy').value=C.rhythm;
+  $('#cdays').innerHTML=[1,2,3,4,5,6].map(w=>`<label><input type="checkbox" data-wd="${w}" ${C.days.includes(w)?'checked':''}> ${WD[w].slice(0,3)}</label> `).join('');
+  $('#progs').innerHTML=C.progs.map((p,i)=>{const used=d=>p.rows.some(r=>r.d===d);
+    return `<div class="card" style="background:#fafbf8"><div class="row"><b>Matière :</b><input type="text" value="${esc(p.name)}" data-pn="${i}"><button data-dp="${i}">🗑 supprimer la matière</button></div>
+    <div class="row" style="margin:6px 0"><span class="small">Domaines :</span>${p.domains.map(d=>`<span style="background:#eef2ea;border-radius:12px;padding:2px 8px">${esc(d)}${used(d)?'':` <a href="#" data-dd="${i}|${esc(d)}" style="text-decoration:none">×</a>`}</span>`).join('')}
+      <select data-ap="${i}"><option value="">＋ ajouter un domaine…</option>${PRESET_DOM.filter(d=>!p.domains.includes(d)).map(d=>`<option>${esc(d)}</option>`).join('')}<option value="__new">Autre (je l'écris)…</option></select>
+      <input type="text" data-an="${i}" placeholder="Nouveau domaine" style="display:none"><button data-anb="${i}" style="display:none">Ajouter</button></div>
+    <table><tr><th style="width:34px"></th><th style="width:30%">Domaine</th><th>Notion</th><th style="width:44px"></th></tr>${p.rows.map((r,j)=>`<tr data-row="${i},${j}"><td class="grab" data-grab="${i},${j}" title="Glisser pour déplacer">⠿</td><td><select data-rd="${i},${j}">${p.domains.map(d=>`<option ${r.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td><td><input type="text" data-rn="${i},${j}" value="${esc(r.n)}" style="width:100%"></td><td><button data-rx="${i},${j}">×</button></td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:6px"><button data-ar="${i}">＋ Notion</button><button data-sortd="${i}" title="Regroupe les lignes domaine par domaine, dans l'ordre des domaines ci-dessus">⇅ Regrouper par domaine</button>
+      <details><summary class="small" style="cursor:pointer">Coller depuis un tableur (2 colonnes : domaine, notion)</summary><textarea data-imp="${i}" style="min-height:60px"></textarea><button data-impb="${i}">Importer ces lignes</button></details></div></div>`}).join('');
+  const P=pistes();
+  const maxN=Math.max(1,...P.map(x=>x.notions.length));
+  $('#plan').innerHTML='<table><tr><th>Matière</th><th>Domaine</th><th>Nombre de notions</th><th>Commence le</th><th>Notions par semaine</th><th>Rythme</th><th>Jours des leçons</th><th>Durée</th><th>Évaluation le(s)</th><th>Support unique d\'évaluation</th></tr>'+P.map(x=>{const pl=plan(x.key),ld=lessonDates(x),fin=ld[x.notions.length-1];
+    const cd=C.days.slice().sort();
+    return `<tr><td>${esc(x.prog)}</td><td>${esc(x.dom)}</td>
+      <td><b>${x.notions.length}</b><div style="background:var(--L);height:6px;border-radius:3px;width:${Math.round(100*x.notions.length/maxN)}%;min-width:4px"></div></td>
+      <td><input type="date" data-st="${esc(x.key)}" value="${pl.start||''}" title="Vide = début général"></td>
+      <td>${[1,2,3,4].map(n=>`<button data-pw="${esc(x.key)}|${n}" style="padding:2px 8px;${pl.lessonDays.length===n?'background:var(--g);color:#fff':''}">${n}</button>`).join(' ')}</td>
+      <td><select data-ev="${esc(x.key)}">${[1,2,3,4,5,6,8].map(n=>`<option value="${n}" ${(pl.every||1)===n?'selected':''}>${n===1?'chaque semaine':'toutes les '+n+' semaines'}</option>`).join('')}</select></td>
+      <td>${cd.map(w=>`<label><input type="checkbox" data-ld="${esc(x.key)}" data-w="${w}" ${pl.lessonDays.includes(w)?'checked':''}> ${WD[w].slice(0,3)}</label> `).join('')}</td>
+      <td class="small">${pl.lessonDays.length?(fin?'fin de la dernière leçon : '+fr(fin):'au-delà du calendrier (420 jours)'):'—'}</td>
+      <td>${cd.map(w=>`<label><input type="checkbox" data-e="${esc(x.key)}" data-w="${w}" ${pl.eval.includes(w)?'checked':''}> ${WD[w].slice(0,3)}</label> `).join('')}</td>
+      <td><input type="text" data-s="${esc(x.key)}" value="${esc(pl.support)}" style="width:100%"></td></tr>`}).join('')+'</table>'}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='start'){C.start=t.value;weekStart=null}
+  else if(t.id==='vac')C.vac=t.value;else if(t.id==='rhy')C.rhythm=t.value;
+  else if(t.dataset.pn!==undefined){C.progs[+t.dataset.pn].name=t.value}
+  else if(t.dataset.s!==undefined){plan(t.dataset.s).support=t.value}
+  else if(t.dataset.st!==undefined){plan(t.dataset.st).start=t.value}
+  else if(t.dataset.rn){const[a,b]=t.dataset.rn.split(',');C.progs[+a].rows[+b].n=t.value}
+  else if(t.dataset.ovn!==undefined){C.over[t.dataset.ovn].note=t.value}
+  else return;save();if(t.dataset.pn!==undefined){clearTimeout(window._t);window._t=setTimeout(renderSet,900)}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.wd){const w=+t.dataset.wd;C.days=t.checked?[...new Set(C.days.concat(w))]:C.days.filter(x=>x!==w);renderSet()}
+  else if(t.dataset.rd){const[a,b]=t.dataset.rd.split(',');C.progs[+a].rows[+b].d=t.value;save();renderSet();return}
+  else if(t.dataset.ap!==undefined){const i=+t.dataset.ap;if(t.value==='__new'){document.querySelector(`[data-an="${i}"]`).style.display='';document.querySelector(`[data-anb="${i}"]`).style.display='';return}if(t.value&&!C.progs[i].domains.includes(t.value))C.progs[i].domains.push(t.value);save();renderSet();return}
+  else if(t.dataset.ev!==undefined){plan(t.dataset.ev).every=+t.value;save();renderSet();return}
+  else if(t.dataset.ld!==undefined){const pl=plan(t.dataset.ld),w=+t.dataset.w;pl.lessonDays=t.checked?[...new Set(pl.lessonDays.concat(w))].sort((a,b)=>a-b):pl.lessonDays.filter(x=>x!==w);save();renderSet();return}
+  else if(t.dataset.e!==undefined){const pl=plan(t.dataset.e),w=+t.dataset.w;pl.eval=t.checked?[...new Set(pl.eval.concat(w))]:pl.eval.filter(x=>x!==w)}
+  else if(t.dataset.ov!==undefined){const d=t.dataset.ov;if(t.value==='normal')delete C.over[d];else C.over[d]=Object.assign({mode:t.value,slot:'matin',note:''},C.over[d]||{},{mode:t.value});save();renderWeek();return}
+  else if(t.dataset.ovs!==undefined){C.over[t.dataset.ovs].slot=t.value;save();renderWeek();return}
+  save()});
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.pw){const q0=t.dataset.pw.lastIndexOf('|'),k=t.dataset.pw.slice(0,q0),n=t.dataset.pw.slice(q0+1),pl=plan(k),N=+n,cd=C.days.slice().sort((a,b)=>a-b);
+    if(N===1)pl.lessonDays=[pl.lessonDays[0]||cd[0]];else{const idx=[];for(let i=0;i<N&&i<cd.length;i++){const j=Math.round(i*cd.length/N);if(!idx.includes(j))idx.push(j)};let j=0;while(idx.length<Math.min(N,cd.length)){if(!idx.includes(j))idx.push(j);j++}pl.lessonDays=idx.sort((a,b)=>a-b).map(i=>cd[i])}
+    save();renderSet();return}
+  if(t.dataset.sortd!==undefined){const p=C.progs[+t.dataset.sortd];const o=p.domains;p.rows=p.rows.map((r,i)=>({r,i})).sort((a,b)=>(o.indexOf(a.r.d)-o.indexOf(b.r.d))||(a.i-b.i)).map(x=>x.r);save();renderSet();return}
+  if(t.dataset.dd){e.preventDefault();const[i,d]=t.dataset.dd.split('|');const p=C.progs[+i];p.domains=p.domains.filter(x=>x!==d);save();renderSet();return}
+  if(t.dataset.rx){const[i,j]=t.dataset.rx.split(',');C.progs[+i].rows.splice(+j,1);save();renderSet();return}
+  if(t.dataset.ar!==undefined){const p=C.progs[+t.dataset.ar],l=p.rows[p.rows.length-1];p.rows.push({d:l?l.d:p.domains[0],n:''});save();renderSet();return}
+  if(t.dataset.anb!==undefined){const i=+t.dataset.anb,v=document.querySelector(`[data-an="${i}"]`).value.trim();if(v&&!C.progs[i].domains.includes(v))C.progs[i].domains.push(v);save();renderSet();return}
+  if(t.dataset.impb!==undefined){const p=C.progs[+t.dataset.impb],txt=document.querySelector(`[data-imp="${t.dataset.impb}"]`).value;
+    txt.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const c=l.split('\t');let d,n;if(c.length>=2){d=c[0].trim();n=c.slice(1).join(' ').trim()}else{d=p.domains[0];n=l.trim()}if(!n)return;if(d&&!p.domains.includes(d))p.domains.push(d);p.rows.push({d:d||p.domains[0],n})});save();renderSet();return}
+  if(t.dataset.t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));$('#week').classList.toggle('hide',t.dataset.t!=='week');$('#set').classList.toggle('hide',t.dataset.t!=='set');if(t.dataset.t==='week')renderWeek();else renderSet()}
+  if(t.dataset.dp!==undefined){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Confirmer ?';setTimeout(()=>{t.textContent='🗑';delete t.dataset.arm},2000);return}C.progs.splice(+t.dataset.dp,1);save();renderSet()}});
+$('#addProg').onclick=()=>{const p={name:'Nouvelle matière',rows:[],domains:[]};C.progs.push(p);p.domains.push('Domaine 1');p.rows.push({d:'Domaine 1',n:''});save();renderSet()};
+$('#prev').onclick=()=>{weekStart=addDays(weekStart,-7);renderWeek()};$('#next').onclick=()=>{weekStart=addDays(weekStart,7);renderWeek()};
+$('#print').onclick=()=>window.print();
+$('#rhyConv').onclick=()=>{const t=$('#rhyPaste').value;if(t.trim()){C.rhythm=seqToRhythm(t);$('#rhy').value=C.rhythm;save()}};
+$('#brGo').onclick=()=>{const W=Math.max(1,+$('#brW').value||26),P=pistes(),cd=C.days.slice().sort((a,b)=>a-b);let msg=[];
+  P.forEach((x,i)=>{const pl=plan(x.key),n=x.notions.length;let per=1,every=1;
+    if(n>=W){per=Math.min(4,Math.max(1,Math.round(n/W)));every=1}else{per=1;every=Math.max(1,Math.floor(W/n))}
+    per=Math.min(per,cd.length);const days=[];const st=i%cd.length;for(let k=0;k<per;k++){const j=(st+Math.round(k*cd.length/per))%cd.length;if(!days.includes(cd[j]))days.push(cd[j])}
+    pl.lessonDays=days.sort((a,b)=>a-b);pl.every=every;pl.offset=every>1?(i%every):0;
+    msg.push(x.dom+' : '+(per>1?per+' notions/sem.':(every>1?'1 notion toutes les '+every+' sem.':'1 notion/sem.')))});
+  save();renderSet();$('#brMsg').textContent='Proposé → '+msg.join(' · ')};
+let drag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-grab]');if(!h)return;e.preventDefault();const[i,j]=h.dataset.grab.split(',').map(Number);drag={i,j,to:null};h.closest('tr').classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
+  if(e.clientY<70)window.scrollBy(0,-14);else if(e.clientY>innerHeight-70)window.scrollBy(0,14);
+  document.querySelectorAll('tr.dropT,tr.dropB').forEach(r=>r.classList.remove('dropT','dropB'));
+  const el=document.elementFromPoint(e.clientX,e.clientY),tr=el&&el.closest('tr[data-row]');drag.to=null;if(!tr)return;
+  const[i,j]=tr.dataset.row.split(',').map(Number);if(i!==drag.i)return;const r=tr.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;
+  drag.to=after?j+1:j;tr.classList.add(after?'dropB':'dropT')},{passive:false});
+function endDrag(){if(!drag)return;const d=drag;drag=null;if(d.to!==null){const R=C.progs[d.i].rows,it=R.splice(d.j,1)[0];let to=d.to>d.j?d.to-1:d.to;R.splice(to,0,it);save()}renderSet()}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+let rst=0;$('#reset').onclick=e=>{if(!rst){rst=1;e.target.textContent='Confirmer ?';setTimeout(()=>{rst=0;e.target.textContent='Remettre l\'exemple'},2000);return}C=demo();save();weekStart=null;renderSet();renderWeek()};
+load();renderWeek();
+<\/script></body></html></script>
 
   <!-- APPEL -->
   <section id="appel" class="panel">
@@ -8157,6 +8395,32 @@ function showToast(msg){
 }
 
 // ---------- Tabs ----------
+// ---------- Progression expansée (page intégrée, enregistrée dans l'onglet « Classe » du Sheet) ----------
+const PX_KEY = 'proto_expansee_v1', PX_TS = 'proto_expansee_ts', PX_ID = 'progx:main';
+let pxLoaded = false, pxLast = null, pxTimer = null;
+async function pxOnOpen(){
+  if (!pxLoaded){
+    pxLoaded = true;
+    try{ await hubSync(); }catch(e){}
+    const e = HUB[PX_ID], lts = localStorage.getItem(PX_TS) || '';
+    if (e && !e.deleted && e.data && (e.ts > lts || !localStorage.getItem(PX_KEY))){
+      try{ localStorage.setItem(PX_KEY, JSON.stringify(e.data)); localStorage.setItem(PX_TS, e.ts); }catch(_){}
+    }
+    pxLast = localStorage.getItem(PX_KEY);
+    document.getElementById('pxFrame').srcdoc = document.getElementById('pxTpl').textContent.replace(/<\\\/script>/g, '<' + '/script>');
+  }
+  if (!pxTimer) pxTimer = setInterval(pxPush, 3000);
+}
+function pxPush(){
+  const cur = localStorage.getItem(PX_KEY), st = document.getElementById('pxStatus');
+  if (!cur || cur === pxLast) return;
+  pxLast = cur;
+  try{
+    hubPut(PX_ID, 'progx', 'Progression expansée', JSON.parse(cur));
+    localStorage.setItem(PX_TS, HUB[PX_ID].ts);
+    if (st) st.textContent = cur.length > 45000 ? '⚠ Progression très volumineuse : elle risque de ne pas tenir dans une cellule du Sheet.' : '✓ Enregistré ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}) + ' (aussi dans le Google Sheet, onglet « Classe »)';
+  }catch(e){}
+}
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
@@ -8167,6 +8431,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       refreshProgressionData().then(ok => { if (ok) renderJournal(document.getElementById('journalDate').value); });
       if (agSub !== 'journal') agSwitch(agSub);
     }
+    if (btn.dataset.tab === 'prog') pxOnOpen();
     if (btn.dataset.tab === 'devoirs') devoirsSubRefresh();
     if (btn.dataset.tab === 'temps') ttOnOpen();
     if (btn.dataset.tab === 'classe') clOnOpen();
