@@ -1539,7 +1539,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 09h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 12h10 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1598,7 +1598,7 @@
   <!-- PROGRESSION EXPANSÉE -->
   <section id="prog" class="panel">
     <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
-    <iframe id="pxFrame" title="Progression expansée" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
+    <iframe id="pxFrame" title="Progression expansée" allowfullscreen allow="fullscreen" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
   </section>
   <script type="text/plain" id="pxTpl"><!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1614,7 +1614,7 @@ main{padding:12px;max-width:1500px;margin:auto}
 button,select,input,textarea{font:inherit;font-family:inherit}
 button{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
 button.pri{background:#2E2A24;color:#fff;border-color:#2E2A24}
-button.tab.on{background:#FFF3DE;color:#2E2A24;font-weight:700;border-color:#C9A94C}
+button.sb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;margin-left:4px}button.sb.on{background:#C9A94C;color:#fff;font-weight:700;border-color:#C9A94C}button.tab.on{background:#FFF3DE;color:#2E2A24;font-weight:700;border-color:#C9A94C}
 .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 8px} h3{font-size:13px;margin:10px 0 4px}
 .small{font-size:12px;color:var(--soft)}#plan,#apps{overflow-x:auto}#plan table{min-width:1050px}#apps table{min-width:1350px}.dc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-right:5px;font-size:11px;line-height:1}.dc input{margin:0;width:18px;height:18px}.grab{touch-action:none}
@@ -1628,6 +1628,12 @@ th{background:#F4EEDF;font-size:12px}
 .day h4{margin:0;padding:8px 10px;background:#F4EEDF;display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:14px}.day h4 select{width:100%;font-size:12px;background:#fff}
 .day .sum{padding:6px 10px;font-size:12px;background:#FFFDF8;border-bottom:1px solid #eee}
 .sec{padding:6px 10px;border-bottom:1px solid #f0f0f0}
+.fsb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:18px;cursor:pointer;color:#555;min-height:0;margin-left:4px}
+#fs{position:fixed;inset:0;z-index:50;background:var(--paper,#FBF7EF);overflow:auto;padding:14px 18px}#fs.hide{display:none}
+#fs .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}#fs h2{margin:0;font-size:22px;flex:1}
+#fs .fsit{font-size:20px;padding:9px 4px;border-bottom:1px solid var(--line,#E4DCC9)}#fs .fsit .lab{font-size:14px;padding:1px 6px}
+#fs .fsl{display:inline-block;margin-left:8px;font-size:15px;border:1px solid #C9A94C;border-radius:8px;padding:2px 9px;text-decoration:none;color:#2E2A24;background:#FFF3DE}
+#fs .dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin:0 4px;border:1px solid rgba(0,0,0,.15)}#fs .leg{font-size:14px;margin-bottom:8px;color:#555}#fs .leg .dot{width:13px;height:13px;margin:0 3px 0 10px}#fs .fsnolink{font-size:13px;color:#aaa;margin-left:8px}#fs .sup{font-size:20px}
 .sec b.t{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11px;margin-bottom:3px;color:#fff}
 .sec .it{margin:2px 0;line-height:1.3}
 .tL{background:var(--L)}.tM{background:#C9A94C}.tE{background:var(--E)}.tV{background:var(--V)}.tR{background:var(--R)}
@@ -1636,18 +1642,22 @@ th{background:#F4EEDF;font-size:12px}
 .lab.w{background:var(--E)}
 .sup{background:#fff3e0;border-radius:6px;padding:3px 6px;margin:3px 0}
 .hide{display:none}.grab{cursor:grab;touch-action:none;font-size:20px;text-align:center;color:#888;user-select:none}tr.dragging{opacity:.4}tr.dropB td{border-bottom:3px solid var(--g)}tr.dropT td{border-top:3px solid var(--g)}
+  .sh{display:flex;align-items:center;justify-content:space-between}.srt{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:12px;line-height:18px;cursor:pointer;color:#555;min-height:0}
 @media print{header,.noprint{display:none}body{background:#fff}.day{break-inside:avoid}}
 </style></head><body>
 <header><h1>🗓️ Progression expansée</h1>
+<button class="sb" data-sess="matin">☀️ Début de journée</button><button class="sb" data-sess="apm">🌤 Fin de journée</button>
 <button class="tab on" data-t="week">📅 Semaine</button><button class="tab" data-t="set">⚙️ Réglages</button></header>
+<div id="fs" class="hide"></div>
 <main>
 <section id="week">
   <div class="card noprint row">
     <button id="prev">◀</button><b id="wlab"></b><button id="next">▶</button><button id="wtoday" title="Revenir à aujourd'hui">Aujourd'hui</button><label class="small" style="margin-left:6px">Aller à <input type="date" id="wgo"></label>
-    <span style="flex:1"></span><span class="small">Menu « ⚙ » sur chaque jour : décaler tout d'un jour, ou répartir la journée sur les autres jours.</span>
+    <label class="small" title="Décaler ou répartir un jour pour les deux jeux en même temps"><input type="checkbox" id="both"> Décaler les deux jeux ensemble</label><span style="flex:1"></span><span class="small">Menu « ⚙ » sur chaque jour : décaler tout d'un jour, ou répartir la journée sur les autres jours.</span>
     <button id="print">🖨 Imprimer</button>
   </div>
   <div id="wsum" class="card small"></div>
+  <div id="pullBox" class="card small noprint hide"></div>
   <div class="week" id="days"></div>
 </section>
 <section id="set" class="hide">
@@ -1700,7 +1710,7 @@ function demo(){return{start:'2026-12-14',days:[1,2,4,5],
   {name:'Lecture',notions:'Lecture | Son [a]\nLecture | Son [i]\nLecture | Son [o]\nLecture | Son [u]\nLecture | Son [é]\nLecture | Son [r]\nLecture | Son [l]\nLecture | Son [ch]\nDictée | Dictée de syllabes a-i-o\nDictée | Dictée de mots a-i-o-u\nDictée | Dictée de syllabes é-r-l\nDictée | Dictée de mots é-r-l'}],
  apps:defaultApps(),over:{},plan:{'Maths|Nombres':{lesson:4,eval:[5],support:'Livret nombres et calcul'},'Maths|Calcul mental':{lesson:1,eval:[5],support:'Livret calcul mental'},'Maths|Problèmes':{lesson:2,eval:[5],support:'Livret problèmes'},
   'EDL|Étude de la langue':{lesson:5,eval:[1],support:'Livret évaluation EDL'},'Lecture|Lecture':{lesson:2,eval:[2],support:'Livret évaluation lecture'},'Lecture|Dictée':{lesson:4,eval:[4],support:'Cahier de dictée'}}}}
-let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};if(!C.apps)C.apps=defaultApps();defaultApps().forEach(d=>{if(!C.apps.some(a=>a.name===d.name))C.apps.push(d)});C.apps.forEach(a=>{if(a.name==='Calcul mental'&&(a.exo==='https://calcul-mental-xi.vercel.app/'||!a.exo||a.exo==='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f={ex}')){a.lecon='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les';a.mod='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0';a.exo='https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'}});C.progs.forEach(migr)}
+let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};if(!C.apps)C.apps=defaultApps();defaultApps().forEach(d=>{if(!C.apps.some(a=>a.name===d.name))C.apps.push(d)});C.apps.forEach(a=>{if(a.name==='Calcul mental'&&(a.exo==='https://calcul-mental-xi.vercel.app/'||!a.exo||a.exo==='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f={ex}')){a.lecon='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les';a.mod='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0';a.exo='https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'}});C.progs.forEach(migr);if(!C.sess)C.sess='matin'}
 const PRESET_DOM=['Nombres','Calcul mental','Problèmes','Mesure','Géométrie','Étude de la langue','Lecture','Compréhension','Dictée','Écriture','Rédaction','Questionner le monde'];
 function defaultApps(){return[{name:'Calcul mental',lecon:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les',mod:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0',exo:'https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'},{name:'Nombres et calcul',lecon:'',exo:''},{name:'EDL',lecon:'',exo:''},{name:'Problèmes',lecon:'',exo:''},{name:'Encodage (lecture)',lecon:'',exo:''},{name:'Questionner le monde',lecon:'',exo:''},{name:'Art',lecon:'',exo:''}]}
 const APP_BY_DOM={'nombres':'Nombres et calcul','calcul mental':'Calcul mental','étude de la langue':'EDL','problèmes':'Problèmes','lecture':'Encodage (lecture)','questionner le monde':'Questionner le monde','art':'Art'};
@@ -1749,8 +1759,12 @@ function brickUrl(b){{const ap=(C.apps||[]).find(a=>a.name===b.pl.app);if(ap&&ap
 function lnk(b){const u=brickUrl(b);return u?` <a href="${esc(u)}" target="_blank" rel="noopener" title="Ouvrir ${esc(b.pl.app)}" style="text-decoration:none">🔗</a>`:''}
 function tag(b){return lnk(b)+(b.from?` <span class="small">↪ de ${WD[wd(b.from)].toLowerCase()}${b.slot?' · '+(b.slot==='matin'?'matin':'après-midi'):''}</span>`:'')}
 function label(b){return `n°${b.k+1} ${b.n}`}
+function pullInfo(){if(C.sess!=='apm'||!C.alt)return null;const sv=C;C=C.alt;_wk=null;let r;try{r={B:bricks(),P:pistes()}}finally{C=sv;_wk=null}return r}
 function renderWeek(){_wk=null;
   if(!weekStart)weekStart=weekOfToday();
+  const PI=pullInfo(),pull=(C.pull||[]);
+  const pb=$('#pullBox');pb.classList.toggle('hide',!PI);
+  if(PI){const ds=[...new Set(PI.P.map(x=>x.dom))];pb.innerHTML='<b>🌤 Fin de journée : reprendre des entraînements du début de journée</b><br>'+(ds.length?ds.map(d=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-pull="${esc(d)}" ${pull.includes(d)?'checked':''}> ${esc(d)}</label>`).join(''):'<span class="small">La progression du début de journée est vide.</span>')+'<br><span class="small">Art, QDM, anglais… se règlent dans cette progression de fin de journée. Par défaut, les jours décalés ou répartis sont propres à chaque jeu ; coche « Décaler les deux jeux ensemble » pour les appliquer aux deux.</span>'}
   const B=bricks(),end=addDays(weekStart,6);$('#wlab').textContent='Semaine du '+fr(weekStart)+' au '+fr(addDays(weekStart,4));
   const sd=nominalDays().filter(d=>d>=weekStart&&d<=end);const showWeak=true;
   // résumé
@@ -1758,20 +1772,55 @@ function renderWeek(){_wk=null;
   $('#wsum').innerHTML='<b>Notions lancées cette semaine :</b> '+(les.length?les.sort((a,b)=>a.date<b.date?-1:1).map(b=>`${WD[wd(b.date)].slice(0,3)} ${esc(b.P.dom)} ${label(b)}`).map(x=>'<span style="margin-right:10px">'+esc(x).replace(/&amp;/g,'&')+'</span>').join(''):'aucune')
     +'<br><b>Évaluations :</b> '+(()=>{const e=B.filter(b=>b.t==='V'&&b.date>=weekStart&&b.date<=end);const g={};e.forEach(b=>{const k=b.date+'|'+(b.pl.support||b.P.dom);g[k]=(g[k]||0)+1});return Object.keys(g).sort().map(k=>`${WD[wd(k.split('|')[0])].slice(0,3)} ${esc(k.split('|')[1])} (${g[k]})`).join(' · ')||'aucune'})();
   $('#days').innerHTML=sd.length?sd.map(d=>{const bs=B.filter(b=>b.date===d);const g=t=>bs.filter(b=>b.t===t);
-    const sec=(t,cls,name,inner)=>inner?`<div class="sec"><b class="t ${cls}">${name}</b>${inner}</div>`:'';
-    const L=g('L'),M=g('M'),R=g('R'),V=g('V'),E=g('E').sort((a,b)=>(+((a.l||'').replace(/\D/g,''))||99)-(+((b.l||'').replace(/\D/g,''))||99));
+    const SM=C.srt||{};const sico=t=>SM[t]==='asc'?'↑':SM[t]==='desc'?'↓':'⇅';const stit=t=>SM[t]==='asc'?'Du plus ancien au plus récent (touche pour inverser)':SM[t]==='desc'?'Du plus récent au plus ancien (touche pour revenir à l\'ordre normal)':'Trier du plus ancien au plus récent';
+    const sec=(t,cls,name,inner)=>inner?`<div class="sec"><div class="sh"><b class="t ${cls}">${name}</b><button class="srt noprint" data-srt="${t}" title="${stit(t)}">${sico(t)}</button><button class="fsb noprint" data-fs="${t}|${d}" title="Plein écran (avec les liens)">⛶</button></div>${inner}</div>`:'';
+    const so=(t,arr)=>{const m=SM[t];if(!m)return arr;const q=arr.slice();q.sort((a,b)=>(m==='asc'?1:-1)*((a.k-b.k)||((+((a.l||'').replace(/\D/g,''))||99)-(+((b.l||'').replace(/\D/g,''))||99))));return q};
+    const L=so('L',g('L')),M=so('M',g('M')),R=so('R',g('R')),V=so('V',g('V')),E=so('E',g('E').sort((a,b)=>(+((a.l||'').replace(/\D/g,''))||99)-(+((b.l||'').replace(/\D/g,''))||99)));
     const enN=b=>+((b.l||'').replace(/\D/g,''))||99;
     const Ehtml=E.filter(b=>showWeak||enN(b)<=3).map(b=>`<div class="it ${enN(b)<=3?'en-strong':'en-weak'}"><span class="lab ${enN(b)<=3?'':'w'}">${esc(b.l||'E')}</span>${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('');
     const sup={};V.forEach(b=>{const k=b.pl.support||'(support non défini)';(sup[k]=sup[k]||[]).push(b)});
     const Vhtml=Object.keys(sup).map(k=>`<div class="sup">📘 <b>${esc(k)}</b>${sup[k].map(b=>`<div class="it">${esc(b.l||'')} ${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('')}</div>`).join('');
     const it=(arr)=>arr.map(b=>`<div class="it">${esc(b.P.dom)} ${esc(label(b))}${tag(b)}</div>`).join('');
+    const PE=PI?PI.B.filter(b=>b.date===d&&b.t==='E'&&pull.includes(b.P.dom)).sort((a,b)=>enN(a)-enN(b)):[];
+    const PEhtml=PE.map(b=>`<div class="it ${enN(b)<=3?'en-strong':'en-weak'}"><span class="lab ${enN(b)<=3?'':'w'}">${esc(b.l||'E')}</span>${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('');
+    const pullSec=PI?`<div class="sec"><b class="t tE">Entraînements repris du début de journée (${PE.length})</b>${PEhtml||'<div class="small">Coche les domaines à reprendre ci-dessus.</div>'}</div>`:'';
     const ov=C.over[d]||{mode:'normal'};
     const ctl=`<select data-ov="${d}" class="noprint" title="Aménager ce jour"><option value="normal">⚙ Jour normal</option><option value="shift" ${ov.mode==='shift'?'selected':''}>Décaler tout d'un jour (jour sans classe)</option><option value="spread" ${ov.mode==='spread'?'selected':''}>Répartir sur les autres jours</option></select>`;
     if(ov.mode==='shift')return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span>${ctl}</h4><div class="sec">⏭ Jour sans classe : toutes les briques suivantes sont décalées d'un jour de classe.</div></div>`;
     const spreadBox=ov.mode==='spread'?`<div class="sec" style="background:#fff8e1">🏃 Journée aménagée : les leçons, évaluations et missions passent au prochain jour ; les entraînements sont répartis sur les 3 jours suivants, en <select data-ovs="${d}"><option value="matin" ${ov.slot==='matin'?'selected':''}>matin</option><option value="apres" ${ov.slot==='apres'?'selected':''}>après-midi</option></select>. <input type="text" data-ovn="${d}" value="${esc(ov.note||'')}" placeholder="Motif (sport, sortie…)" style="width:100%;margin-top:4px"></div>`:'';
     return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span>${ctl}</h4>${spreadBox}
-      <div class="sum"><span class="small">${bs.length} brique${bs.length>1?'s':''}</span> · ${L.length?'🔵 '+L.map(b=>esc(b.P.dom)+' n°'+(b.k+1)).join(' · '):'— pas de nouvelle leçon'}</div>
+      ${pullSec}<div class="sum"><span class="small">${bs.length} brique${bs.length>1?'s':''}</span> · ${L.length?'🔵 '+L.map(b=>esc(b.P.dom)+' n°'+(b.k+1)).join(' · '):'— pas de nouvelle leçon'}</div>
       ${sec('L','tL','Leçon',it(L))}${sec('M','tM','Modelage',it(M))}${sec('E','tE','Entraînement ('+E.length+')',Ehtml)}${sec('V','tV','Évaluation',Vhtml)}${sec('R','tR','Mission',it(R))}</div>`}).join(''):'<div class="card">Pas de jour de classe cette semaine (vacances ?).</div>'}
+const DPAL=['#4682B4','#BA55D3','#FFA500','#43A047','#DC143C','#00ACC1','#8D6E63','#F06292','#7CB342','#5C6BC0'];
+function domColor(key){const pl=plan(key);if(pl.color)return pl.color;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return DPAL[h%DPAL.length]}
+let FS=null;
+const FSN={L:'Leçons',M:'Modelages',E:'Entraînements',V:'Évaluations',R:'Missions'};
+function bricksOf(sess){if(C.sess===sess||!C.alt)return bricks();const sv=C;C=C.alt;_wk=null;try{return bricks()}finally{C=sv;_wk=null}}
+function fsLink(b){const u=brickUrl(b);return u?`<a class="fsl" href="${esc(u)}" target="_blank" rel="noopener">🔗 Ouvrir</a>`:'<span class="fsnolink">pas de lien</span>'}
+function renderFS(){const el=$('#fs');if(!FS){el.classList.add('hide');return}
+  const {t,d,sess}=FS;el.classList.remove('hide');
+  let B=bricksOf(sess).filter(b=>b.date===d&&b.t===t);
+  const en=b=>+((b.l||'').replace(/\D/g,''))||99;
+  const SC=(sess===C.sess?C:C.alt)||C,m=(SC.srt||{})[t]||(t==='E'?'desc':t==='V'?'asc':'');
+  B.sort((a,b)=>m?(m==='asc'?1:-1)*((a.k-b.k)||(en(a)-en(b))):0);
+  const lab=b=>b.l?`<span class="lab ${t==='E'&&en(b)>3?'w':''}">${esc(b.l)}</span>`:'';
+  const it=b=>`<div class="fsit">${lab(b)}<span class="dot" style="background:${domColor(b.P.key)}" title="${esc(b.P.dom)}"></span> ${t==='L'||t==='M'||t==='R'?'n°'+(b.k+1)+' ':''}${esc(b.n)}${b.from?` <span class="small">↪ de ${WD[wd(b.from)].toLowerCase()}</span>`:''}${fsLink(b)}</div>`;
+  let body;
+  if(!B.length)body='<div class="fsit" style="color:#999">Rien à ce moment-là.</div>';
+  else if(t==='V'){const g={};B.forEach(b=>{const k=b.pl.support||'(support non défini)';(g[k]=g[k]||[]).push(b)});body=Object.keys(g).map(k=>`<div class="sup">📘 <b>${esc(k)}</b>${g[k].map(it).join('')}</div>`).join('')}
+  else body=B.map(it).join('');
+  const sub=m==='asc'?'du plus ancien au plus récent':m==='desc'?'du plus récent au plus ancien':'';
+  el.innerHTML=`<div class="fbar"><h2>${FSN[t]} · ${WD[wd(d)]} ${fr(d)} <span class="small">${sub}</span></h2>
+    <button class="sb ${sess==='matin'?'on':''}" data-fss="matin">☀️ Début de journée</button><button class="sb ${sess==='apm'?'on':''}" data-fss="apm">🌤 Fin de journée</button>
+    <button class="sb" data-fsd="-1">◀ Jour</button><button class="sb" data-fsd="1">Jour ▶</button><button class="sb" data-fsx="1">✕ Fermer</button></div>${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].length?`<div class="leg">${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].map(([k,n])=>`<span class="dot" style="background:${domColor(k)}"></span>${esc(n)}`).join('')}</div>`:''}${body}`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs],[data-fss],[data-fsd],[data-fsx]');if(!b)return;
+  if(b.dataset.fs){const[t,d]=b.dataset.fs.split('|');FS={t,d,sess:C.sess};renderFS();try{const r=$('#fs').requestFullscreen&&$('#fs').requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(_){}return}
+  if(!FS)return;
+  if(b.dataset.fss){FS.sess=b.dataset.fss}
+  else if(b.dataset.fsd){const ds=nominalDays();const n=+b.dataset.fsd;const nx=n<0?ds.filter(x=>x<FS.d).pop():ds.find(x=>x>FS.d);if(nx)FS.d=nx}
+  else if(b.dataset.fsx){FS=null;try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}}
+  renderFS()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS){FS=null;renderFS()}});
 function fr(s){const d=pd(s);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')}
 // réglages
 function renderSet(){_wk=null;
@@ -1799,12 +1848,13 @@ function renderSet(){_wk=null;
       <td style="white-space:nowrap">${cd.map(w=>`<label class="dc"><span>${DL[w]}</span><input type="checkbox" data-ld="${esc(x.key)}" data-w="${w}" ${pl.lessonDays.includes(w)?'checked':''}></label>`).join('')}</td>
       <td class="small">${pl.lessonDays.length?(fin?'fin de la dernière leçon : '+fr(fin):'au-delà du calendrier (420 jours)'):'—'}</td>
       <td style="white-space:nowrap">${cd.map(w=>`<label class="dc"><span>${DL[w]}</span><input type="checkbox" data-e="${esc(x.key)}" data-w="${w}" ${pl.eval.includes(w)?'checked':''}></label>`).join('')}</td>
-      <td><input type="text" data-s="${esc(x.key)}" value="${esc(pl.support)}" style="width:100%"></td><td><select data-pa="${esc(x.key)}"><option value="">—</option>${C.apps.map(a=>`<option ${pl.app===a.name?'selected':''}>${esc(a.name)}</option>`).join('')}</select></td></tr>`}).join('')+'</table>'}
+      <td style="white-space:nowrap"><input type="text" data-s="${esc(x.key)}" value="${esc(pl.support)}" style="width:calc(100% - 36px)"> <input type="color" data-col="${esc(x.key)}" value="${domColor(x.key)}" title="Couleur de la matière (rond en plein écran)" style="width:30px;height:26px;padding:0;border:1px solid var(--line);vertical-align:middle"></td><td><select data-pa="${esc(x.key)}"><option value="">—</option>${C.apps.map(a=>`<option ${pl.app===a.name?'selected':''}>${esc(a.name)}</option>`).join('')}</select></td></tr>`}).join('')+'</table>'}
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='start'){C.start=t.value;weekStart=null}
   else if(t.id==='vac')C.vac=t.value;else if(t.id==='rhy')C.rhythm=t.value;
   else if(t.dataset.pn!==undefined){C.progs[+t.dataset.pn].name=t.value}
   else if(t.dataset.s!==undefined){plan(t.dataset.s).support=t.value}
+  else if(t.dataset.col!==undefined){plan(t.dataset.col).color=t.value;save();return}
   else if(t.dataset.st!==undefined){plan(t.dataset.st).start=t.value}
   else if(t.dataset.apn!==undefined){C.apps[+t.dataset.apn].name=t.value}
   else if(t.dataset.apb!==undefined){C.apps[+t.dataset.apb].base=t.value}
@@ -1814,9 +1864,10 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.apm!==undefined){C.apps[+t.dataset.apm].mod=t.value}
   else if(t.dataset.rc){const[a,b]=t.dataset.rc.split(',');C.progs[+a].rows[+b].c=t.value}
   else if(t.dataset.rn){const[a,b]=t.dataset.rn.split(',');C.progs[+a].rows[+b].n=t.value}
-  else if(t.dataset.ovn!==undefined){C.over[t.dataset.ovn].note=t.value}
+  else if(t.dataset.ovn!==undefined){const d=t.dataset.ovn;C.over[d].note=t.value;if(C.both&&C.alt&&C.alt.over&&C.alt.over[d])C.alt.over[d].note=t.value}
   else return;save();if(t.dataset.pn!==undefined){clearTimeout(window._t);window._t=setTimeout(renderSet,900)}});
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.pull!==undefined){const d=t.dataset.pull;C.pull=t.checked?[...new Set((C.pull||[]).concat(d))]:(C.pull||[]).filter(x=>x!==d);save();renderWeek();return}
   if(t.dataset.wd){const w=+t.dataset.wd;C.days=t.checked?[...new Set(C.days.concat(w))]:C.days.filter(x=>x!==w);renderSet()}
   else if(t.dataset.rd){const[a,b]=t.dataset.rd.split(',');C.progs[+a].rows[+b].d=t.value;save();renderSet();return}
   else if(t.dataset.ap!==undefined){const i=+t.dataset.ap;if(t.value==='__new'){document.querySelector(`[data-an="${i}"]`).style.display='';document.querySelector(`[data-anb="${i}"]`).style.display='';return}if(t.value&&!C.progs[i].domains.includes(t.value))C.progs[i].domains.push(t.value);save();renderSet();return}
@@ -1824,10 +1875,12 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.ev!==undefined){plan(t.dataset.ev).every=+t.value;plan(t.dataset.ev).manual=true;save();renderSet();return}
   else if(t.dataset.ld!==undefined){const pl=plan(t.dataset.ld),w=+t.dataset.w;pl.manual=true;pl.lessonDays=t.checked?[...new Set(pl.lessonDays.concat(w))].sort((a,b)=>a-b):pl.lessonDays.filter(x=>x!==w);save();renderSet();return}
   else if(t.dataset.e!==undefined){const pl=plan(t.dataset.e),w=+t.dataset.w;pl.eval=t.checked?[...new Set(pl.eval.concat(w))]:pl.eval.filter(x=>x!==w)}
-  else if(t.dataset.ov!==undefined){const d=t.dataset.ov;if(t.value==='normal')delete C.over[d];else C.over[d]=Object.assign({mode:t.value,slot:'matin',note:''},C.over[d]||{},{mode:t.value});save();renderWeek();return}
-  else if(t.dataset.ovs!==undefined){C.over[t.dataset.ovs].slot=t.value;save();renderWeek();return}
+  else if(t.dataset.ov!==undefined){const d=t.dataset.ov;const tg=[C];if(C.both&&C.alt)tg.push(C.alt);tg.forEach(X=>{if(!X.over)X.over={};if(t.value==='normal')delete X.over[d];else X.over[d]=Object.assign({mode:t.value,slot:'matin',note:''},X.over[d]||{},{mode:t.value})});save();renderWeek();return}
+  else if(t.id==='both'){C.both=t.checked;if(C.alt)C.alt.both=t.checked;save();return}
+  else if(t.dataset.ovs!==undefined){const d=t.dataset.ovs;[C].concat(C.both&&C.alt&&C.alt.over&&C.alt.over[d]?[C.alt]:[]).forEach(X=>{X.over[d].slot=t.value});save();renderWeek();return}
   save()});
 document.addEventListener('click',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.srt){const m=t.dataset.srt;C.srt=C.srt||{};const c=C.srt[m];C.srt[m]=!c?'asc':c==='asc'?'desc':'';if(!C.srt[m])delete C.srt[m];save();renderWeek();return}
   if(t.dataset.pw){const q0=t.dataset.pw.lastIndexOf('|'),k=t.dataset.pw.slice(0,q0),n=t.dataset.pw.slice(q0+1),pl=plan(k),N=+n;pl.manual=true;const cd=C.days.slice().sort((a,b)=>a-b);
     if(N===1)pl.lessonDays=[pl.lessonDays[0]||cd[0]];else{const idx=[];for(let i=0;i<N&&i<cd.length;i++){const j=Math.round(i*cd.length/N);if(!idx.includes(j))idx.push(j)};let j=0;while(idx.length<Math.min(N,cd.length)){if(!idx.includes(j))idx.push(j);j++}pl.lessonDays=idx.sort((a,b)=>a-b).map(i=>cd[i])}
     save();renderSet();return}
@@ -1879,7 +1932,11 @@ document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
 function endDrag(){if(!drag)return;const d=drag;drag=null;if(d.to!==null){const R=C.progs[d.i].rows,it=R.splice(d.j,1)[0];let to=d.to>d.j?d.to-1:d.to;R.splice(to,0,it);save()}renderSet()}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 let rst=0;$('#reset').onclick=e=>{if(!rst){rst=1;e.target.textContent='Confirmer ?';setTimeout(()=>{rst=0;e.target.textContent='Remettre l\'exemple'},2000);return}C=demo();save();weekStart=null;renderSet();renderWeek()};
-load();renderWeek();
+function blankSet(){return{start:C.start,days:C.days,vac:C.vac,rhythm:C.rhythm,progs:[{name:'Nouvelle matière',rows:[{d:'Domaine 1',n:''}],domains:['Domaine 1']}],plan:{},over:{},apps:C.apps}}
+function refreshSess(){const bx=$('#both');if(bx)bx.checked=!!C.both;document.querySelectorAll('.sb').forEach(b=>b.classList.toggle('on',b.dataset.sess===C.sess))}
+function switchSess(to){if(C.sess===to)return;const cur=C,o=cur.alt||blankSet();delete cur.alt;['start','days','vac','apps'].forEach(k=>o[k]=cur[k]);o.sess=to;o.both=cur.both;o.alt=cur;o.progs.forEach(migr);C=o;save();weekStart=null;refreshSess();renderWeek();renderSet()}
+document.querySelectorAll('.sb').forEach(b=>b.onclick=()=>switchSess(b.dataset.sess));
+load();refreshSess();renderWeek();
 <\/script></body></html></script>
 
   <!-- APPEL -->
@@ -8459,6 +8516,10 @@ async function pxOnOpen(){
     if (e && !e.deleted && e.data && (e.ts > lts || !localStorage.getItem(PX_KEY))){
       try{ localStorage.setItem(PX_KEY, JSON.stringify(e.data)); localStorage.setItem(PX_TS, e.ts); }catch(_){}
     }
+    try{
+      const ea = HUB['progx:alt'], raw = localStorage.getItem(PX_KEY);
+      if (raw && ea && !ea.deleted && ea.data){ const o = JSON.parse(raw); if (!o.alt){ o.alt = ea.data; localStorage.setItem(PX_KEY, JSON.stringify(o)); } }
+    }catch(_){}
     pxLast = localStorage.getItem(PX_KEY);
     document.getElementById('pxFrame').srcdoc = document.getElementById('pxTpl').textContent.replace(/<\\\/script>/g, '<' + '/script>');
   }
@@ -8469,7 +8530,9 @@ function pxPush(){
   if (!cur || cur === pxLast) return;
   pxLast = cur;
   try{
-    hubPut(PX_ID, 'progx', 'Progression expansée', JSON.parse(cur));
+    const obj = JSON.parse(cur), alt = obj.alt; delete obj.alt;
+    hubPut(PX_ID, 'progx', 'Progression expansée', obj);
+    if (alt) hubPut('progx:alt', 'progx', 'Progression expansée (autre demi-journée)', alt);
     localStorage.setItem(PX_TS, HUB[PX_ID].ts);
     if (st) st.textContent = cur.length > 45000 ? '⚠ Progression très volumineuse : elle risque de ne pas tenir dans une cellule du Sheet.' : '✓ Enregistré ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}) + ' (aussi dans le Google Sheet, onglet « Classe »)';
   }catch(e){}
