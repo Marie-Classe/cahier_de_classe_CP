@@ -1572,7 +1572,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 17h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 19h30 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1667,7 +1667,7 @@ th{background:#F4EEDF;font-size:12px}
 @media print{header,.noprint{display:none}body{background:#fff}.day{break-inside:avoid}}
 </style></head><body>
 <header><h1>🗓️ Progression expansée</h1>
-<button class="sb" data-sess="matin">☀️ Début de journée</button><button class="sb" data-sess="apm">🌤 Fin de journée</button>
+<button class="sb" data-sess="matin">Français-Maths</button><button class="sb" data-sess="apm">Autres matières</button>
 <button class="tab on" data-t="week">📅 Semaine</button><button class="tab" data-t="set">⚙️ Réglages</button></header>
 <div id="fs" class="hide"></div>
 <main>
@@ -1786,7 +1786,7 @@ function renderWeek(){_wk=null;
   if(!weekStart)weekStart=weekOfToday();
   const PI=pullInfo(),pull=(C.pull||[]);
   const pb=$('#pullBox');pb.classList.toggle('hide',!PI);
-  if(PI){const ds=[...new Set(PI.P.map(x=>x.dom))];pb.innerHTML='<b>🌤 Fin de journée : reprendre des entraînements du début de journée</b><br>'+(ds.length?ds.map(d=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-pull="${esc(d)}" ${pull.includes(d)?'checked':''}> ${esc(d)}</label>`).join(''):'<span class="small">La progression du début de journée est vide.</span>')+'<br><span class="small">Art, QDM, anglais… se règlent dans cette progression de fin de journée. Par défaut, les jours décalés ou répartis sont propres à chaque jeu ; coche « Décaler les deux jeux ensemble » pour les appliquer aux deux.</span>'}
+  if(PI){const ds=[...new Set(PI.P.map(x=>x.dom))];pb.innerHTML='<b>Autres matières : reprendre des entraînements de Français-Maths</b><br>'+(ds.length?ds.map(d=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-pull="${esc(d)}" ${pull.includes(d)?'checked':''}> ${esc(d)}</label>`).join(''):'<span class="small">La progression Français-Maths est vide.</span>')+'<br><span class="small">Art, QDM, anglais… se règlent dans cette progression « Autres matières ». Par défaut, les jours décalés ou répartis sont propres à chaque jeu ; coche « Décaler les deux jeux ensemble » pour les appliquer aux deux.</span>'}
   const B=bricks(),end=addDays(weekStart,6);$('#wlab').textContent='Semaine du '+fr(weekStart)+' au '+fr(addDays(weekStart,4));
   const sd=nominalDays().filter(d=>d>=weekStart&&d<=end);const showWeak=true;
   // résumé
@@ -1805,7 +1805,7 @@ function renderWeek(){_wk=null;
     const it=(arr)=>arr.map(b=>`<div class="it">${esc(b.P.dom)} ${esc(label(b))}${tag(b)}</div>`).join('');
     const PE=PI?PI.B.filter(b=>b.date===d&&b.t==='E'&&pull.includes(b.P.dom)).sort((a,b)=>enN(a)-enN(b)):[];
     const PEhtml=PE.map(b=>`<div class="it ${enN(b)<=3?'en-strong':'en-weak'}"><span class="lab ${enN(b)<=3?'':'w'}">${esc(b.l||'E')}</span>${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('');
-    const pullSec=PI?`<div class="sec"><b class="t tE">Entraînements repris du début de journée (${PE.length})</b>${PEhtml||'<div class="small">Coche les domaines à reprendre ci-dessus.</div>'}</div>`:'';
+    const pullSec=PI?`<div class="sec"><b class="t tE">Entraînements repris de Français-Maths (${PE.length})</b>${PEhtml||'<div class="small">Coche les domaines à reprendre ci-dessus.</div>'}</div>`:'';
     const ov=C.over[d]||{mode:'normal'};
     const ctl=`<select data-ov="${d}" class="noprint" title="Aménager ce jour"><option value="normal">⚙ Jour normal</option><option value="shift" ${ov.mode==='shift'?'selected':''}>Décaler tout d'un jour (jour sans classe)</option><option value="spread" ${ov.mode==='spread'?'selected':''}>Répartir sur les autres jours</option></select>`;
     if(ov.mode==='shift')return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span>${ctl}</h4><div class="sec">⏭ Jour sans classe : toutes les briques suivantes sont décalées d'un jour de classe.</div></div>`;
@@ -1844,7 +1844,7 @@ function renderFS(){const el=$('#fs');if(!FS){el.classList.add('hide');try{if(wi
   else body=B.map(it).join('');
   const sub=m==='asc'?'du plus ancien au plus récent':m==='desc'?'du plus récent au plus ancien':'';
   const html=`<div class="fbar"><h2>${FSN[t]} · ${WD[wd(d)]} ${fr(d)} <span class="fsub">${sub}</span></h2>
-    <button class="sb ${sess==='matin'?'on':''}" data-fss="matin">☀️ Début de journée</button><button class="sb ${sess==='apm'?'on':''}" data-fss="apm">🌤 Fin de journée</button>
+    <button class="sb ${sess==='matin'?'on':''}" data-fss="matin">Français-Maths</button><button class="sb ${sess==='apm'?'on':''}" data-fss="apm">Autres matières</button>
     <button class="sb" data-fsd="-1">◀ Jour</button><button class="sb" data-fsd="1">Jour ▶</button><button class="sb" data-fsx="1">✕ Fermer</button></div>${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].length?`<div class="leg">${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].map(([k,n])=>`<span class="dot" style="background:${domColor(k)}"></span>${esc(n)}`).join('')}</div>`:''}${body}`;
   let host=null;try{host=window.parent&&window.parent.pxFsShow}catch(_){}
   if(host)window.parent.pxFsShow(html);else{el.classList.remove('hide');el.innerHTML=html}}
@@ -2034,7 +2034,7 @@ load();refreshSess();renderWeek();
       <button class="navbtn" id="nextDay">→</button>
     </div>
     <div class="day-label" id="dayLabel"></div>
-    <div class="ct-row" style="margin:8px 0 4px;"><button class="plan-btn main" id="openAM">☀️ Ouvrir les liens du matin</button><button class="plan-btn main" id="openPM">🌤 Ouvrir les liens de l'après-midi</button></div>
+    <div class="ct-row" style="margin:8px 0 4px;"><button class="plan-btn main" id="jPrintBtn">🖨 Imprimer la journée</button><button class="plan-btn main" id="openAM">☀️ Ouvrir les liens du matin</button><button class="plan-btn main" id="openPM">🌤 Ouvrir les liens de l'après-midi</button></div>
     <div id="bdayBanner"></div>
     <div id="openPanel"></div>
     <br>
@@ -2078,6 +2078,7 @@ load();refreshSess();renderWeek();
     <div id="edtContent" class="edt-mobile-only"></div>
     <div class="actions edt-mobile-only" style="flex-wrap:wrap; row-gap:8px;">
       <button class="primary" id="addEdtSlot">+ Ajouter un créneau</button>
+      <button id="edtPrefillBtn">📋 Pré-remplir ma journée-type</button>
       <button id="resetEdt" style="font-family:Comfortaa,-apple-system,sans-serif;font-size:0.82rem;background:white;color:var(--mission);border:1px solid var(--mission);border-radius:10px;padding:10px 14px;cursor:pointer;">Réinitialiser ce jour</button>
     </div>
     <div id="edtWeekGrid" class="edt-week-grid"></div>
@@ -2537,7 +2538,10 @@ function pxPeek(){
   return null;
 }
 const pxNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const PX_ALL = { 'Français-Maths': 'matin', 'Autres matières': 'apm', '☀️ Début de journée': 'matin', '🌤 Fin de journée': 'apm' };
+const PX_ALL_FRONT = ['Français-Maths', 'Autres matières'];
 function pxMatch(subjectKey, b){
+  if (PX_ALL[subjectKey]) return b.sess === PX_ALL[subjectKey];
   const k = pxNorm(subjectKey), dom = pxNorm(b.dom), prog = pxNorm(b.prog);
   if (dom === k) return true;
   if (prog === k){ const own = Object.keys(MATIERE_TO_SUBJECT).map(pxNorm); return !own.includes(dom); }
@@ -2548,7 +2552,7 @@ function pxEntries(subjectKey, dateStr, modalityName){
   const w = pxPeek(); if (!w || !w.pxFeed()) return [];
   const cm = Object.values(COLOR_MAP).find(c => c.name === modalityName);
   return w.pxDay(dateStr).filter(b => PX_MODNAME[b.t] === modalityName && pxMatch(subjectKey, b)).map(b => ({
-    title: b.n, domain: b.dom, link: b.url || null, extra: '', rawValue: b.l || '', modality: modalityName, css: cm ? cm.css : 'var(--ink)', fromProgression: true
+    title: b.n, domain: b.dom, link: b.url || null, extra: PX_ALL[subjectKey] ? b.dom : '', rawValue: b.l || '', modality: modalityName, css: cm ? cm.css : 'var(--ink)', fromProgression: true
   }));
 }
 function getAllEntriesForModality(subjectKey, dateStr, modalityName){
@@ -2672,7 +2676,7 @@ function journalLinksFor(dateStr, part){
   slots.forEach(slot => {
     const m = /^(\d+)h/.exec(slot.heure || ''); if (!m) return;
     const pm = +m[1] >= 13; if ((part === 'pm') !== pm) return;
-    const colorName = MODALITE_TO_COLORNAME[slot.modalite], subjectKey = MATIERE_TO_SUBJECT[slot.matiere];
+    const colorName = MODALITE_TO_COLORNAME[slot.modalite], subjectKey = MATIERE_TO_SUBJECT[slot.matiere] || slot.matiere;
     if (!colorName || !subjectKey || !ok(colorName)) return;
     getAllEntriesForModality(subjectKey, dateStr, colorName).forEach(e => add(colorName === 'Entraînement' ? ent : lm, slot.heure + ' · ' + (slot.matiere || '') + ' (' + colorName + ') — ' + e.title, e.link));
   });
@@ -3280,7 +3284,7 @@ function exportJournalDayToSheet(){
   const rowsToSend = [];
   slots.forEach((slot, idx) => {
     const colorName = MODALITE_TO_COLORNAME[slot.modalite];
-    const subjectKey = MATIERE_TO_SUBJECT[slot.matiere];
+    const subjectKey = MATIERE_TO_SUBJECT[slot.matiere] || slot.matiere;
     const matches = (colorName && subjectKey) ? getAllEntriesForModality(subjectKey, dateStr, colorName) : [];
     if (matches.length > 0){
       matches.forEach((found, matchIdx) => {
@@ -7141,7 +7145,8 @@ function getEdtList(kind){
   return kind === 'matiere' ? MATIERES_HABITUELLES.slice() : getAllModalites();
 }
 function matieresPour(current){
-  const list = getEdtList('matiere');
+  const front = PX_ALL_FRONT.concat(pxNames().filter(x => !PX_ALL_FRONT.includes(x)));
+  const list = front.concat(getEdtList('matiere').filter(x => !front.includes(x)));
   if (current && !list.includes(current)) list.push(current);
   return list;
 }
@@ -7200,11 +7205,26 @@ function renderEdtListsManager(){
   note.textContent = "En vert : utilisées dans ton emploi du temps. « Autre (écrire) » reste toujours disponible dans les menus, et la valeur déjà choisie d'un créneau n'est jamais perdue.";
   box.appendChild(note);
 }
+// Noms de la progression de l'appli (progressions + domaines), pour les proposer dans l'emploi du temps
+function pxNames(){
+  const out = [];
+  try{
+    const w = pxPeek();
+    if (w && w.pxInfo){ w.pxInfo().forEach(p => { out.push(p.prog); out.push(p.dom); }); }
+    else {
+      const raw = JSON.parse(localStorage.getItem('proto_expansee_v1') || 'null');
+      [raw, raw && raw.alt].forEach(X => { if (X && X.progs) X.progs.forEach(pr => { if (pr.name) out.push(pr.name); (pr.rows || []).forEach(r => { if (r.d) out.push(r.d); else if (pr.name) out.push(pr.name); }); }); });
+    }
+  }catch(e){}
+  return Array.from(new Set(out.map(x => String(x || '').trim()).filter(Boolean)));
+}
 function getAllMatieres(){
+  const px = pxNames();
   const set = new Set();
   Object.values(EDT_TEMPLATE).forEach(day => day.forEach(s => { if (s.matiere) set.add(s.matiere); }));
   Object.values(loadEdtOverride()).forEach(day => day.forEach(s => { if (s.matiere) set.add(s.matiere); }));
-  return Array.from(set).sort((a,b) => a.localeCompare(b));
+  const rest = Array.from(set).filter(x => !px.includes(x)).sort((a,b) => a.localeCompare(b));
+  return px.sort((a,b) => a.localeCompare(b)).concat(rest);
 }
 function getAllModalites(){
   const set = new Set();
@@ -7342,6 +7362,13 @@ async function syncAllEdtFromSheet(){
 }
 const EDT_WEEKDAYS_FOR_SYNC = ['lundi', 'mardi', 'jeudi', 'vendredi'];
 
+function slotMinutes(h){ const m = /(\d{1,2})\s*[hH:]\s*(\d{0,2})/.exec(h || ''); return m ? (+m[1]) * 60 + (+m[2] || 0) : 99999; }
+function sortSlotsByTime(arr){ return arr.map((x, i) => [x, i]).sort((a, b) => (slotMinutes(a[0].heure) - slotMinutes(b[0].heure)) || (a[1] - b[1])).map(x => x[0]); }
+function resortEdtDay(wd){
+  const override = loadEdtOverride();
+  const cur = override[wd] || cloneSlots(getEffectiveSlots(wd));
+  override[wd] = sortSlotsByTime(cur); saveEdtOverride(override);
+}
 function updateSlotField(wd, idx, field, value){
   const override = loadEdtOverride();
   const current = override[wd] || cloneSlots(getEffectiveSlots(wd));
@@ -7366,6 +7393,8 @@ function buildEdtCard(wd, slot, idx, matiereOptions, modaliteOptions, onDelete){
   heureInput.placeholder = 'Heure';
   heureInput.value = slot.heure || '';
   heureInput.addEventListener('input', () => updateSlotField(wd, idx, 'heure', heureInput.value));
+  heureInput.addEventListener('keydown', e => { if (e.key === 'Enter') heureInput.blur(); });
+  heureInput.addEventListener('change', () => { resortEdtDay(wd); syncEdtDayToSheet(wd); renderEdtAll(); });
 
   const delBtn = document.createElement('button');
   delBtn.className = 'edt-del';
@@ -7511,6 +7540,87 @@ function addEdtSlot(){
   renderEdtAll();
 }
 
+// Domaines de chaque progression (Français-Maths = matin, Autres matières = apm), dans l'ordre de l'appli
+function pxDomainsBySess(){
+  const out = { matin: [], apm: [] };
+  const add = (k, d) => { d = String(d || '').trim(); if (d && !out[k].includes(d)) out[k].push(d); };
+  try{
+    const w = pxPeek();
+    if (w && w.pxInfo) w.pxInfo().forEach(p => add(p.sess === 'apm' ? 'apm' : 'matin', p.dom));
+    else { const raw = JSON.parse(localStorage.getItem('proto_expansee_v1') || 'null');
+      [raw, raw && raw.alt].forEach(X => { if (X && X.progs){ const k = X.sess === 'apm' ? 'apm' : 'matin'; X.progs.forEach(pr => (pr.rows || []).forEach(r => { if (r.n && r.n.trim()) add(k, r.d || pr.name); })); } }); }
+  }catch(e){}
+  if (!out.matin.length) out.matin = ['Lecture', 'Nombres', 'Problèmes', 'Calcul mental', 'Étude de la langue'];
+  if (!out.apm.length) out.apm = ['Art', 'Questionner le monde', 'Anglais'];
+  return out;
+}
+// Journée-type de Marie (pré-remplissage) : leçons, modelages, évaluations par DOMAINE ; entraînements et missions = la progression entière.
+function edtJourneeType(wd, dom){
+  dom = dom || pxDomainsBySess();
+  const FM = 'Français-Maths', AM = 'Autres matières', S = (heure, matiere, modalite, competence) => ({ heure, matiere, modalite, competence: competence || null });
+  const per = (heure, list, modalite) => list.map(d => S(heure, d, modalite));
+  const a = [S('8h30', null, 'Appel')].concat(per('8h35', dom.matin, 'Évaluation'), [S('8h50', 'Autonomie', 'Autonomie', "jusqu'à 9h10")],
+    per('9h35', dom.matin, 'Leçon'), [S('9h50', null, 'Récréation')], per('10h05', dom.matin, 'Modelage'),
+    [S('10h20', FM, 'Entraînement', "jusqu'à 10h50"), S('10h50', FM, 'Mission'), S('11h20', 'Autonomie', 'Autonomie', '+ lecture orale'), S('11h45', null, 'Cantine', 'Fin de matinée')]);
+  const pm = wd === 'vendredi'
+    ? [S('13h30', 'Culture chrétienne', 'Leçon', "jusqu'à 14h30")]
+    : [S('13h30', 'Oral', 'Leçon'), S('13h40', 'Calcul mental', 'Modelage'), S('13h45', 'Problèmes', 'Modelage'), S('13h50', 'Dictée', 'Modelage'),
+       S('14h00', 'Calcul mental', 'Entraînement'), S('14h05', 'Problèmes', 'Entraînement'), S('14h10', 'Dictée', 'Entraînement'), S('14h15', 'Graphie', 'Entraînement')];
+  const b = [S('14h30', 'Autonomie', 'Autonomie', '+ lecture orale'), S('14h50', null, 'Récréation')].concat(per('15h05', dom.apm, 'Leçon'), per('15h15', dom.apm, 'Modelage'),
+    [S('15h30', AM, 'Entraînement'), S('15h50', AM, 'Mission'), S('16h20', null, 'Bilan'), S('16h30', null, 'Sortie')]);
+  return sortSlotsByTime(a.concat(pm, b));
+}
+let edtPrefillArmed = null;
+async function edtPrefill(){
+  const btn = document.getElementById('edtPrefillBtn');
+  if (!edtPrefillArmed){
+    edtPrefillArmed = setTimeout(() => { edtPrefillArmed = null; if (btn) btn.textContent = '📋 Pré-remplir ma journée-type'; }, 6000);
+    if (btn) btn.textContent = '⚠️ Remplace tout l\'emploi du temps — touche encore pour confirmer';
+    return;
+  }
+  clearTimeout(edtPrefillArmed); edtPrefillArmed = null; if (btn) btn.textContent = '📋 Pré-remplir ma journée-type';
+  try{ localStorage.setItem('cahier_de_classe_edt_backup_v1', JSON.stringify({ at: new Date().toISOString(), override: loadEdtOverride(), base: EDT_WEEKDAYS.reduce((o, w) => (o[w] = getEffectiveSlots(w), o), {}) })); }catch(e){}
+  const override = loadEdtOverride();
+  const dom = pxDomainsBySess();
+  EDT_WEEKDAYS.forEach(wd => { override[wd] = edtJourneeType(wd, dom); });
+  saveEdtOverride(override);
+  renderEdtAll();
+  showToast('Emploi du temps pré-rempli ✓');
+  for (const wd of EDT_WEEKDAYS) await syncEdtDayToSheet(wd);
+}
+// ---------- Impression / export lisible de la journée ----------
+function journalPrintHtml(dateStr){
+  const slots = getEffectiveSlots(weekdayNameFr(dateStr)) || [], notes = loadJournalNotes(), ped = ['Leçon', 'Modelage', 'Entraînement', 'Évaluation', 'Mission'];
+  const rows = [];
+  slots.forEach((slot, idx) => {
+    const mod = MODALITE_TO_COLORNAME[slot.modalite] || slot.modalite || '';
+    const key = slot.matiere ? (MATIERE_TO_SUBJECT[slot.matiere] || slot.matiere) : null;
+    const ents = (MODALITE_TO_COLORNAME[slot.modalite] && key) ? getAllEntriesForModality(key, dateStr, MODALITE_TO_COLORNAME[slot.modalite]) : [];
+    const note = (notes[journalNoteKey(dateStr, idx)] || '').trim();
+    if (ped.includes(mod) && !ents.length && !note) return; // créneau pédagogique vide : on ne l'imprime pas
+    const dispo = MODALITE_DISPLAY[slot.modalite] || MODALITE_DISPLAY[mod];
+    const contenu = ents.map(e => escHtml(e.title) + (e.extra ? ' <span class="jp-d">(' + escHtml(e.extra) + ')</span>' : '') + (e.link ? ' <a href="' + escHtml(e.link) + '">🔗</a>' : '')).join('<br>')
+      + (note ? (ents.length ? '<br>' : '') + '<i>' + escHtml(note).replace(/\n/g, '<br>') + '</i>' : '') + (slot.competence && !ents.length && !note ? '<span class="jp-d">' + escHtml(slot.competence) + '</span>' : '');
+    rows.push(`<tr style="border-left:6px solid ${dispo ? dispo.css : '#ccc'}"><td class="jp-h">${escHtml(slot.heure || '')}</td><td>${escHtml(slot.matiere || '')}</td><td>${escHtml(mod)}</td><td>${contenu}</td></tr>`);
+  });
+  const css = `.jp{font-family:Comfortaa,Arial,sans-serif;color:#2E2A24}.jp h1{font-size:20px;margin:0 0 2px}.jp .jp-s{color:#6B6459;font-size:12px;margin-bottom:10px}.jp table{width:100%;border-collapse:collapse;font-size:13px}.jp td{padding:5px 8px;border-bottom:1px solid #E4DCC9;vertical-align:top}.jp-h{white-space:nowrap;width:52px;font-weight:700}.jp-d{color:#6B6459;font-size:.9em}.jp a{text-decoration:none}`;
+  return { css, body: `<div class="jp"><h1>Cahier journal — ${escHtml(dayLabelFr(dateStr))}</h1><div class="jp-s">Classe de CP</div><table>${rows.join('') || '<tr><td>Rien de prévu ce jour-là.</td></tr>'}</table></div>` };
+}
+function journalPrintOpen(){
+  const di = document.getElementById('journalDate'); if (!di || !di.value) return;
+  const { css, body } = journalPrintHtml(di.value);
+  let h = document.getElementById('jpHost');
+  if (!h){ h = document.createElement('div'); h.id = 'jpHost'; document.body.appendChild(h);
+    const st = document.createElement('style'); st.textContent = `#jpHost{position:fixed;inset:0;z-index:9600;background:#fff;overflow:auto;padding:12px 14px 40px;box-sizing:border-box}#jpHost .jp-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;background:#fff;padding:6px 0}#jpHost .jp-bar button{border:1px solid #E4DCC9;background:#FFF3DE;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px}#jpHost.hide{display:none}@media print{body.jp-printing > *:not(#jpHost){display:none !important}body.jp-printing #jpHost{position:static;padding:0;overflow:visible}body.jp-printing .jp-bar{display:none}@page{margin:10mm}}`; document.head.appendChild(st);
+    h.addEventListener('click', e => { const b = e.target.closest('[data-jp]'); if (!b) return;
+      if (b.dataset.jp === 'x') h.classList.add('hide');
+      else if (b.dataset.jp === 'p'){ document.body.classList.add('jp-printing'); setTimeout(() => { try{ window.print(); }catch(x){} setTimeout(() => document.body.classList.remove('jp-printing'), 500); }, 80); }
+      else if (b.dataset.jp === 'd'){ const cur = journalPrintHtml(document.getElementById('journalDate').value); const doc = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Cahier journal</title><style>' + cur.css + '@page{margin:10mm}</style></head><body>' + cur.body + '</body></html>'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' })); a.download = 'cahier-journal-' + document.getElementById('journalDate').value + '.html'; document.body.appendChild(a); a.click(); a.remove(); }
+    });
+  }
+  h.innerHTML = '<div class="jp-bar"><button data-jp="p">🖨 Imprimer</button><button data-jp="d">⬇ Télécharger (ouvrir puis imprimer)</button><button data-jp="x">✕ Fermer</button></div><style>' + css + '</style>' + body;
+  h.classList.remove('hide'); h.scrollTop = 0;
+}
 function resetEdtDay(){
   const wd = document.getElementById('edtWeekday').value;
   const override = loadEdtOverride();
@@ -10644,6 +10754,8 @@ function planOnOpen(){
   renderEdtAll();
   document.getElementById('edtWeekday').addEventListener('change', renderEdt);
   document.getElementById('addEdtSlot').addEventListener('click', addEdtSlot);
+  document.getElementById('jPrintBtn').addEventListener('click', journalPrintOpen);
+  document.getElementById('edtPrefillBtn').addEventListener('click', edtPrefill);
   document.getElementById('edtListsDetails').addEventListener('toggle', e => { if (e.target.open) renderEdtListsManager(); });
   document.getElementById('resetEdt').addEventListener('click', resetEdtDay);
 
