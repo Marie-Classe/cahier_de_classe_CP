@@ -51,7 +51,7 @@
     position: fixed;
     left: 0; right: 0; bottom: 0;
     display:grid;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(12, minmax(0,1fr));
     gap: 0;
     padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
     background: var(--paper);
@@ -93,6 +93,14 @@
   nav.tabs button.active svg{
     stroke: var(--gold);
   }
+  nav.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (max-width: 720px){
+    nav.tabs{ grid-template-columns: repeat(6, minmax(0,1fr)); row-gap: 2px; }
+    nav.tabs button{ font-size: 0.56rem; padding: 5px 1px; }
+    nav.tabs button svg{ width: 20px; height: 20px; }
+    main{ padding-bottom: 120px !important; }
+  }
+  #pxFrame.pxfull{position:fixed !important;inset:0;width:100vw !important;height:100vh !important;min-height:0 !important;z-index:1000;border-radius:0 !important}
   main{
     padding: 18px 16px 60px;
     max-width: 720px;
@@ -1539,7 +1547,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 12h10 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 13h20 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1630,10 +1638,10 @@ th{background:#F4EEDF;font-size:12px}
 .sec{padding:6px 10px;border-bottom:1px solid #f0f0f0}
 .fsb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:18px;cursor:pointer;color:#555;min-height:0;margin-left:4px}
 #fs{position:fixed;inset:0;z-index:50;background:var(--paper,#FBF7EF);overflow:auto;padding:14px 18px}#fs.hide{display:none}
-#fs .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}#fs h2{margin:0;font-size:22px;flex:1}
-#fs .fsit{font-size:20px;padding:9px 4px;border-bottom:1px solid var(--line,#E4DCC9)}#fs .fsit .lab{font-size:14px;padding:1px 6px}
-#fs .fsl{display:inline-block;margin-left:8px;font-size:15px;border:1px solid #C9A94C;border-radius:8px;padding:2px 9px;text-decoration:none;color:#2E2A24;background:#FFF3DE}
-#fs .dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin:0 4px;border:1px solid rgba(0,0,0,.15)}#fs .leg{font-size:14px;margin-bottom:8px;color:#555}#fs .leg .dot{width:13px;height:13px;margin:0 3px 0 10px}#fs .fsnolink{font-size:13px;color:#aaa;margin-left:8px}#fs .sup{font-size:20px}
+#fs .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}#fs h2{margin:0;font-size:clamp(26px,4.2vw,48px);flex:1}#fs .fsub{display:block;font-size:.42em;font-weight:400;color:#777;margin-top:4px}#fs .fbar .sb{font-size:clamp(16px,2.2vw,26px);padding:10px 16px}
+#fs .fsit{font-size:clamp(26px,4vw,50px);line-height:1.25;padding:18px 6px;border-bottom:1px solid var(--line,#E4DCC9)}#fs .fsit .lab{font-size:.55em;padding:2px 10px;border-radius:8px;vertical-align:.2em;margin-right:8px}
+#fs .fsl{display:inline-block;margin-left:12px;font-size:.55em;border:2px solid #C9A94C;border-radius:12px;padding:4px 16px;white-space:nowrap;text-decoration:none;color:#2E2A24;background:#FFF3DE}
+#fs .dot{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-2px;margin:0 4px;border:1px solid rgba(0,0,0,.15)}#fs .leg{font-size:clamp(16px,2.4vw,28px);margin-bottom:12px;color:#555}#fs .leg .dot{width:.9em;height:.9em;margin:0 6px 0 18px}#fs .fsnolink{font-size:13px;color:#aaa;margin-left:8px}#fs .sup{font-size:clamp(26px,4vw,50px);margin:10px 0}
 .sec b.t{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11px;margin-bottom:3px;color:#fff}
 .sec .it{margin:2px 0;line-height:1.3}
 .tL{background:var(--L)}.tM{background:#C9A94C}.tE{background:var(--E)}.tV{background:var(--V)}.tR{background:var(--R)}
@@ -1797,7 +1805,7 @@ let FS=null;
 const FSN={L:'Leçons',M:'Modelages',E:'Entraînements',V:'Évaluations',R:'Missions'};
 function bricksOf(sess){if(C.sess===sess||!C.alt)return bricks();const sv=C;C=C.alt;_wk=null;try{return bricks()}finally{C=sv;_wk=null}}
 function fsLink(b){const u=brickUrl(b);return u?`<a class="fsl" href="${esc(u)}" target="_blank" rel="noopener">🔗 Ouvrir</a>`:'<span class="fsnolink">pas de lien</span>'}
-function renderFS(){const el=$('#fs');if(!FS){el.classList.add('hide');return}
+function renderFS(){const el=$('#fs');try{window.frameElement&&window.frameElement.classList.toggle('pxfull',!!FS)}catch(_){}if(!FS){el.classList.add('hide');return}
   const {t,d,sess}=FS;el.classList.remove('hide');
   let B=bricksOf(sess).filter(b=>b.date===d&&b.t===t);
   const en=b=>+((b.l||'').replace(/\D/g,''))||99;
@@ -1810,7 +1818,7 @@ function renderFS(){const el=$('#fs');if(!FS){el.classList.add('hide');return}
   else if(t==='V'){const g={};B.forEach(b=>{const k=b.pl.support||'(support non défini)';(g[k]=g[k]||[]).push(b)});body=Object.keys(g).map(k=>`<div class="sup">📘 <b>${esc(k)}</b>${g[k].map(it).join('')}</div>`).join('')}
   else body=B.map(it).join('');
   const sub=m==='asc'?'du plus ancien au plus récent':m==='desc'?'du plus récent au plus ancien':'';
-  el.innerHTML=`<div class="fbar"><h2>${FSN[t]} · ${WD[wd(d)]} ${fr(d)} <span class="small">${sub}</span></h2>
+  el.innerHTML=`<div class="fbar"><h2>${FSN[t]} · ${WD[wd(d)]} ${fr(d)} <span class="fsub">${sub}</span></h2>
     <button class="sb ${sess==='matin'?'on':''}" data-fss="matin">☀️ Début de journée</button><button class="sb ${sess==='apm'?'on':''}" data-fss="apm">🌤 Fin de journée</button>
     <button class="sb" data-fsd="-1">◀ Jour</button><button class="sb" data-fsd="1">Jour ▶</button><button class="sb" data-fsx="1">✕ Fermer</button></div>${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].length?`<div class="leg">${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].map(([k,n])=>`<span class="dot" style="background:${domColor(k)}"></span>${esc(n)}`).join('')}</div>`:''}${body}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs],[data-fss],[data-fsd],[data-fsx]');if(!b)return;
@@ -7496,7 +7504,7 @@ function getListeCriteres(name){
 // Les listes sont écrites dans l'onglet "Listes grille" du Sheet, en colonnes côte à côte
 // (une colonne par critère, élèves en lignes). Voir api/listes.js.
 const LISTES_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/listes';
-async function listesApiPost(body){
+async function listesApiPostRaw(body){
   try{
     const resp = await fetch(LISTES_API_URL, {
       method: 'POST',
@@ -7506,6 +7514,7 @@ async function listesApiPost(body){
     if (!resp.ok){
       let msg = resp.status;
       try{ const j = await resp.json(); if (j.error) msg = j.error; }catch(e2){}
+      if (/quota|rate limit|429/i.test(String(msg)) || resp.status === 429) return 'quota';
       showToast('⚠️ Liste non mise à jour dans le Sheet : ' + msg);
       return false;
     }
@@ -7514,6 +7523,26 @@ async function listesApiPost(body){
     showToast('⚠️ Sheet injoignable (hors-ligne ?) : ' + e.message);
     return false;
   }
+}
+// File d'attente : un seul envoi à la fois, espacés, avec nouvel essai si Google limite les lectures
+// (quota « Read requests per minute » = 60/min). Évite l'erreur quand on coche beaucoup de cases d'un coup.
+const listesQueue = []; let listesQueueRunning = false, listesQuotaToast = 0;
+function listesApiPost(body){ return new Promise(res => { listesQueue.push({ body, res }); if (!listesQueueRunning) listesQueueRun(); }); }
+async function listesQueueRun(){
+  listesQueueRunning = true;
+  while (listesQueue.length){
+    const job = listesQueue[0]; let r = false;
+    for (let t = 0; t < 4; t++){
+      r = await listesApiPostRaw(job.body);
+      if (r !== 'quota') break;
+      if (Date.now() - listesQuotaToast > 60000){ listesQuotaToast = Date.now(); showToast('⏳ Google limite les lectures : nouvel essai automatique dans quelques secondes (rien n\'est perdu).'); }
+      await new Promise(f => setTimeout(f, 20000));
+    }
+    if (r === 'quota'){ showToast('⚠️ Liste non mise à jour dans le Sheet (quota Google dépassé). Réessaie dans une minute.'); r = false; }
+    listesQueue.shift(); job.res(r);
+    await new Promise(f => setTimeout(f, 1100));
+  }
+  listesQueueRunning = false;
 }
 const pendingListesSaves = {};
 
