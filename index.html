@@ -1572,7 +1572,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 17h20 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 17h50 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1710,9 +1710,7 @@ th{background:#F4EEDF;font-size:12px}
       <b>🔎 Tester les liens</b> <span class="small">— compare avec ce que tu obtiens dans l'application ; corrige le modèle ci-dessus si ce n'est pas bon.</span>
       <div class="row" style="margin:6px 0"><select id="tApp"></select><label class="small">code du chapitre <input type="text" id="tCode" value="1.1" style="width:70px"></label><label class="small">exercice n° <input type="number" id="tEx" value="2" min="0" max="9" style="width:55px"></label></div>
       <div id="tOut" class="small" style="word-break:break-all"></div></div></div>
-  <div class="card"><h2>6 · Cahier journal</h2>
-    <label><input type="checkbox" id="feedJ"> Le Cahier journal lit cette progression (leçon, modelage, entraînement, évaluation, mission, avec les liens 🔗)</label>
-    <div class="small" style="margin-top:6px">Décoché : le Cahier journal garde l'ancienne progression du Google Sheet. Coché : pour chaque créneau de l'emploi du temps, il cherche dans cette progression la brique du jour de la même matière et de la même modalité. Si la matière n'existe pas ici, il garde l'ancienne.</div></div>
+  <div class="card"><h2>6 · Cahier journal</h2><div class="small">Le Cahier journal lit cette progression (leçon, modelage, entraînement, évaluation, mission, avec les liens 🔗) pour chaque créneau de l'emploi du temps. L'ancienne progression du Google Sheet n'est plus utilisée.</div></div></div>
   <div class="card small">Tout est enregistré sur cet appareil. <button id="reset">Remettre l'exemple</button></div>
 </section>
 </main>
@@ -1825,7 +1823,7 @@ function pxBuild(){const raw=localStorage.getItem(KEY)||'';if(PXC&&PXC.raw===raw
     bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||''})})})});
   return PXC={raw,map,info}}
 document.addEventListener('change',e=>{if(e.target.id==='feedJ'){C.journal=e.target.checked;if(C.alt)C.alt.journal=e.target.checked;save()}});
-window.pxFeed=function(){return !!C.journal};
+window.pxFeed=function(){return true};
 window.pxInfo=function(){return pxBuild().info};
 window.pxDay=function(d){return pxBuild().map[d]||[]};
 let FS=null;
@@ -2535,7 +2533,7 @@ function pxPeek(){
   }
   let w = null; try{ w = fr.contentWindow; }catch(e){}
   if (w && w.pxFeed) return w;
-  if (!fr.srcdoc && localStorage.getItem('proto_expansee_v1')) fr.srcdoc = document.getElementById('pxTpl').textContent.replace(/<\\\/script>/g, '<' + '/script>');
+  if (!pxLoaded) pxOnOpen();
   return null;
 }
 const pxNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -2547,18 +2545,14 @@ function pxMatch(subjectKey, b){
   return false;
 }
 function pxEntries(subjectKey, dateStr, modalityName){
-  const w = pxPeek(); if (!w || !w.pxFeed()) return null;
-  const info = w.pxInfo();
-  if (!info.some(p => pxMatch(subjectKey, p))) return null; // matière absente de la nouvelle progression : on garde l'ancienne
+  const w = pxPeek(); if (!w || !w.pxFeed()) return [];
   const cm = Object.values(COLOR_MAP).find(c => c.name === modalityName);
   return w.pxDay(dateStr).filter(b => PX_MODNAME[b.t] === modalityName && pxMatch(subjectKey, b)).map(b => ({
     title: b.n, domain: b.dom, link: b.url || null, extra: '', rawValue: b.l || '', modality: modalityName, css: cm ? cm.css : 'var(--ink)', fromProgression: true
   }));
 }
 function getAllEntriesForModality(subjectKey, dateStr, modalityName){
-  const px = pxEntries(subjectKey, dateStr, modalityName); if (px) return px;
-  const entries = getActiveEntries(subjectKey, dateStr);
-  return entries.filter(e => e.modality === modalityName);
+  return pxEntries(subjectKey, dateStr, modalityName); // seule source : la progression de l'appli
 }
 
 // ---------- Emploi du temps modifiable (surcharge locale) ----------
