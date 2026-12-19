@@ -1558,7 +1558,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 15h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 16h10 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1695,6 +1695,9 @@ th{background:#F4EEDF;font-size:12px}
       <b>🔎 Tester les liens</b> <span class="small">— compare avec ce que tu obtiens dans l'application ; corrige le modèle ci-dessus si ce n'est pas bon.</span>
       <div class="row" style="margin:6px 0"><select id="tApp"></select><label class="small">code du chapitre <input type="text" id="tCode" value="1.1" style="width:70px"></label><label class="small">exercice n° <input type="number" id="tEx" value="2" min="0" max="9" style="width:55px"></label></div>
       <div id="tOut" class="small" style="word-break:break-all"></div></div></div>
+  <div class="card"><h2>7 · Cahier journal</h2>
+    <label><input type="checkbox" id="feedJ"> Le Cahier journal lit cette progression (leçon, modelage, entraînement, évaluation, mission, avec les liens 🔗)</label>
+    <div class="small" style="margin-top:6px">Décoché : le Cahier journal garde l'ancienne progression du Google Sheet. Coché : pour chaque créneau de l'emploi du temps, il cherche dans cette progression la brique du jour de la même matière et de la même modalité. Si la matière n'existe pas ici, il garde l'ancienne.</div></div>
   <div class="card"><h2>6 · Trame de la journée (créneaux fixes)</h2>
     <div class="small">Les horaires de tes modalités, les mêmes chaque jour : ex. évaluation à l'arrivée, autonomie, leçon à 9h30. Dans « 🕐 Par créneau », chaque brique du jour se range dans le créneau de sa modalité. « ⏸ » saute un créneau un jour précis (sport, intervenant) : ses briques passent dans « À replacer ». Il y a une trame pour chaque jeu (début / fin de journée).</div>
     <div id="trame"></div><button id="addSlot">＋ Créneau</button></div>
@@ -1875,6 +1878,7 @@ function renderTrame(){const el=$('#trame');if(!el)return;const PI=pullInfo(),ow
         <div class="small" style="margin-top:6px">Jours : ${[1,2,3,4,5].map(w=>`<label style="margin-right:8px"><input type="checkbox" data-trw="${i}|${w}" ${(!x.wd||!x.wd.length||x.wd.includes(w))?'checked':''}> ${DL[w]}</label>`).join('')}</div>
         ${x.mod==='E'?`<div class="small" style="margin-top:6px"><label><input type="checkbox" data-trp="${i}" ${x.pick?'checked':''}> Je choisis parmi les entraînements (« 💡 Proposer » suggère ce que je n'ai pas encore mis cette semaine)</label> · à retenir : <select data-tr="${i}|max">${[1,2,3,4].map(n=>`<option value="${n}" ${(x.max||2)===n?'selected':''}>${n}</option>`).join('')}</select></div>`:''}</details></div>`}).join('')+'<div style="margin-top:8px"><button id="resetTrame">↺ Remettre la trame proposée</button></div>'}
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='feedJ'){C.journal=t.checked;if(C.alt)C.alt.journal=t.checked;save();return}
   if(t.dataset&&t.dataset.tr){const[i,f]=t.dataset.tr.split('|');trame()[+i][f]=f==='max'?+t.value:t.value;save();renderTrame();renderWeek()}
   else if(t.dataset&&t.dataset.trw){const[i,w]=t.dataset.trw.split('|'),sl=trame()[+i];let a=(sl.wd&&sl.wd.length)?sl.wd.slice():[1,2,3,4,5];a=t.checked?[...new Set(a.concat(+w))]:a.filter(x=>x!==+w);sl.wd=a.length===5?[]:a;save();renderTrame();renderWeek()}
   else if(t.dataset&&t.dataset.trp!==undefined){trame()[+t.dataset.trp].pick=t.checked;save();renderTrame();renderWeek()}
@@ -1887,6 +1891,16 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(b.dataset.trx!==undefined){trame().splice(+b.dataset.trx,1);save();renderTrame();renderWeek()}
   else if(b.id==='addSlot'){trame().push({h:'12:00',label:'Nouveau créneau',mod:'',src:'self',doms:[]});save();renderTrame()}
   else if(b.id==='vmod'||b.id==='vcren'){VIEW=b.id==='vcren'?'cren':'mod';try{localStorage.setItem('px_view',VIEW)}catch(_){}renderWeek()}});
+function inSet(X,fn){const sv=C;C=X;_wk=null;try{return fn()}finally{C=sv;_wk=null}}
+let PXC=null;
+function pxBuild(){const raw=localStorage.getItem(KEY)||'';if(PXC&&PXC.raw===raw)return PXC;
+  const map={},info=[];
+  [C,C.alt].forEach(X=>{if(!X)return;inSet(X,()=>{pistes().forEach(p=>info.push({sess:X.sess,prog:p.prog,dom:p.dom}));
+    bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||''})})})});
+  return PXC={raw,map,info}}
+window.pxFeed=function(){return !!C.journal};
+window.pxInfo=function(){return pxBuild().info};
+window.pxDay=function(d){return pxBuild().map[d]||[]};
 let FS=null;
 const FSN={L:'Leçons',M:'Modelages',E:'Entraînements',V:'Évaluations',R:'Missions'};
 function bricksOf(sess){if(C.sess===sess||!C.alt)return bricks();const sv=C;C=C.alt;_wk=null;try{return bricks()}finally{C=sv;_wk=null}}
@@ -1917,7 +1931,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS){FS=null;renderFS()}});
 function fr(s){const d=pd(s);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')}
 // réglages
-function renderSet(){_wk=null;renderTrame();
+function renderSet(){_wk=null;renderTrame();{const fj=$('#feedJ');if(fj)fj.checked=!!C.journal}
   $('#start').value=C.start;$('#vac').value=C.vac;if(document.activeElement!==$('#rhy'))$('#rhy').value=C.rhythm;
   $('#cdays').innerHTML=[1,2,3,4,5,6].map(w=>`<label class="dc"><span>${DL[w]}</span><input type="checkbox" data-wd="${w}" ${C.days.includes(w)?'checked':''}></label>`).join('');
   $('#progs').innerHTML=C.progs.map((p,i)=>{const used=d=>p.rows.some(r=>r.d===d);
@@ -2028,7 +2042,7 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 let rst=0;$('#reset').onclick=e=>{if(!rst){rst=1;e.target.textContent='Confirmer ?';setTimeout(()=>{rst=0;e.target.textContent='Remettre l\'exemple'},2000);return}C=demo();save();weekStart=null;renderSet();renderWeek()};
 function blankSet(){return{start:C.start,days:C.days,vac:C.vac,rhythm:C.rhythm,progs:[{name:'Nouvelle matière',rows:[{d:'Domaine 1',n:''}],domains:['Domaine 1']}],plan:{},over:{},apps:C.apps}}
 function refreshSess(){const bx=$('#both');if(bx)bx.checked=!!C.both;document.querySelectorAll('.sb[data-sess]').forEach(b=>b.classList.toggle('on',b.dataset.sess===C.sess))}
-function switchSess(to){if(C.sess===to)return;const cur=C,o=cur.alt||blankSet();delete cur.alt;['start','days','vac','apps'].forEach(k=>o[k]=cur[k]);o.sess=to;o.both=cur.both;o.alt=cur;o.progs.forEach(migr);C=o;save();weekStart=null;refreshSess();renderWeek();renderSet()}
+function switchSess(to){if(C.sess===to)return;const cur=C,o=cur.alt||blankSet();delete cur.alt;['start','days','vac','apps'].forEach(k=>o[k]=cur[k]);o.sess=to;o.both=cur.both;o.journal=cur.journal;o.alt=cur;o.progs.forEach(migr);C=o;save();weekStart=null;refreshSess();renderWeek();renderSet()}
 document.querySelectorAll('.sb[data-sess]').forEach(b=>b.onclick=()=>switchSess(b.dataset.sess));
 load();refreshSess();renderWeek();
 <\/script></body></html></script>
@@ -2579,7 +2593,40 @@ function getEntryForModality(subjectKey, dateStr, modalityName){
 // Renvoie TOUTES les correspondances (pas juste la première) : utile pour
 // Entraînement/Évaluation où plusieurs cases de la même couleur peuvent être actives
 // le même jour (plusieurs compétences travaillées en parallèle).
+// ---- Lecture de la nouvelle Progression (onglet Prépa) par le Cahier journal ----
+const PX_MODNAME = { L: 'Leçon', M: 'Modelage', E: 'Entraînement', V: 'Évaluation', R: 'Mission' };
+let pxFrameBound = false;
+function pxPeek(){
+  const fr = document.getElementById('pxFrame'); if (!fr) return null;
+  if (!pxFrameBound){
+    pxFrameBound = true;
+    fr.addEventListener('load', () => { const di = document.getElementById('journalDate'), j = document.getElementById('journal');
+      if (di && di.value && j && j.classList.contains('active')) renderJournalCore(di.value); });
+  }
+  let w = null; try{ w = fr.contentWindow; }catch(e){}
+  if (w && w.pxFeed) return w;
+  if (!fr.srcdoc && localStorage.getItem('proto_expansee_v1')) fr.srcdoc = document.getElementById('pxTpl').textContent.replace(/<\\\/script>/g, '<' + '/script>');
+  return null;
+}
+const pxNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function pxMatch(subjectKey, b){
+  const k = pxNorm(subjectKey), dom = pxNorm(b.dom), prog = pxNorm(b.prog);
+  if (dom === k) return true;
+  if (prog === k){ const own = Object.keys(MATIERE_TO_SUBJECT).map(pxNorm); return !own.includes(dom); }
+  if (k === 'graphie' && /graph|ecriture/.test(dom)) return true;
+  return false;
+}
+function pxEntries(subjectKey, dateStr, modalityName){
+  const w = pxPeek(); if (!w || !w.pxFeed()) return null;
+  const info = w.pxInfo();
+  if (!info.some(p => pxMatch(subjectKey, p))) return null; // matière absente de la nouvelle progression : on garde l'ancienne
+  const cm = Object.values(COLOR_MAP).find(c => c.name === modalityName);
+  return w.pxDay(dateStr).filter(b => PX_MODNAME[b.t] === modalityName && pxMatch(subjectKey, b)).map(b => ({
+    title: b.n, domain: b.dom, link: b.url || null, extra: '', rawValue: b.l || '', modality: modalityName, css: cm ? cm.css : 'var(--ink)', fromProgression: true
+  }));
+}
 function getAllEntriesForModality(subjectKey, dateStr, modalityName){
+  const px = pxEntries(subjectKey, dateStr, modalityName); if (px) return px;
   const entries = getActiveEntries(subjectKey, dateStr);
   return entries.filter(e => e.modality === modalityName);
 }
@@ -3005,7 +3052,7 @@ async function renderJournalCore(dateStr){
     card.className = 'subject-card slot-line';
 
     const colorName = MODALITE_TO_COLORNAME[slot.modalite];
-    const subjectKey = MATIERE_TO_SUBJECT[slot.matiere];
+    const subjectKey = MATIERE_TO_SUBJECT[slot.matiere] || slot.matiere;
     let matches = [];
     if (colorName && subjectKey){
       matches = getAllEntriesForModality(subjectKey, dateStr, colorName);
