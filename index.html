@@ -265,6 +265,7 @@
     padding: 10px 14px;
     flex-wrap: wrap;
   }
+  .slot-icon.slot-cahier{ display:inline-block; width:16px; height:20px; line-height:0; } .slot-icon.slot-cahier svg{ display:block; width:16px; height:20px; }
   .slot-icon{
     font-size: 1.05rem;
     flex-shrink:0;
@@ -1572,7 +1573,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 19h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 21h40 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1819,8 +1820,8 @@ function inSet(X,fn){const sv=C;C=X;_wk=null;try{return fn()}finally{C=sv;_wk=nu
 let PXC=null;
 function pxBuild(){const raw=localStorage.getItem(KEY)||'';if(PXC&&PXC.raw===raw)return PXC;
   const map={},info=[];
-  [C,C.alt].forEach(X=>{if(!X)return;inSet(X,()=>{pistes().forEach(p=>info.push({sess:X.sess,prog:p.prog,dom:p.dom}));
-    bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||''})})})});
+  [C,C.alt].forEach(X=>{if(!X)return;inSet(X,()=>{pistes().forEach(p=>info.push({sess:X.sess,prog:p.prog,dom:p.dom,col:domColor(p.key)}));
+    bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||'',col:domColor(b.P.key)})})})});
   return PXC={raw,map,info}}
 document.addEventListener('change',e=>{if(e.target.id==='feedJ'){C.journal=e.target.checked;if(C.alt)C.alt.journal=e.target.checked;save()}});
 window.pxFeed=function(){return true};
@@ -2552,7 +2553,7 @@ function pxEntries(subjectKey, dateStr, modalityName){
   const w = pxPeek(); if (!w || !w.pxFeed()) return [];
   const cm = Object.values(COLOR_MAP).find(c => c.name === modalityName);
   return w.pxDay(dateStr).filter(b => PX_MODNAME[b.t] === modalityName && pxMatch(subjectKey, b)).map(b => ({
-    title: b.n, domain: b.dom, link: b.url || null, extra: PX_ALL[subjectKey] ? b.dom : '', rawValue: b.l || '', modality: modalityName, css: cm ? cm.css : 'var(--ink)', fromProgression: true
+    title: b.n, domain: b.dom, link: b.url || null, extra: PX_ALL[subjectKey] ? b.dom : '', color: b.col || '', rawValue: b.l || '', modality: modalityName, css: cm ? cm.css : 'var(--ink)', fromProgression: true
   }));
 }
 function getAllEntriesForModality(subjectKey, dateStr, modalityName){
@@ -2813,7 +2814,7 @@ function buildReportedCard(dateStr){
     const r = store[k];
     const row = document.createElement('div'); row.className = 'slot-row reported';
     const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = r.css || 'var(--ink-soft)'; dot.style.flexShrink = '0'; row.appendChild(dot);
-    const ic = document.createElement('span'); ic.className = 'slot-icon'; ic.textContent = matiereIcon(r.matiere); row.appendChild(ic);
+    const ic = document.createElement('span'); ic.className = 'slot-icon'; setSlotIcon(ic, r.matiere); row.appendChild(ic);
     const t = document.createElement('span'); t.className = 'slot-title'; t.style.fontStyle = 'italic';
     t.textContent = r.title; row.appendChild(t);
     const from = document.createElement('span'); from.className = 'slot-heure'; from.style.fontStyle = 'italic'; from.textContent = `du ${dayLabelFr(r.from)}`; 
@@ -2919,6 +2920,17 @@ function evalNumberSuffix(rawValue){
   return m ? ` - ${m[1]}` : '';
 }
 
+// Petit « cahier » (rectangle plus haut que large) de la couleur du domaine, à la place de l'emoji de matière
+function domainColorOf(name){
+  try{ const w = pxPeek(); const it = w && w.pxInfo && w.pxInfo().find(p => p.dom === name || p.prog === name); if (it && it.col) return it.col; }catch(e){}
+  return MATIERE_ICON[name] === undefined && name ? '#B9B2A3' : '#B9B2A3';
+}
+function setSlotIcon(span, name, color){
+  const c = color || domainColorOf(name);
+  span.classList.add('slot-cahier'); span.style.background = ''; if (name) span.title = name;
+  const rings = [3.5, 8, 12.5, 17].map(y => `<ellipse cx="4" cy="${y}" rx="3" ry="1.5" fill="none" stroke="#5d5a55" stroke-width="1.1"/>`).join('');
+  span.innerHTML = `<svg viewBox="0 0 16 20" aria-hidden="true"><rect x="3.5" y="0.8" width="11.7" height="18.4" rx="1.8" fill="${c}"/><rect x="3.5" y="0.8" width="3" height="18.4" rx="1.2" fill="rgba(0,0,0,.18)"/><rect x="8.5" y="4" width="5" height="2.4" rx=".8" fill="rgba(255,255,255,.55)"/>${rings}</svg>`;
+}
 function matiereIcon(matiere){
   return MATIERE_ICON[matiere] || "📌";
 }
@@ -3060,7 +3072,7 @@ async function renderJournalCore(dateStr){
       const iconSpan = document.createElement('span');
       iconSpan.className = 'slot-icon';
       iconSpan.title = slot.matiere || '';
-      iconSpan.textContent = matiereIcon(slot.matiere);
+      setSlotIcon(iconSpan, slot.matiere);
       row.appendChild(iconSpan);
       const titleText = document.createElement('span');
       titleText.className = 'slot-title';
@@ -3115,7 +3127,7 @@ async function renderJournalCore(dateStr){
       const iconSpan = document.createElement('span');
       iconSpan.className = 'slot-icon';
       iconSpan.title = slot.matiere || '';
-      iconSpan.textContent = matiereIcon(slot.matiere);
+      setSlotIcon(iconSpan, found.domain || slot.matiere, found.color);
       row.appendChild(iconSpan);
 
       const titleText = document.createElement('span');
@@ -3206,7 +3218,7 @@ function buildFrMathsCard(dateStr){
     row.appendChild(dot);
     const icon = document.createElement('span');
     icon.className = 'slot-icon'; icon.title = found.matiere;
-    icon.textContent = matiereIcon(found.matiere);
+    setSlotIcon(icon, found.domain || found.matiere, found.color);
     row.appendChild(icon);
     const t = document.createElement('span');
     t.className = 'slot-title';
@@ -3893,7 +3905,7 @@ function renderLecons(mondayStr){
 
       const iconSpan = document.createElement('span');
       iconSpan.className = 'slot-icon';
-      iconSpan.textContent = matiereIcon(subjectKey);
+      setSlotIcon(iconSpan, subjectKey);
       row.appendChild(iconSpan);
 
       const titleText = document.createElement('span');
@@ -3935,7 +3947,7 @@ function renderLecons(mondayStr){
         row.className = 'slot-row';
         row.style.padding = '9px 16px';
         row.style.borderBottom = '1px dashed var(--line)';
-        const ic = document.createElement('span'); ic.className = 'slot-icon'; ic.textContent = matiereIcon(subjectKey); row.appendChild(ic);
+        const ic = document.createElement('span'); ic.className = 'slot-icon'; setSlotIcon(ic, subjectKey); row.appendChild(ic);
         const tx = document.createElement('span'); tx.className = 'slot-title';
         tx.textContent = `${subjectKey} — ${entry.title}${entry.extra ? ' — ' + entry.extra : ''}${evalNumberSuffix(entry.rawValue)}`;
         row.appendChild(tx);
