@@ -1539,7 +1539,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 23h20 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 09h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1643,7 +1643,7 @@ th{background:#F4EEDF;font-size:12px}
 <main>
 <section id="week">
   <div class="card noprint row">
-    <button id="prev">◀ Semaine précédente</button><b id="wlab"></b><button id="next">Semaine suivante ▶</button>
+    <button id="prev">◀</button><b id="wlab"></b><button id="next">▶</button><button id="wtoday" title="Revenir à aujourd'hui">Aujourd'hui</button><label class="small" style="margin-left:6px">Aller à <input type="date" id="wgo"></label>
     <span style="flex:1"></span><span class="small">Menu « ⚙ » sur chaque jour : décaler tout d'un jour, ou répartir la journée sur les autres jours.</span>
     <button id="print">🖨 Imprimer</button>
   </div>
@@ -1707,6 +1707,8 @@ const APP_BY_DOM={'nombres':'Nombres et calcul','calcul mental':'Calcul mental',
 function migr(p){if(!p.rows){p.rows=(p.notions||'').split('\n').filter(l=>l.trim()).map(l=>{const i=l.indexOf('|');return i>=0?{d:l.slice(0,i).trim()||p.name,n:l.slice(i+1).trim()}:{d:p.name,n:l.trim()}})}
   if(!p.domains)p.domains=[];p.rows.forEach(r=>{if(r.d&&!p.domains.includes(r.d))p.domains.push(r.d)});if(!p.domains.length)p.domains.push(p.name)}function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 let weekStart=null;
+function weekOfToday(){const t=todayISO(),w=wd(t);return w===0||w===6?addDays(mondayOf(t),7):mondayOf(t)}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.toISOString().slice(0,10),pd=s=>new Date(s+'T00:00:00Z'),wd=s=>pd(s).getUTCDay();
 function addDays(s,n){const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
@@ -1748,7 +1750,7 @@ function lnk(b){const u=brickUrl(b);return u?` <a href="${esc(u)}" target="_blan
 function tag(b){return lnk(b)+(b.from?` <span class="small">↪ de ${WD[wd(b.from)].toLowerCase()}${b.slot?' · '+(b.slot==='matin'?'matin':'après-midi'):''}</span>`:'')}
 function label(b){return `n°${b.k+1} ${b.n}`}
 function renderWeek(){_wk=null;
-  if(!weekStart)weekStart=mondayOf(C.start);
+  if(!weekStart)weekStart=weekOfToday();
   const B=bricks(),end=addDays(weekStart,6);$('#wlab').textContent='Semaine du '+fr(weekStart)+' au '+fr(addDays(weekStart,4));
   const sd=nominalDays().filter(d=>d>=weekStart&&d<=end);const showWeak=true;
   // résumé
@@ -1842,6 +1844,8 @@ document.addEventListener('click',e=>{const t=e.target;
 $('#addApp').onclick=()=>{C.apps.push({name:'Nouvelle application',lecon:'',exo:''});save();renderSet()};
 $('#addProg').onclick=()=>{const p={name:'Nouvelle matière',rows:[],domains:[]};C.progs.push(p);p.domains.push('Domaine 1');p.rows.push({d:'Domaine 1',n:''});save();renderSet()};
 $('#prev').onclick=()=>{weekStart=addDays(weekStart,-7);renderWeek()};$('#next').onclick=()=>{weekStart=addDays(weekStart,7);renderWeek()};
+$('#wtoday').onclick=()=>{weekStart=weekOfToday();$('#wgo').value='';renderWeek()};
+$('#wgo').onchange=e=>{const v=e.target.value;if(/^\d{4}-\d\d-\d\d$/.test(v)){weekStart=mondayOf(v);renderWeek()}};
 $('#print').onclick=()=>window.print();
 $('#rhyConv').onclick=()=>{const t=$('#rhyPaste').value;if(t.trim()){C.rhythm=seqToRhythm(t);$('#rhy').value=C.rhythm;save()}};
 function testLinks(fill){const sel=$('#tApp');if(fill){const cur=sel.value;sel.innerHTML=C.apps.map(a=>`<option ${a.name===cur?'selected':''}>${esc(a.name)}</option>`).join('')}
