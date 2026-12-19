@@ -1573,7 +1573,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 22h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 22h40 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1668,7 +1668,7 @@ th{background:#F4EEDF;font-size:12px}
 @media print{header,.noprint{display:none}body{background:#fff}.day{break-inside:avoid}}
 </style></head><body>
 <header><h1>🗓️ Progression expansée</h1>
-<button class="sb" data-sess="matin">Français-Maths</button><button class="sb" data-sess="apm">Autres matières</button>
+<button class="sb" data-sess="matin">Français-Maths</button><button class="sb" data-sess="apm">Découverte</button>
 <button class="tab on" data-t="week">📅 Semaine</button><button class="tab" data-t="set">⚙️ Réglages</button></header>
 <div id="fs" class="hide"></div>
 <main>
@@ -1787,7 +1787,7 @@ function renderWeek(){_wk=null;
   if(!weekStart)weekStart=weekOfToday();
   const PI=pullInfo(),pull=(C.pull||[]);
   const pb=$('#pullBox');pb.classList.toggle('hide',!PI);
-  if(PI){const ds=[...new Set(PI.P.map(x=>x.dom))];pb.innerHTML='<b>Autres matières : reprendre des entraînements de Français-Maths</b><br>'+(ds.length?ds.map(d=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-pull="${esc(d)}" ${pull.includes(d)?'checked':''}> ${esc(d)}</label>`).join(''):'<span class="small">La progression Français-Maths est vide.</span>')+'<br><span class="small">Art, QDM, anglais… se règlent dans cette progression « Autres matières ». Par défaut, les jours décalés ou répartis sont propres à chaque jeu ; coche « Décaler les deux jeux ensemble » pour les appliquer aux deux.</span>'}
+  if(PI){const ds=[...new Set(PI.P.map(x=>x.dom))];pb.innerHTML='<b>Découverte : reprendre des entraînements de Français-Maths</b><br>'+(ds.length?ds.map(d=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-pull="${esc(d)}" ${pull.includes(d)?'checked':''}> ${esc(d)}</label>`).join(''):'<span class="small">La progression Français-Maths est vide.</span>')+'<br><span class="small">Art, QDM, anglais… se règlent dans cette progression « Découverte ». Par défaut, les jours décalés ou répartis sont propres à chaque jeu ; coche « Décaler les deux jeux ensemble » pour les appliquer aux deux.</span>'}
   const B=bricks(),end=addDays(weekStart,6);$('#wlab').textContent='Semaine du '+fr(weekStart)+' au '+fr(addDays(weekStart,4));
   const sd=nominalDays().filter(d=>d>=weekStart&&d<=end);const showWeak=true;
   // résumé
@@ -1845,7 +1845,7 @@ function renderFS(){const el=$('#fs');if(!FS){el.classList.add('hide');try{if(wi
   else body=B.map(it).join('');
   const sub=m==='asc'?'du plus ancien au plus récent':m==='desc'?'du plus récent au plus ancien':'';
   const html=`<div class="fbar"><h2>${FSN[t]} · ${WD[wd(d)]} ${fr(d)} <span class="fsub">${sub}</span></h2>
-    <button class="sb ${sess==='matin'?'on':''}" data-fss="matin">Français-Maths</button><button class="sb ${sess==='apm'?'on':''}" data-fss="apm">Autres matières</button>
+    <button class="sb ${sess==='matin'?'on':''}" data-fss="matin">Français-Maths</button><button class="sb ${sess==='apm'?'on':''}" data-fss="apm">Découverte</button>
     <button class="sb" data-fsd="-1">◀ Jour</button><button class="sb" data-fsd="1">Jour ▶</button><button class="sb" data-fsx="1">✕ Fermer</button></div>${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].length?`<div class="leg">${[...new Map(B.map(b=>[b.P.key,b.P.dom])).entries()].map(([k,n])=>`<span class="dot" style="background:${domColor(k)}"></span>${esc(n)}`).join('')}</div>`:''}${body}`;
   let host=null;try{host=window.parent&&window.parent.pxFsShow}catch(_){}
   if(host)window.parent.pxFsShow(html);else{el.classList.remove('hide');el.innerHTML=html}}
@@ -2539,8 +2539,8 @@ function pxPeek(){
   return null;
 }
 const pxNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const PX_ALL = { 'Français-Maths': 'matin', 'Autres matières': 'apm', '☀️ Début de journée': 'matin', '🌤 Fin de journée': 'apm' };
-const PX_ALL_FRONT = ['Français-Maths', 'Autres matières'];
+const PX_ALL = { 'Français-Maths': 'matin', 'Découverte': 'apm', 'Autres matières': 'apm', '☀️ Début de journée': 'matin', '🌤 Fin de journée': 'apm' };
+const PX_ALL_FRONT = ['Français-Maths', 'Découverte'];
 function pxMatch(subjectKey, b){
   if (PX_ALL[subjectKey]) return b.sess === PX_ALL[subjectKey];
   const k = pxNorm(subjectKey), dom = pxNorm(b.dom), prog = pxNorm(b.prog);
@@ -7552,7 +7552,7 @@ function addEdtSlot(){
   renderEdtAll();
 }
 
-// Domaines de chaque progression (Français-Maths = matin, Autres matières = apm), dans l'ordre de l'appli
+// Domaines de chaque progression (Français-Maths = matin, Découverte = apm), dans l'ordre de l'appli
 function pxDomainsBySess(){
   const out = { matin: [], apm: [] };
   const add = (k, d) => { d = String(d || '').trim(); if (d && !out[k].includes(d)) out[k].push(d); };
@@ -7569,7 +7569,7 @@ function pxDomainsBySess(){
 // Journée-type de Marie (pré-remplissage) : leçons, modelages, évaluations par DOMAINE ; entraînements et missions = la progression entière.
 function edtJourneeType(wd, dom){
   dom = dom || pxDomainsBySess();
-  const FM = 'Français-Maths', AM = 'Autres matières', S = (heure, matiere, modalite, competence) => ({ heure, matiere, modalite, competence: competence || null });
+  const FM = 'Français-Maths', AM = 'Découverte', S = (heure, matiere, modalite, competence) => ({ heure, matiere, modalite, competence: competence || null });
   const per = (heure, list, modalite) => list.map(d => S(heure, d, modalite));
   const a = [S('8h30', null, 'Appel')].concat(per('8h35', dom.matin, 'Évaluation'), [S('8h50', 'Autonomie', 'Autonomie', "jusqu'à 9h10")],
     per('9h35', dom.matin, 'Leçon'), [S('9h50', null, 'Récréation')], per('10h05', dom.matin, 'Modelage'),
