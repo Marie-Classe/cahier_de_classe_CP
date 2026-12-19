@@ -1539,7 +1539,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 19h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-16 23h20 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1617,7 +1617,7 @@ button.pri{background:#2E2A24;color:#fff;border-color:#2E2A24}
 button.tab.on{background:#FFF3DE;color:#2E2A24;font-weight:700;border-color:#C9A94C}
 .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 8px} h3{font-size:13px;margin:10px 0 4px}
-.small{font-size:12px;color:var(--soft)}#plan,#apps{overflow-x:auto}#plan table{min-width:1050px}#apps table{min-width:900px}.dc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-right:5px;font-size:11px;line-height:1}.dc input{margin:0;width:18px;height:18px}.grab{touch-action:none}
+.small{font-size:12px;color:var(--soft)}#plan,#apps{overflow-x:auto}#plan table{min-width:1050px}#apps table{min-width:1350px}.dc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-right:5px;font-size:11px;line-height:1}.dc input{margin:0;width:18px;height:18px}.grab{touch-action:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 textarea{width:100%;border:1px solid var(--bd);border-radius:8px;padding:6px;font-family:monospace;font-size:12px;min-height:90px}
 input[type=text],input[type=date],select{border:1px solid var(--bd);border-radius:6px;padding:3px 6px}
@@ -1673,7 +1673,7 @@ th{background:#F4EEDF;font-size:12px}
       <div class="small" id="brMsg" style="margin-top:6px"></div></div>
     <div id="plan"></div></div>
   <div class="card"><h2>5 · Applications liées (un lien selon la modalité travaillée)</h2>
-    <div class="small">Pour chaque application, colle l'adresse d'une page d'exemple et remplace les numéros par <b>{c}</b> (code du chapitre), <b>{n}</b> (numéro de la notion) et <b>{ex}</b> (numéro de l'exercice : 0 pour le modelage, 1, 2, 3… pour les entraînements et évaluations). <b>{mod}</b> = lecon, modelage, entrainement, evaluation ou mission. <b>{c}</b> = le code du chapitre (colonne « Code » de l'étape 3, ex. 0.1, 1.1, A) et à défaut le numéro de la notion. Exemple (Calcul mental) : …/#m=eleve&amp;c={c}&amp;v=les&amp;f={ex}. Ensuite, choisis l'application de chaque domaine à l'étape 4 : un 🔗 apparaît dans la vue de la semaine.</div>
+    <div class="small">Pour chaque application, colle l'adresse d'une page d'exemple et remplace les numéros par <b>{c}</b> (code du chapitre), <b>{n}</b> (numéro de la notion) et <b>{ex}</b> (numéro de l'exercice : 0 pour le modelage, 1, 2, 3… pour les entraînements et évaluations). <b>{mod}</b> = lecon, modelage, entrainement, evaluation ou mission. <b>{c}</b> = le code du chapitre (colonne « Code » de l'étape 3, ex. 0.1, 1.1, A) et à défaut le numéro de la notion. Exemple (Calcul mental) : …/#m=eleve&amp;c={c}&amp;v=les&amp;f={ex}. <b>Lien standard</b> : si tu mets seulement l\'adresse de l\'application dans la 1ʳᵉ colonne, tous les liens sont construits selon <b>une règle unique</b> : <code>adresse#m=eleve&amp;c=<i>chapitre</i>&amp;v=<i>lecon|modelage|entrainement|evaluation|mission</i>&amp;f=<i>n° (entraînement et évaluation)</i></code>. C\'est la règle à faire respecter par chacune de tes applications (voir le fichier « lien_standard_applications »). <b>Lien unique</b> : si une application n'a qu'une adresse pour tout (par exemple l'encodage en lecture), mets-la dans la première case : elle sera utilisée pour toutes les leçons, tous les modelages et tous les exercices, sans les modèles ci-dessous. Ensuite, choisis l'application de chaque domaine à l'étape 4 : un 🔗 apparaît dans la vue de la semaine.</div>
     <div id="apps"></div><button id="addApp">＋ Application</button>
     <div style="margin-top:10px;background:#FFF8E8;border:1px solid #E8D9A8;border-radius:12px;padding:10px">
       <b>🔎 Tester les liens</b> <span class="small">— compare avec ce que tu obtiens dans l'application ; corrige le modèle ci-dessus si ce n'est pas bon.</span>
@@ -1700,10 +1700,10 @@ function demo(){return{start:'2026-12-14',days:[1,2,4,5],
   {name:'Lecture',notions:'Lecture | Son [a]\nLecture | Son [i]\nLecture | Son [o]\nLecture | Son [u]\nLecture | Son [é]\nLecture | Son [r]\nLecture | Son [l]\nLecture | Son [ch]\nDictée | Dictée de syllabes a-i-o\nDictée | Dictée de mots a-i-o-u\nDictée | Dictée de syllabes é-r-l\nDictée | Dictée de mots é-r-l'}],
  apps:defaultApps(),over:{},plan:{'Maths|Nombres':{lesson:4,eval:[5],support:'Livret nombres et calcul'},'Maths|Calcul mental':{lesson:1,eval:[5],support:'Livret calcul mental'},'Maths|Problèmes':{lesson:2,eval:[5],support:'Livret problèmes'},
   'EDL|Étude de la langue':{lesson:5,eval:[1],support:'Livret évaluation EDL'},'Lecture|Lecture':{lesson:2,eval:[2],support:'Livret évaluation lecture'},'Lecture|Dictée':{lesson:4,eval:[4],support:'Cahier de dictée'}}}}
-let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};if(!C.apps)C.apps=defaultApps();C.apps.forEach(a=>{if(a.name==='Calcul mental'&&(a.exo==='https://calcul-mental-xi.vercel.app/'||!a.exo||a.exo==='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f={ex}')){a.lecon='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les';a.mod='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0';a.exo='https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'}});C.progs.forEach(migr)}
+let C;function load(){try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!C||!C.progs)C=demo();if(!C.over)C.over={};if(!C.apps)C.apps=defaultApps();defaultApps().forEach(d=>{if(!C.apps.some(a=>a.name===d.name))C.apps.push(d)});C.apps.forEach(a=>{if(a.name==='Calcul mental'&&(a.exo==='https://calcul-mental-xi.vercel.app/'||!a.exo||a.exo==='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f={ex}')){a.lecon='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les';a.mod='https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0';a.exo='https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'}});C.progs.forEach(migr)}
 const PRESET_DOM=['Nombres','Calcul mental','Problèmes','Mesure','Géométrie','Étude de la langue','Lecture','Compréhension','Dictée','Écriture','Rédaction','Questionner le monde'];
-function defaultApps(){return[{name:'Calcul mental',lecon:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les',mod:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0',exo:'https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'},{name:'EDL',lecon:'',exo:''},{name:'Problèmes',lecon:'',exo:''},{name:'Encodage (lecture)',lecon:'',exo:''},{name:'Questionner le monde',lecon:'',exo:''},{name:'Art',lecon:'',exo:''}]}
-const APP_BY_DOM={'calcul mental':'Calcul mental','étude de la langue':'EDL','problèmes':'Problèmes','lecture':'Encodage (lecture)','questionner le monde':'Questionner le monde','art':'Art'};
+function defaultApps(){return[{name:'Calcul mental',lecon:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les',mod:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0',exo:'https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'},{name:'Nombres et calcul',lecon:'',exo:''},{name:'EDL',lecon:'',exo:''},{name:'Problèmes',lecon:'',exo:''},{name:'Encodage (lecture)',lecon:'',exo:''},{name:'Questionner le monde',lecon:'',exo:''},{name:'Art',lecon:'',exo:''}]}
+const APP_BY_DOM={'nombres':'Nombres et calcul','calcul mental':'Calcul mental','étude de la langue':'EDL','problèmes':'Problèmes','lecture':'Encodage (lecture)','questionner le monde':'Questionner le monde','art':'Art'};
 function migr(p){if(!p.rows){p.rows=(p.notions||'').split('\n').filter(l=>l.trim()).map(l=>{const i=l.indexOf('|');return i>=0?{d:l.slice(0,i).trim()||p.name,n:l.slice(i+1).trim()}:{d:p.name,n:l.trim()}})}
   if(!p.domains)p.domains=[];p.rows.forEach(r=>{if(r.d&&!p.domains.includes(r.d))p.domains.push(r.d)});if(!p.domains.length)p.domains.push(p.name)}function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 let weekStart=null;
@@ -1734,7 +1734,10 @@ function bricks(){const sd=schoolDays(),nom=nominalDays(),idx={};sd.forEach((d,i
     Es.forEach((b,i)=>{b.from=d;b.date=nx[i%Math.min(3,nx.length)];b.slot=ov.slot});
     out.filter(b=>b.date===d&&b.t!=='E').forEach(b=>{b.from=d;b.date=nx[0]})});
   return out}
-function brickUrl(b){const en0=(b.l||'').replace(/\D/g,'');const lk=(b.P.links&&b.P.links[b.k])||{};
+function brickUrl(b){{const ap=(C.apps||[]).find(a=>a.name===b.pl.app);if(ap&&ap.fixed)return ap.fixed;
+  if(ap&&ap.base){const md={L:'lecon',M:'modelage',E:'entrainement',V:'evaluation',R:'mission'}[b.t],ff=(b.t==='E'||b.t==='V')?(b.l||'').replace(/\D/g,''):'';
+    return ap.base.replace(/#.*$/,'')+'#m=eleve&c='+encodeURIComponent(b.code||(b.k+1))+'&v='+md+(ff!==''?'&f='+ff:'')}}
+  const en0=(b.l||'').replace(/\D/g,'');const lk=(b.P.links&&b.P.links[b.k])||{};
   const key=b.t==='L'?'lecon':b.t==='M'?'ex0':(b.t==='E'||b.t==='V')?'ex'+en0:b.t==='R'?'mission':'';
   if(key&&lk[key])return lk[key];
   const app=(C.apps||[]).find(a=>a.name===b.pl.app);if(!app)return '';let tpl=(b.t==='L'||b.t==='R')?app.lecon:(b.t==='M'&&app.mod)?app.mod:app.exo;if(!tpl)return '';
@@ -1780,7 +1783,7 @@ function renderSet(){_wk=null;
     <table><tr><th style="width:34px"></th><th style="width:26%">Domaine</th><th style="width:90px" title="Le chapitre tel qu'il s'appelle dans l'application (1.1, A, B…)">Code</th><th>Notion</th><th style="width:44px"></th></tr>${p.rows.map((r,j)=>`<tr data-row="${i},${j}"><td class="grab" data-grab="${i},${j}" title="Glisser pour déplacer">⠿</td><td><select data-rd="${i},${j}">${p.domains.map(d=>`<option ${r.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td><td><input type="text" data-rc="${i},${j}" value="${esc(r.c||'')}" style="width:80px" placeholder="1.1"></td><td><input type="text" data-rn="${i},${j}" value="${esc(r.n)}" style="width:100%"></td><td><button data-rx="${i},${j}">×</button></td></tr>`).join('')}</table>
     <div class="row" style="margin-top:6px"><button data-ar="${i}">＋ Notion</button><button data-sortd="${i}" title="Regroupe les lignes domaine par domaine, dans l'ordre des domaines ci-dessus">⇅ Regrouper par domaine</button>
       <details><summary class="small" style="cursor:pointer">Coller depuis un tableur (colonnes : domaine, notion, code du chapitre)</summary><textarea data-imp="${i}" style="min-height:60px"></textarea><button data-impb="${i}">Importer ces lignes</button></details></div></div>`}).join('');
-  $('#apps').innerHTML='<table><tr><th>Application</th><th>Lien de la leçon</th><th>Lien du modelage (exercice 0)</th><th>Lien des exercices 1, 2, 3… (entraînements et évaluations)</th><th></th></tr>'+C.apps.map((a,i)=>`<tr><td><input type="text" data-apn="${i}" value="${esc(a.name)}"></td><td><input type="text" data-apl="${i}" value="${esc(a.lecon)}" style="width:100%" placeholder="https://…{n}"></td><td><input type="text" data-apm="${i}" value="${esc(a.mod||'')}" style="width:100%" placeholder="vide = comme les exercices"></td><td><input type="text" data-ape="${i}" value="${esc(a.exo)}" style="width:100%" placeholder="https://…{n}…{ex}"></td><td><button data-apd="${i}">×</button></td></tr>`).join('')+'</table>';
+  $('#apps').innerHTML='<table><tr><th>Application</th><th>Adresse de l\'application (lien standard)</th><th>Lien unique pour toute l\'application</th><th>Lien de la leçon</th><th>Lien du modelage (exercice 0)</th><th>Lien des exercices 1, 2, 3… (entraînements et évaluations)</th><th></th></tr>'+C.apps.map((a,i)=>`<tr><td><input type="text" data-apn="${i}" value="${esc(a.name)}"></td><td><input type="text" data-apb="${i}" value="${esc(a.base||'')}" style="width:100%" placeholder="https://mon-appli.vercel.app/"></td><td><input type="text" data-apf="${i}" value="${esc(a.fixed||'')}" style="width:100%" placeholder="si rempli : toujours ce lien"></td><td><input type="text" data-apl="${i}" value="${esc(a.lecon)}" style="width:100%" placeholder="https://…{n}"></td><td><input type="text" data-apm="${i}" value="${esc(a.mod||'')}" style="width:100%" placeholder="vide = comme les exercices"></td><td><input type="text" data-ape="${i}" value="${esc(a.exo)}" style="width:100%" placeholder="https://…{n}…{ex}"></td><td><button data-apd="${i}">×</button></td></tr>`).join('')+'</table>';
   testLinks(true);
   const P=pistes();
   const maxN=Math.max(1,...P.map(x=>x.notions.length));
@@ -1802,6 +1805,8 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.s!==undefined){plan(t.dataset.s).support=t.value}
   else if(t.dataset.st!==undefined){plan(t.dataset.st).start=t.value}
   else if(t.dataset.apn!==undefined){C.apps[+t.dataset.apn].name=t.value}
+  else if(t.dataset.apb!==undefined){C.apps[+t.dataset.apb].base=t.value}
+  else if(t.dataset.apf!==undefined){C.apps[+t.dataset.apf].fixed=t.value}
   else if(t.dataset.apl!==undefined){C.apps[+t.dataset.apl].lecon=t.value}
   else if(t.dataset.ape!==undefined){C.apps[+t.dataset.ape].exo=t.value}
   else if(t.dataset.apm!==undefined){C.apps[+t.dataset.apm].mod=t.value}
@@ -1842,8 +1847,8 @@ $('#rhyConv').onclick=()=>{const t=$('#rhyPaste').value;if(t.trim()){C.rhythm=se
 function testLinks(fill){const sel=$('#tApp');if(fill){const cur=sel.value;sel.innerHTML=C.apps.map(a=>`<option ${a.name===cur?'selected':''}>${esc(a.name)}</option>`).join('')}
   const app=sel.value,code=$('#tCode').value.trim(),ex=$('#tEx').value;const mk=(t,l)=>brickUrl({t,l,P:{links:[]},k:0,code,pl:{app}});
   const row=(lab,u)=>`<div style="margin:3px 0"><b>${lab}</b> : ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:'(pas de modèle)'}</div>`;
-  $('#tOut').innerHTML=row('Leçon',mk('L',''))+row('Modelage (exercice 0)',mk('M',''))+row('Entraînement '+ex,mk('E','E'+ex))+row('Évaluation '+ex,mk('V','E'+ex))}
-document.addEventListener('input',e=>{if(['tCode','tEx'].includes(e.target.id)||e.target.dataset.apl!==undefined||e.target.dataset.ape!==undefined||e.target.dataset.apm!==undefined)testLinks(false)});
+  $('#tOut').innerHTML=row('Leçon',mk('L',''))+row('Modelage (exercice 0)',mk('M',''))+row('Entraînement '+ex,mk('E','E'+ex))+row('Évaluation '+ex,mk('V','E'+ex))+row('Mission',mk('R',''))}
+document.addEventListener('input',e=>{if(['tCode','tEx'].includes(e.target.id)||e.target.dataset.apl!==undefined||e.target.dataset.apf!==undefined||e.target.dataset.apb!==undefined||e.target.dataset.ape!==undefined||e.target.dataset.apm!==undefined)testLinks(false)});
 document.addEventListener('change',e=>{if(e.target.id==='tApp')testLinks(false)});
 let brSnap=null,brArm=0;
 $('#brGo').onclick=e=>{const btn=e.target;
