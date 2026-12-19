@@ -51,7 +51,7 @@
     position: fixed;
     left: 0; right: 0; bottom: 0;
     display:grid;
-    grid-template-columns: repeat(12, minmax(0,1fr));
+    grid-template-columns: repeat(10, minmax(0,1fr));
     gap: 0;
     padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
     background: var(--paper);
@@ -95,12 +95,15 @@
   }
   nav.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (max-width: 720px){
-    nav.tabs{ grid-template-columns: repeat(6, minmax(0,1fr)); row-gap: 2px; }
-    nav.tabs button{ font-size: 0.56rem; padding: 5px 1px; }
-    nav.tabs button svg{ width: 20px; height: 20px; }
-    main{ padding-bottom: 120px !important; }
+    nav.tabs{ padding-left:0; padding-right:0; }
+    nav.tabs button{ font-size: 0.54rem; padding: 6px 0; }
+    nav.tabs button svg{ width: 21px; height: 21px; }
   }
   #pxFrame.pxfull{position:fixed !important;inset:0;width:100vw !important;height:100vh !important;min-height:0 !important;z-index:1000;border-radius:0 !important}
+  .sv-tile{ position:relative; } .sv-tile .sv-n{ padding-right:22px; } .sv-plus{ position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; background:#F5A524; color:#fff; font-size:1.05rem; line-height:26px; text-align:center; box-shadow:0 2px 6px rgba(245,165,36,.45); }
+  .pf-obsrow{ display:flex; align-items:center; gap:8px; margin:2px 0 8px; font-size:.78rem; color:#8a8174; } .pf-obsrow .obs-ic{ width:40px; height:40px; }
+  .pf-info > summary em{ letter-spacing:2px; } .pf-info .pf-sec{ margin:6px 0; }
+  #obsModaliteMode .suivi-select{ border:0; border-radius:14px; box-shadow:0 1px 6px rgba(0,0,0,.12); padding:10px 14px; background:#fff; }
   main{
     padding: 18px 16px 60px;
     max-width: 720px;
@@ -1356,6 +1359,14 @@
   }
   .nl-subtab-btn{ flex:1; padding:10px 4px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-family:Comfortaa,-apple-system,sans-serif; font-size:0.82rem; cursor:pointer; }
   .nl-subtab-btn.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  /* mini-onglets : actif en blanc (comme l'onglet Classe) */
+  .comport-subtabs{ background:#EFE9DD; border-radius:16px; padding:4px; gap:4px; }
+  .comport-subtabs button{ border:0; background:transparent; border-radius:12px; color:#5a5246; transition:background .2s, box-shadow .2s; }
+  .comport-subtabs button.active, .nl-subtab-btn.active{ background:#fff; color:#222; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.12); border:0; }
+  .nl-subtab-btn.active{ border:1px solid var(--line); }
+  .datebar:has(> .eval-mode-btn){ background:#EFE9DD; border-radius:16px; padding:4px; }
+  .eval-mode-btn{ border:0; background:transparent; border-radius:12px; color:#5a5246; }
+  .eval-mode-btn.eval-mode-active{ background:#fff; color:#222; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.12); border:0; }
   #devoirs .comport-subtabs, #listes .comport-subtabs{ margin-bottom:12px; }
   .nl-addbar{ display:flex; gap:6px; margin-bottom:10px; }
   .nl-addbar input{ flex:1; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:0.95rem; }
@@ -1546,8 +1557,8 @@
 
 <header>
   <h1>Cahier de classe — CP</h1>
-  <p>Cahier journal · Devoirs · Évaluations · Suivi · Entraînement · Observations</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 13h20 UTC</p>
+  <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 14h00 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1567,14 +1578,6 @@
     <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4"/></svg>
     <span>Classe</span>
   </button>
-  <button class="tab-btn" data-tab="prog">
-    <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/><path d="M4 9l6-4 6 6"/></svg>
-    <span>Progression</span>
-  </button>
-  <button class="tab-btn" data-tab="observations">
-    <svg viewBox="0 0 24 24"><path d="M2 12c2.5-4.5 6-6.5 10-6.5s7.5 2 10 6.5c-2.5 4.5-6 6.5-10 6.5S4.5 16.5 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
-    <span>Observ.</span>
-  </button>
   <button class="tab-btn" data-tab="comportement">
     <svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 3.5z"/></svg>
     <span>Comport.</span>
@@ -1585,7 +1588,7 @@
   </button>
   <button class="tab-btn" data-tab="apc">
     <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4.3 4.3 0 0 1 7-3.3A4.3 4.3 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v4M10 11h4"/></svg>
-    <span>Entraînement</span>
+    <span>Entraîn.</span>
   </button>
   <button class="tab-btn" data-tab="evaluations">
     <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M15 3.5v4h4"/><path d="M8.5 13.5l2 2 4-4.5"/></svg>
@@ -1603,11 +1606,6 @@
 
 <main>
 
-  <!-- PROGRESSION EXPANSÉE -->
-  <section id="prog" class="panel">
-    <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
-    <iframe id="pxFrame" title="Progression expansée" allowfullscreen allow="fullscreen" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
-  </section>
   <script type="text/plain" id="pxTpl"><!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Progression expansée</title>
@@ -2062,10 +2060,14 @@ load();refreshSess();renderWeek();
   <!-- DEVOIRS -->
   <section id="devoirs" class="panel">
     <div class="comport-subtabs">
-      <button class="nl-subtab-btn active" data-dsub="devoirs">📝 Devoirs</button>
-      <button class="nl-subtab-btn" data-dsub="lecons">💡 Prochaines leçons</button>
+      <button class="nl-subtab-btn active" data-dsub="prog">🧭 Progression</button>
+      <button class="nl-subtab-btn" data-dsub="devoirs">📝 Devoirs</button>
     </div>
-    <div id="devoirsView">
+    <div id="progView">
+    <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
+    <iframe id="pxFrame" title="Progression expansée" allowfullscreen allow="fullscreen" style="width:100%;height:calc(100vh - 250px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
+    </div>
+    <div id="devoirsView" style="display:none;">
     <div class="datebar">
       <button class="navbtn" id="prevWeekHw">←</button>
       <span id="hwWeekLabel" style="font-family:Comfortaa,-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
@@ -2089,24 +2091,9 @@ load();refreshSess();renderWeek();
 
   <!-- TEMPS -->
   <section id="classe" class="panel">
-    <div class="cl-seg" id="clSeg"><button data-cl="liste" class="on">☑️ Listes à cocher</button><button data-cl="team">👥 Équipes</button><button data-cl="plan">🪑 Plan de classe</button></div>
+    <div class="cl-seg" id="clSeg"><button data-cl="liste" class="on">☑️ Listes à cocher</button><button data-cl="team">👥 Équipes</button><button data-cl="plan">🪑 Plan de classe</button><button data-cl="modalite">🧩 Par modalité</button></div>
     <div id="clView"></div>
     <div id="appelPlanView" style="display:none;"></div>
-  </section>
-  <section id="temps" class="panel"><div id="nlTempsView"></div></section>
-
-  <!-- OBSERVATIONS -->
-  <section id="observations" class="panel">
-    <div class="datebar" style="gap:8px;">
-      <button id="obsModeEleve" class="eval-mode-btn eval-mode-active" style="flex:1;">Élèves</button>
-      <button id="obsModeModalite" class="eval-mode-btn" style="flex:1;">Vue par modalité</button>
-    </div>
-
-    <div id="obsEleveMode">
-      <div id="obsTopBar" class="obs-topbar"></div>
-      <div class="obs-grid" id="obsGrid"></div>
-    </div>
-
     <div id="obsModaliteMode" style="display:none;">
       <p class="empty-note" style="margin-bottom:10px;">Coche les critères qui s'appliquent à chaque élève pour cette modalité. Ajoute ou retire des critères librement.</p>
       <div class="datebar">
@@ -2125,6 +2112,21 @@ load();refreshSess();renderWeek();
         <button class="navbtn" id="obsModaliteAddCritere">+</button>
       </div>
     </div>
+  </section>
+  <section id="temps" class="panel"><div id="nlTempsView"></div></section>
+
+  <!-- OBSERVATIONS -->
+  <section id="observations" class="panel">
+    <div class="datebar" style="gap:8px;">
+      <button id="obsModeEleve" class="eval-mode-btn eval-mode-active" style="flex:1;">Élèves</button>
+      <button id="obsModeModalite" class="eval-mode-btn" style="flex:1;">Vue par modalité</button>
+    </div>
+
+    <div id="obsEleveMode">
+      <div id="obsTopBar" class="obs-topbar"></div>
+      <div class="obs-grid" id="obsGrid"></div>
+    </div>
+
   </section>
 
   <!-- EVALUATIONS -->
@@ -6902,12 +6904,13 @@ function obsSave(){
 }
 function obsClick(e){
   const b = e.target.closest('[data-ob]'); if (!b) return;
-  const a = b.dataset.ob, tile = b.closest('.obs-tile');
+  const a = b.dataset.ob, tile = b.closest('.obs-tile'), nm = b.dataset.n || (tile && tile.dataset.name);
+  if (a === 'sadd'){ obsSheetOpen({ students: [nm] }); setTimeout(() => { const ta = document.querySelector('#obsSheet textarea'); if (ta) ta.focus(); }, 50); return; }
   if (a === 'add') return obsSheetOpen();
   if (a === 'photo') return triggerPhotoCapture(null);
   if (a === 'audio') return toggleAudioRecording(null, b);
-  if (a === 'sphoto') return triggerPhotoCapture(tile.dataset.name);
-  if (a === 'saudio') return toggleAudioRecording(tile.dataset.name, b);
+  if (a === 'sphoto') return triggerPhotoCapture(nm);
+  if (a === 'saudio') return toggleAudioRecording(nm, b);
   if (a === 'spphoto') return triggerPhotoCapture(null);
   if (a === 'spaudio') return toggleAudioRecording(null, b);
   if (a === 'close') return obsSheetClose();
@@ -6920,7 +6923,7 @@ function obsClick(e){
 document.addEventListener('click', e => {
   const t = e.target.closest('.obs-tile');
   if (t && !e.target.closest('[data-ob]')){ obsSheetOpen({ students: [t.dataset.name] }); setTimeout(() => { const ta = document.querySelector('#obsSheet textarea'); if (ta) ta.focus(); }, 50); return; }
-  if (e.target.closest('#observations [data-ob], #obsSheet [data-ob]')) obsClick(e);
+  if (e.target.closest('#observations [data-ob], #suivi [data-ob], #obsSheet [data-ob]')) obsClick(e);
 });
 
 // ---------- Photo d'observation (compression côté téléphone puis envoi vers Drive) ----------
@@ -8576,7 +8579,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       refreshProgressionData().then(ok => { if (ok) renderJournal(document.getElementById('journalDate').value); });
       if (agSub !== 'journal') agSwitch(agSub);
     }
-    if (btn.dataset.tab === 'prog') pxOnOpen();
     if (btn.dataset.tab === 'devoirs') devoirsSubRefresh();
     if (btn.dataset.tab === 'temps') ttOnOpen();
     if (btn.dataset.tab === 'classe') clOnOpen();
@@ -9369,11 +9371,13 @@ function nlSwitchSub(sub){
   if (sub === 'grilles'){ populateListeSelect(); renderListeContent(); }
   else nlRenderCurrent();
 }
-let devoirsSub = 'devoirs';
+let devoirsSub = 'prog';
 function devoirsSubRefresh(){
   document.querySelectorAll('[data-dsub]').forEach(b => b.classList.toggle('active', b.dataset.dsub === devoirsSub));
   document.getElementById('devoirsView').style.display = devoirsSub === 'devoirs' ? '' : 'none';
-  document.getElementById('leconsView').style.display = devoirsSub === 'lecons' ? '' : 'none';
+  document.getElementById('progView').style.display = devoirsSub === 'prog' ? '' : 'none';
+  document.getElementById('leconsView').style.display = 'none';
+  if (devoirsSub === 'prog'){ pxOnOpen(); return; }
   refreshProgressionData().then(ok => { if (!ok) return; if (devoirsSub === 'lecons') renderLecons(document.getElementById('leconsWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); else renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday); });
 }
 function initNotesListes(){
@@ -9762,7 +9766,8 @@ function clRender(){
   if (box){
     document.querySelectorAll('#clSeg button').forEach(b => b.classList.toggle('on', b.dataset.cl === clSub));
     document.getElementById('appelPlanView').style.display = clSub === 'plan' ? '' : 'none';
-    box.style.display = clSub === 'plan' ? 'none' : '';
+    box.style.display = (clSub === 'plan' || clSub === 'modalite') ? 'none' : '';
+    const om = document.getElementById('obsModaliteMode'); if (om){ om.style.display = clSub === 'modalite' ? 'block' : 'none'; if (clSub === 'modalite') renderObsModaliteList(); }
     if (clSub === 'liste') box.innerHTML = clHtmlListes(); else if (clSub === 'team') box.innerHTML = clHtmlTeams();
   }
   clSheetRender();
@@ -10012,18 +10017,18 @@ function renderSuiviHome(container){
   const prof = pfData(), lists = hubOf('liste'), today = fmtDate(new Date()), bdToday = clBdaysOn(today);
   const tiles = document.createElement('div'); tiles.className = 'sv-tiles';
   const nAide = STUDENTS.filter(n => Object.keys((prof[n] || {}).aide || {}).length).length;
-  const t = document.createElement('div'); t.className = 'sv-h'; t.innerHTML = `<b>Élèves</b><small>${nAide ? `🆘 ${nAide} besoin${nAide > 1 ? 's' : ''} d'aide` : 'Touche un prénom pour ouvrir sa fiche'}</small>`; container.appendChild(t);
+  const t = document.createElement('div'); t.className = 'sv-h'; t.innerHTML = `<b>Élèves</b><small>${nAide ? `🆘 ${nAide} besoin${nAide > 1 ? 's' : ''} d'aide` : 'Touche un prénom pour ouvrir sa fiche, ＋ pour observer'}</small>`; container.appendChild(t);
   STUDENTS.forEach(n => {
     const r = prof[n] || { aide: {} }, aide = Object.keys(r.aide || {});
     let warn = 0; lists.forEach(l => { Object.values(l.data.marks[n] || {}).forEach(v => { if (v === 2) warn++; }); });
     const b = document.createElement('button'); b.className = 'sv-tile' + (aide.length ? ' aide' : ''); b.dataset.svGo = n;
-    b.innerHTML = `<span class="sv-n">${escHtml(n)}</span><span class="sv-b">${bdToday.includes(n) ? '🎂' : ''}${aide.map(k => { const d = PF_DOMS.find(x => x[0] === k); return `<i style="background:${d ? d[2] : '#ccc'}" title="${k}"></i>`; }).join('')}${warn ? `<em>⚠ ${warn}</em>` : ''}</span>`;
+    b.innerHTML = `<span class="sv-plus" role="button" data-ob="sadd" data-n="${escHtml(n)}" aria-label="Ajouter une observation">＋</span><span class="sv-n">${escHtml(n)}</span><span class="sv-b">${bdToday.includes(n) ? '🎂' : ''}${aide.map(k => { const d = PF_DOMS.find(x => x[0] === k); return `<i style="background:${d ? d[2] : '#ccc'}" title="${k}"></i>`; }).join('')}${warn ? `<em>⚠ ${warn}</em>` : ''}</span>`;
     tiles.appendChild(b);
   });
   container.appendChild(tiles);
 }
 document.addEventListener('click', e => {
-  const g = e.target.closest && e.target.closest('[data-sv-go]'); if (!g) return;
+  const g = e.target.closest && e.target.closest('[data-sv-go]'); if (!g) return; if (e.target.closest('[data-ob]')) return;
   const sel = document.getElementById('suiviStudent'); sel.value = g.dataset.svGo; bilanDrill = null; renderSuivi(); window.scrollTo(0, 0);
 });
 
@@ -10060,7 +10065,8 @@ function buildProfilCard(student){
   const card = document.createElement('div'); card.className = 'pf-card';
   const born = bd ? new Date(bd + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   let h = `<div class="pf-head"><div class="pf-name">${escHtml(student)}</div><label class="pf-born">Né(e) le <input type="date" id="pfBorn" value="${bd}"><span>${escHtml(born) || 'Touche pour saisir'}</span></label></div>`;
-  h += `<div class="pf-sec"><h4>🩺 Infos et santé</h4>${lists.length ? lists.map(l => `<div class="pf-list">${lists.length > 1 ? `<small>${escHtml(l.name)}</small>` : ''}${(() => { const mk = (c, v) => `<button class="pf-i v${v}" data-pf="info" data-l="${l.id}" data-c="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span><i></i></button>`; const vv = c => ((l.data.marks[student] || {})[c.id]) || 0; const act = l.data.cols.filter(c => vv(c)); return `<div class="pf-ic pf-compact">${act.length ? act.map(c => mk(c, vv(c))).join('') : '<span class="pf-none">Rien à signaler</span>'}</div><details class="pf-more"${pfOpenSet.has('i' + l.id) ? ' open' : ''} data-k="i${l.id}"><summary>Voir / modifier tout (${l.data.cols.length})</summary><div class="pf-ic">${l.data.cols.map(c => mk(c, vv(c))).join('')}</div></details>`; })()}</div>`).join('') : '<div class="cl-empty">Crée une liste « Infos et santé » dans l\'onglet Classe pour la voir ici.</div>'}<div class="pf-hint">Touche une icône : vert = oui, orange = à surveiller.</div></div>`;
+  h += `<div class="pf-obsrow"><span>Observer :</span><button class="obs-ic" data-ob="sadd" data-n="${escHtml(student)}" aria-label="Note">＋</button><button class="obs-ic" data-ob="sphoto" data-n="${escHtml(student)}" aria-label="Photo">📷</button><button class="obs-ic" data-ob="saudio" data-n="${escHtml(student)}" aria-label="Enregistrer">🎤</button></div>`;
+  h += `<details class="pf-fold pf-info"${pfOpenSet.has('f-info') ? ' open' : ''} data-k="f-info"><summary>🩺 Infos et santé <em>${lists.map(l => l.data.cols.filter(c => ((l.data.marks[student] || {})[c.id] || 0)).map(c => escHtml(c.e || '•')).join('')).join('')}</em></summary><div class="pf-sec">${lists.length ? lists.map(l => `<div class="pf-list">${lists.length > 1 ? `<small>${escHtml(l.name)}</small>` : ''}${(() => { const mk = (c, v) => `<button class="pf-i v${v}" data-pf="info" data-l="${l.id}" data-c="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span><i></i></button>`; const vv = c => ((l.data.marks[student] || {})[c.id]) || 0; const act = l.data.cols.filter(c => vv(c)); return `<div class="pf-ic pf-compact">${act.length ? act.map(c => mk(c, vv(c))).join('') : '<span class="pf-none">Rien à signaler</span>'}</div><details class="pf-more"${pfOpenSet.has('i' + l.id) ? ' open' : ''} data-k="i${l.id}"><summary>Voir / modifier tout (${l.data.cols.length})</summary><div class="pf-ic">${l.data.cols.map(c => mk(c, vv(c))).join('')}</div></details>`; })()}</div>`).join('') : '<div class="cl-empty">Crée une liste « Infos et santé » dans l\'onglet Classe pour la voir ici.</div>'}<div class="pf-hint">Touche une icône : vert = oui, orange = à surveiller.</div></div></details>`;
   const fold = (k, title, summ, inner) => `<details class="pf-fold"${pfOpenSet.has(k) ? ' open' : ''} data-k="${k}"><summary>${title}${summ ? ` <em>${escHtml(summ)}</em>` : ''}</summary>${inner}</details>`;
   const aideAct = PF_DOMS.filter(d => rec.aide[d[0]]).map(d => d[0]).join(', ');
   h += fold('f-aide', '🆘 Besoin d\'aide', aideAct, `<div class="pf-aide">${PF_DOMS.map(d => `<button class="pf-d${rec.aide[d[0]] ? ' on' : ''}" data-pf="aide" data-d="${d[0]}" style="--dc:${d[2]}"><span></span>${d[0]}</button>`).join('')}</div>`);
