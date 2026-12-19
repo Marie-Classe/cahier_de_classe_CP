@@ -1558,7 +1558,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 14h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-19 15h30 UTC</p>
 </header>
 
 <nav class="tabs">
@@ -1634,7 +1634,7 @@ th{background:#F4EEDF;font-size:12px}
 .day h4{margin:0;padding:8px 10px;background:#F4EEDF;display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:14px}.day h4 select{width:100%;font-size:12px;background:#fff}
 .day .sum{padding:6px 10px;font-size:12px;background:#FFFDF8;border-bottom:1px solid #eee}
 .sec{padding:6px 10px;border-bottom:1px solid #f0f0f0}
-.fsb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:18px;cursor:pointer;color:#555;min-height:0;margin-left:4px}
+.pkrow{display:flex;gap:6px;align-items:flex-start}.pkrow input{margin-top:6px}.pkrow.dim{opacity:.5}.pkrow .it{flex:1}.slot.off{opacity:.55;background:#f7f4ee}.slot .shd b{font-size:13px}.trw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding-bottom:6px;border-bottom:1px solid #f0f0f0}.trw input[type=time]{width:104px}.trw input[type=text]{flex:1;min-width:150px}.trw select{max-width:150px}.trw details{flex-basis:100%}.fsb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:18px;cursor:pointer;color:#555;min-height:0;margin-left:4px}
 #fs{position:fixed;inset:0;z-index:50;background:var(--paper,#FBF7EF);overflow:auto;padding:14px 18px}#fs.hide{display:none}
 #fs .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}#fs h2{margin:0;font-size:clamp(26px,4.2vw,48px);flex:1}#fs .fsub{display:block;font-size:.42em;font-weight:400;color:#777;margin-top:4px}#fs .fbar .sb{font-size:clamp(16px,2.2vw,26px);padding:10px 16px}
 #fs .fsit{font-size:clamp(26px,4vw,50px);line-height:1.25;padding:18px 6px;border-bottom:1px solid var(--line,#E4DCC9)}#fs .fsit .lab{font-size:.55em;padding:2px 10px;border-radius:8px;vertical-align:.2em;margin-right:8px}
@@ -1658,7 +1658,7 @@ th{background:#F4EEDF;font-size:12px}
 <main>
 <section id="week">
   <div class="card noprint row">
-    <button id="prev">◀</button><b id="wlab"></b><button id="next">▶</button><button id="wtoday" title="Revenir à aujourd'hui">Aujourd'hui</button><label class="small" style="margin-left:6px">Aller à <input type="date" id="wgo"></label>
+    <button id="prev">◀</button><b id="wlab"></b><button id="next">▶</button><button id="wtoday" title="Revenir à aujourd'hui">Aujourd'hui</button><label class="small" style="margin-left:6px">Aller à <input type="date" id="wgo"></label><span style="white-space:nowrap"><button class="sb" id="vmod" title="Regrouper par modalité (leçon, entraînement…)">Par modalité</button><button class="sb" id="vcren" title="Afficher selon les créneaux de la journée">🕐 Par créneau</button></span>
     <label class="small" title="Décaler ou répartir un jour pour les deux jeux en même temps"><input type="checkbox" id="both"> Décaler les deux jeux ensemble</label><span style="flex:1"></span><span class="small">Menu « ⚙ » sur chaque jour : décaler tout d'un jour, ou répartir la journée sur les autres jours.</span>
     <button id="print">🖨 Imprimer</button>
   </div>
@@ -1695,6 +1695,9 @@ th{background:#F4EEDF;font-size:12px}
       <b>🔎 Tester les liens</b> <span class="small">— compare avec ce que tu obtiens dans l'application ; corrige le modèle ci-dessus si ce n'est pas bon.</span>
       <div class="row" style="margin:6px 0"><select id="tApp"></select><label class="small">code du chapitre <input type="text" id="tCode" value="1.1" style="width:70px"></label><label class="small">exercice n° <input type="number" id="tEx" value="2" min="0" max="9" style="width:55px"></label></div>
       <div id="tOut" class="small" style="word-break:break-all"></div></div></div>
+  <div class="card"><h2>6 · Trame de la journée (créneaux fixes)</h2>
+    <div class="small">Les horaires de tes modalités, les mêmes chaque jour : ex. évaluation à l'arrivée, autonomie, leçon à 9h30. Dans « 🕐 Par créneau », chaque brique du jour se range dans le créneau de sa modalité. « ⏸ » saute un créneau un jour précis (sport, intervenant) : ses briques passent dans « À replacer ». Il y a une trame pour chaque jeu (début / fin de journée).</div>
+    <div id="trame"></div><button id="addSlot">＋ Créneau</button></div>
   <div class="card small">Tout est enregistré sur cet appareil. <button id="reset">Remettre l'exemple</button></div>
 </section>
 </main>
@@ -1777,6 +1780,8 @@ function renderWeek(){_wk=null;
   const les=B.filter(b=>b.t==='L'&&b.date>=weekStart&&b.date<=end);
   $('#wsum').innerHTML='<b>Notions lancées cette semaine :</b> '+(les.length?les.sort((a,b)=>a.date<b.date?-1:1).map(b=>`${WD[wd(b.date)].slice(0,3)} ${esc(b.P.dom)} ${label(b)}`).map(x=>'<span style="margin-right:10px">'+esc(x).replace(/&amp;/g,'&')+'</span>').join(''):'aucune')
     +'<br><b>Évaluations :</b> '+(()=>{const e=B.filter(b=>b.t==='V'&&b.date>=weekStart&&b.date<=end);const g={};e.forEach(b=>{const k=b.date+'|'+(b.pl.support||b.P.dom);g[k]=(g[k]||0)+1});return Object.keys(g).sort().map(k=>`${WD[wd(k.split('|')[0])].slice(0,3)} ${esc(k.split('|')[1])} (${g[k]})`).join(' · ')||'aucune'})();
+  const vb=$('#vmod');if(vb){$('#vmod').classList.toggle('on',VIEW==='mod');$('#vcren').classList.toggle('on',VIEW==='cren')}
+  if(VIEW==='cren'&&sd.length){$('#days').innerHTML=trameDays(B,sd,PI,pull);return}
   $('#days').innerHTML=sd.length?sd.map(d=>{const bs=B.filter(b=>b.date===d);const g=t=>bs.filter(b=>b.t===t);
     const SM=C.srt||{};const sico=t=>SM[t]==='asc'?'↑':SM[t]==='desc'?'↓':'⇅';const stit=t=>SM[t]==='asc'?'Du plus ancien au plus récent (touche pour inverser)':SM[t]==='desc'?'Du plus récent au plus ancien (touche pour revenir à l\'ordre normal)':'Trier du plus ancien au plus récent';
     const sec=(t,cls,name,inner)=>inner?`<div class="sec"><div class="sh"><b class="t ${cls}">${name}</b><button class="srt noprint" data-srt="${t}" title="${stit(t)}">${sico(t)}</button><button class="fsb noprint" data-fs="${t}|${d}" title="Plein écran (avec les liens)">⛶</button></div>${inner}</div>`:'';
@@ -1799,6 +1804,89 @@ function renderWeek(){_wk=null;
       ${sec('L','tL','Leçon',it(L))}${sec('M','tM','Modelage',it(M))}${sec('E','tE','Entraînement ('+E.length+')',Ehtml)}${sec('V','tV','Évaluation',Vhtml)}${sec('R','tR','Mission',it(R))}</div>`}).join(''):'<div class="card">Pas de jour de classe cette semaine (vacances ?).</div>'}
 const DPAL=['#4682B4','#BA55D3','#FFA500','#43A047','#DC143C','#00ACC1','#8D6E63','#F06292','#7CB342','#5C6BC0'];
 function domColor(key){const pl=plan(key);if(pl.color)return pl.color;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return DPAL[h%DPAL.length]}
+let VIEW='mod';try{VIEW=localStorage.getItem('px_view')||'mod'}catch(e){}
+const MODN={V:'Évaluation',E:'Entraînement',L:'Leçon',M:'Modelage',R:'Mission',AM:'Atelier modelage',AE:'Atelier entraînement',AR:'Atelier mission','':'Libre (sans brique)'};
+const AT={AM:'M',AE:'E',AR:'R'};
+function defTrame(sess){const S=(h,label,mod,x)=>Object.assign({h,label,mod,src:'self',doms:[]},x||{});return sess==='apm'?[
+  S('13:30','Oral','',{wd:[1,2,4]}),
+  S('13:30','Culture chrétienne (jusqu\'à 14h30)','',{wd:[5]}),
+  S('13:40','Modelage (dictée, calcul mental ou problèmes selon le jour)','M',{src:'pull',wd:[1,2,4]}),
+  S('14:00','Entraînement : un peu de calcul mental, de problèmes, de dictée, de graphie','E',{src:'pull',pick:true,max:2,wd:[1,2,4]}),
+  S('14:30','Autonomie + lecture orale à mon bureau','' ),
+  S('14:50','Récréation','' ),
+  S('15:05','Leçon','L'),
+  S('15:15','Modelage','M'),
+  S('15:30','Entraînement','E'),
+  S('15:50','Mission','R'),
+  S('16:20','Bilan',''),
+  S('16:30','Sortie','')]:[
+  S('08:30','Appel',''),
+  S('08:35','Évaluation à l\'arrivée','V'),
+  S('08:50','Autonomie (jusqu\'à 9h10)',''),
+  S('09:35','Leçon','L'),
+  S('09:50','Récréation',''),
+  S('10:05','Modelage','M'),
+  S('10:20','Entraînement (jusqu\'à 10h50)','E'),
+  S('10:50','Mission','R'),
+  S('11:20','Autonomie + lecture orale en évaluation',''),
+  S('11:45','Fin de matinée · cantine ou sortie','')]}
+function trame(){if(!C.trame||(C.trameV||1)<2){C.trame=defTrame(C.sess);C.trameV=2}return C.trame}
+function slotBricks(sl,d,B,PI,pull){
+  let L=(sl.src==='pull'&&PI)?PI.B.filter(b=>b.date===d&&pull.includes(b.P.dom)):(sl.src==='pull'?[]:B.filter(b=>b.date===d));
+  const mm=AT[sl.mod]||sl.mod;if(mm)L=L.filter(b=>b.t===mm);else L=[];
+  if(sl.doms&&sl.doms.length)L=L.filter(b=>sl.doms.includes(b.P.dom));
+  const en=b=>+((b.l||'').replace(/\D/g,''))||99;
+  return mm==='E'?L.slice().sort((a,b)=>en(a)-en(b)):L}
+function brickLine(b){const en=+((b.l||'').replace(/\D/g,''))||99;
+  if(b.t==='E')return `<div class="it ${en<=3?'en-strong':'en-weak'}"><span class="lab ${en<=3?'':'w'}">${esc(b.l||'E')}</span>${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`;
+  if(b.t==='V')return `<div class="it">${esc(b.l||'')} ${esc(b.P.dom)} · ${esc(b.n)}${b.pl.support?' <span class="small">📘 '+esc(b.pl.support)+'</span>':''}${tag(b)}</div>`;
+  return `<div class="it">${esc(b.P.dom)} ${esc(label(b))}${tag(b)}</div>`}
+const bkey=b=>`${b.P.key}|${b.t}|${b.l||''}|${b.k}`;
+function proposePicks(d,i){const sl=trame()[i],PI=pullInfo(),pull=C.pull||[],B=bricks();
+  const cand=slotBricks(sl,d,B,PI,pull);if(!cand.length)return;
+  const en=b=>+((b.l||'').replace(/\D/g,''))||99;
+  const wk=nominalDays().filter(x=>mondayOf(x)===mondayOf(d)&&x<d),cnt={};
+  wk.forEach(x=>((C.picked||{})[x+'|'+i]||[]).forEach(k=>{const dom=k.split('|')[1];cnt[dom]=(cnt[dom]||0)+1}));
+  const by={};cand.forEach(b=>{(by[b.P.dom]=by[b.P.dom]||[]).push(b)});
+  const doms=Object.keys(by).sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)||(a<b?-1:1)).slice(0,sl.max||2);
+  C.picked=C.picked||{};C.picked[d+'|'+i]=doms.map(dm=>bkey(by[dm].sort((a,b)=>en(a)-en(b))[0]))}
+function trameDays(B,sd,PI,pull){
+  const T0=trame().map((x,i)=>Object.assign({i},x)).sort((a,b)=>a.h<b.h?-1:a.h>b.h?1:0);
+  return sd.map(d=>{const T=T0.filter(sl=>!sl.wd||!sl.wd.length||sl.wd.includes(wd(d)));
+    const ov=C.over[d]||{mode:'normal'};
+    if(ov.mode==='shift')return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span></h4><div class="sec">⏭ Jour sans classe : toutes les briques suivantes sont décalées.</div></div>`;
+    const off=(C.slotOff||{})[d]||[],used=new Set();let h='';
+    T.forEach(sl=>{const isOff=off.includes(sl.i),brs=slotBricks(sl,d,B,PI,pull);if(!isOff)brs.forEach(b=>used.add(b));
+      const pk=(C.picked||{})[d+'|'+sl.i]||[];
+      const body=isOff?'<div class="small">⏸ créneau sauté ce jour</div>':sl.pick?(brs.length?`<div class="small noprint"><button class="fsb" data-pkgo="${d}|${sl.i}">💡 Proposer</button> ${pk.length?'':'Coche ou touche « Proposer » (domaines pas encore vus cette semaine).'}</div>`+brs.map(b=>{const k=bkey(b);return `<div class="pkrow${pk.includes(k)?'':' dim'}"><input type="checkbox" data-pk="${d}|${sl.i}|${encodeURIComponent(k)}" ${pk.includes(k)?'checked':''}>${brickLine(b)}</div>`}).join(''):'<div class="small" style="color:#aaa">rien à ce créneau</div>'):brs.length?brs.map(brickLine).join(''):(sl.mod?'<div class="small" style="color:#aaa">rien à ce créneau</div>':'');
+      h+=`<div class="sec slot${isOff?' off':''}"><div class="shd"><b>${esc(sl.h.replace(':','h'))} · ${esc(sl.label||MODN[sl.mod]||'')}</b><button class="fsb noprint" data-slotoff="${d}|${sl.i}" title="${isOff?'Remettre ce créneau':'Sauter ce créneau ce jour (sport, intervenant…)'}">${isOff?'↩':'⏸'}</button></div>`
+        +body+'</div>'});
+    const rest=B.filter(b=>b.date===d&&!used.has(b));
+    if(rest.length)h+=`<div class="sec" style="background:#fff8e1"><b class="t">À replacer (${rest.length})</b>${rest.map(brickLine).join('')}</div>`;
+    return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span></h4>${h}</div>`}).join('')}
+function renderTrame(){const el=$('#trame');if(!el)return;const PI=pullInfo(),own=[...new Set(pistes().map(x=>x.dom))];
+  el.innerHTML=trame().map((x,i)=>{const ds=x.src==='pull'&&PI?[...new Set(PI.P.map(y=>y.dom))]:own;
+    return `<div class="trw"><input type="time" data-tr="${i}|h" value="${esc(x.h)}"><input type="text" data-tr="${i}|label" value="${esc(x.label)}" placeholder="Nom du créneau">
+      <select data-tr="${i}|mod">${Object.keys(MODN).map(k=>`<option value="${k}" ${x.mod===k?'selected':''}>${MODN[k]}</option>`).join('')}</select><button data-trx="${i}" title="Supprimer ce créneau">🗑</button>
+      <details><summary class="small">${PI?(x.src==='pull'?'Source : début de journée':'Source : ce jeu')+' · ':''}Domaines : ${x.doms&&x.doms.length?esc(x.doms.join(', ')):'tous'}</summary>
+        ${PI?`<label class="small">Source <select data-tr="${i}|src"><option value="self" ${x.src!=='pull'?'selected':''}>Ce jeu (fin de journée)</option><option value="pull" ${x.src==='pull'?'selected':''}>Repris du début de journée</option></select></label><br>`:''}
+        ${ds.map(d=>`<label class="small" style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-trd="${i}|${esc(d)}" ${(x.doms||[]).includes(d)?'checked':''}> ${esc(d)}</label>`).join('')||'<span class="small">Pas encore de domaine.</span>'}
+        <div class="small">Aucune case cochée = tous les domaines.</div>
+        <div class="small" style="margin-top:6px">Jours : ${[1,2,3,4,5].map(w=>`<label style="margin-right:8px"><input type="checkbox" data-trw="${i}|${w}" ${(!x.wd||!x.wd.length||x.wd.includes(w))?'checked':''}> ${DL[w]}</label>`).join('')}</div>
+        ${x.mod==='E'?`<div class="small" style="margin-top:6px"><label><input type="checkbox" data-trp="${i}" ${x.pick?'checked':''}> Je choisis parmi les entraînements (« 💡 Proposer » suggère ce que je n'ai pas encore mis cette semaine)</label> · à retenir : <select data-tr="${i}|max">${[1,2,3,4].map(n=>`<option value="${n}" ${(x.max||2)===n?'selected':''}>${n}</option>`).join('')}</select></div>`:''}</details></div>`}).join('')+'<div style="margin-top:8px"><button id="resetTrame">↺ Remettre la trame proposée</button></div>'}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.tr){const[i,f]=t.dataset.tr.split('|');trame()[+i][f]=f==='max'?+t.value:t.value;save();renderTrame();renderWeek()}
+  else if(t.dataset&&t.dataset.trw){const[i,w]=t.dataset.trw.split('|'),sl=trame()[+i];let a=(sl.wd&&sl.wd.length)?sl.wd.slice():[1,2,3,4,5];a=t.checked?[...new Set(a.concat(+w))]:a.filter(x=>x!==+w);sl.wd=a.length===5?[]:a;save();renderTrame();renderWeek()}
+  else if(t.dataset&&t.dataset.trp!==undefined){trame()[+t.dataset.trp].pick=t.checked;save();renderTrame();renderWeek()}
+  else if(t.dataset&&t.dataset.pk){const a=t.dataset.pk,k1=a.indexOf('|'),k2=a.indexOf('|',k1+1),d=a.slice(0,k1),i=a.slice(k1+1,k2),key=decodeURIComponent(a.slice(k2+1));C.picked=C.picked||{};const arr=C.picked[d+'|'+i]||[];C.picked[d+'|'+i]=t.checked?[...new Set(arr.concat(key))]:arr.filter(x=>x!==key);save();renderWeek()}
+  else if(t.dataset&&t.dataset.trd){const k=t.dataset.trd.indexOf('|'),i=+t.dataset.trd.slice(0,k),d=t.dataset.trd.slice(k+1),sl=trame()[i];sl.doms=sl.doms||[];sl.doms=t.checked?[...new Set(sl.doms.concat(d))]:sl.doms.filter(x=>x!==d);save();renderTrame();renderWeek()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-slotoff],[data-trx],#addSlot,#vmod,#vcren,[data-pkgo],#resetTrame');if(!b)return;
+  if(b.dataset.pkgo){const[d,i]=b.dataset.pkgo.split('|');proposePicks(d,+i);save();renderWeek();return}
+  if(b.id==='resetTrame'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmer ?';setTimeout(()=>{b.textContent='↺ Remettre la trame proposée';delete b.dataset.arm},2000);return}C.trame=defTrame(C.sess);C.trameV=2;save();renderTrame();renderWeek();return}
+  if(b.dataset.slotoff){const[d,i]=b.dataset.slotoff.split('|');C.slotOff=C.slotOff||{};const a=C.slotOff[d]||[];C.slotOff[d]=a.includes(+i)?a.filter(x=>x!==+i):a.concat(+i);if(!C.slotOff[d].length)delete C.slotOff[d];save();renderWeek()}
+  else if(b.dataset.trx!==undefined){trame().splice(+b.dataset.trx,1);save();renderTrame();renderWeek()}
+  else if(b.id==='addSlot'){trame().push({h:'12:00',label:'Nouveau créneau',mod:'',src:'self',doms:[]});save();renderTrame()}
+  else if(b.id==='vmod'||b.id==='vcren'){VIEW=b.id==='vcren'?'cren':'mod';try{localStorage.setItem('px_view',VIEW)}catch(_){}renderWeek()}});
 let FS=null;
 const FSN={L:'Leçons',M:'Modelages',E:'Entraînements',V:'Évaluations',R:'Missions'};
 function bricksOf(sess){if(C.sess===sess||!C.alt)return bricks();const sv=C;C=C.alt;_wk=null;try{return bricks()}finally{C=sv;_wk=null}}
@@ -1829,7 +1917,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS){FS=null;renderFS()}});
 function fr(s){const d=pd(s);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')}
 // réglages
-function renderSet(){_wk=null;
+function renderSet(){_wk=null;renderTrame();
   $('#start').value=C.start;$('#vac').value=C.vac;if(document.activeElement!==$('#rhy'))$('#rhy').value=C.rhythm;
   $('#cdays').innerHTML=[1,2,3,4,5,6].map(w=>`<label class="dc"><span>${DL[w]}</span><input type="checkbox" data-wd="${w}" ${C.days.includes(w)?'checked':''}></label>`).join('');
   $('#progs').innerHTML=C.progs.map((p,i)=>{const used=d=>p.rows.some(r=>r.d===d);
@@ -1939,9 +2027,9 @@ function endDrag(){if(!drag)return;const d=drag;drag=null;if(d.to!==null){const 
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 let rst=0;$('#reset').onclick=e=>{if(!rst){rst=1;e.target.textContent='Confirmer ?';setTimeout(()=>{rst=0;e.target.textContent='Remettre l\'exemple'},2000);return}C=demo();save();weekStart=null;renderSet();renderWeek()};
 function blankSet(){return{start:C.start,days:C.days,vac:C.vac,rhythm:C.rhythm,progs:[{name:'Nouvelle matière',rows:[{d:'Domaine 1',n:''}],domains:['Domaine 1']}],plan:{},over:{},apps:C.apps}}
-function refreshSess(){const bx=$('#both');if(bx)bx.checked=!!C.both;document.querySelectorAll('.sb').forEach(b=>b.classList.toggle('on',b.dataset.sess===C.sess))}
+function refreshSess(){const bx=$('#both');if(bx)bx.checked=!!C.both;document.querySelectorAll('.sb[data-sess]').forEach(b=>b.classList.toggle('on',b.dataset.sess===C.sess))}
 function switchSess(to){if(C.sess===to)return;const cur=C,o=cur.alt||blankSet();delete cur.alt;['start','days','vac','apps'].forEach(k=>o[k]=cur[k]);o.sess=to;o.both=cur.both;o.alt=cur;o.progs.forEach(migr);C=o;save();weekStart=null;refreshSess();renderWeek();renderSet()}
-document.querySelectorAll('.sb').forEach(b=>b.onclick=()=>switchSess(b.dataset.sess));
+document.querySelectorAll('.sb[data-sess]').forEach(b=>b.onclick=()=>switchSess(b.dataset.sess));
 load();refreshSess();renderWeek();
 <\/script></body></html></script>
 
