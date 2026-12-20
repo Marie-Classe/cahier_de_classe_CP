@@ -1578,7 +1578,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-20 18h40 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-20 19h20 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -4548,7 +4548,7 @@ function evStudentOpen(name, from, to){
   ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;';
   from = from || ''; to = to || '';
   const recs = loadEvalStore().filter(r => r.eleve === name && (!from || r.date >= from) && (!to || r.date <= to));
-  const tot = (disc, titre) => recs.filter(r => evMatch(r, disc, titre)).reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
+  const tot = (disc, titre) => evSumFor(recs.filter(r => evMatch(r, disc, titre)), disc, titre);
   let body = '', total = 0;
   EVAL_RUBRIQUES.forEach(key => {
     let cols = []; try{ cols = rubriqueColumns(key); }catch(e){}
@@ -4577,29 +4577,44 @@ function evStudentOpen(name, from, to){
 // ---------- Évaluations par rubrique (même logique que le livret du suivi individuel) ----------
 // Rubriques : Lecture - fichier, Lecture orale, Graphie, Dictée, EDL, Maths, Calcul mental.
 // Graphie/Dictée : 5 ronds. Autres : − / + jusqu'à 20, coloré. Ligne "Toute la classe" : +1 / −1 pour tous.
-const EVAL_RUBRIQUES = ['Lecture - fichier', 'Lecture orale', 'Graphie', 'Dictée', 'EDL', 'Maths', 'Français-Maths', 'Calcul mental'];
+const EVAL_RUBRIQUES = ['Lecture - fichier', 'Lecture orale', 'Graphie', 'Dictée', 'EDL', 'Maths', 'Problèmes', 'Calcul mental', 'Anciennes évals Maths'];
 function rubriqueColumns(key){
   if (key === 'Lecture - fichier') return livretColumns('Lecture').filter(c => c.group === 'fichier');
   if (key === 'Lecture orale') return livretColumns('Lecture').filter(c => c.group === 'orale');
   // « Maths » = anciennes évaluations (feuille Maths) ; « Français-Maths » = lignes de la feuille Français-Maths (rubrique Maths), par domaine
-  if (key === 'Maths') return livretColumns('Maths', true);
-  if (key === 'Français-Maths') return livretColumns('Maths');
+  if (key === 'Maths') return livretColumns('Maths');
+  if (key === 'Anciennes évals Maths'){ // anciennes évaluations (avant la Progression) pas encore reprises dans une nouvelle compétence
+    const used = new Set(); Object.values(evAliasMap()).forEach(l => l.forEach(a => used.add(a.d + '||' + a.t)));
+    return livretColumns('Maths', true).filter(c => !used.has(c.subjectKey + '||' + c.titre));
+  }
   return livretColumns(key);
 }
 // ---------- Reprise des anciens résultats ----------
 const EVR_DISCS = ['Lecture', 'Graphie', 'Dictée', 'Calcul mental', 'Problèmes', 'EDL', 'Maths'];
-function evrNorm(t){ return pxNorm(pxCleanTitle(t, '')).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
-function evrScore(oldT, col){
-  const o = evrNorm(oldT), n = evrNorm(col.titre);
-  if (!o || !n) return 0;
-  if (o === n) return 100;
-  const ow = o.split(' '), c = pxNorm(col.code || '');
-  if (c && (ow.includes(c) || o.startsWith(c + ' ') || o.endsWith(' ' + c) || o.replace(/ /g, '').includes(c.replace(/[^a-z0-9]/g, '')) && c.length > 2)) return 90;
-  const STOP = new Set(['les', 'des', 'de', 'la', 'le', 'du', 'et', 'un', 'une', 'en', 'au', 'aux', 'a', 'l', 'd', 'sur', 'dans']);
-  const a = new Set(ow.filter(w => w && !STOP.has(w))), b = new Set(n.split(' ').filter(w => w && !STOP.has(w)));
-  if (!a.size || !b.size) return 0;
-  let inter = 0; a.forEach(w => { if (b.has(w)) inter++; });
-  return Math.round(60 * inter / (a.size + b.size - inter) / 0.6);
+const EVR_MATHISH = new Set(['Maths', 'Calcul mental', 'Problèmes', 'EDL']);
+const evrStripCodes = t => String(t || '').replace(/\b[A-Z]{1,3}\s?\d{1,2}\b/g, ' ').replace(/^\s*[A-Z]\s*[-–.]\s+/, ' ');
+function evrNorm(t){ return pxNorm(pxCleanTitle(evrStripCodes(t), '')).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function evrCodes(t, extra){ const s = new Set(); [t, extra].forEach(x => { const re = /\b([A-Z]{1,3})\s?(\d{1,2})\b/g; let m; while ((m = re.exec(String(x || '')))) s.add(m[1] + m[2]); }); return s; }
+const EVR_STOP = new Set(['les', 'des', 'de', 'la', 'le', 'du', 'et', 'un', 'une', 'en', 'au', 'aux', 'a', 'l', 'd', 'sur', 'dans', 'par']);
+function evrScore(old, col){
+  if (/orale/i.test(old.t)) return 0;
+  const sameDisc = old.d === col.subjectKey, mathish = EVR_MATHISH.has(old.d) && EVR_MATHISH.has(col.subjectKey);
+  if (!sameDisc && !mathish) return 0;
+  const o = evrNorm(old.t), n = evrNorm(col.titre);
+  if (o && n && o === n) return 100;
+  if (old.d === 'Dictée' || old.d === 'Lecture') return 0; // phrases de dictée / sons : seulement à l'identique
+  // 1) les codes (N5, C4, M12…) : c'est la règle principale
+  const oc = evrCodes(old.t), nc = evrCodes(col.titre, col.code);
+  let best = 0;
+  if (oc.size && nc.size){
+    let inter = 0; oc.forEach(c => { if (nc.has(c)) inter++; });
+    if (inter === oc.size) best = 90 + Math.round(9 * inter / nc.size);
+    else if (inter > 0) best = 55;
+  }
+  // 2) la ressemblance des mots (jamais cochée d'office)
+  const a = new Set(o.split(' ').filter(w => w && !EVR_STOP.has(w))), b = new Set(n.split(' ').filter(w => w && !EVR_STOP.has(w)));
+  if (a.size && b.size){ let i = 0; a.forEach(w => { if (b.has(w)) i++; }); const jac = Math.round(80 * i / (a.size + b.size - i)); best = Math.max(best, sameDisc ? jac : Math.min(jac, 50)); }
+  return best;
 }
 function renderEvalReprise(){
   const box = document.getElementById('evalRepriseBody'); if (!box) return;
@@ -4611,17 +4626,22 @@ function renderEvalReprise(){
   const olds = new Map();
   store.forEach(r => { const sc = parseInt(r.score, 10) || 0; if (!sc) return; const k = r.discipline + '||' + r.titre; if (have.has(k) || used.has(k)) return;
     const o = olds.get(k) || { d: r.discipline, t: r.titre, n: new Set(), sum: 0 }; o.n.add(r.eleve); o.sum += sc; olds.set(k, o); });
-  const rows = Array.from(olds.values()).map(o => { let best = null, bs = 0; cols.forEach(c => { const sc = evrScore(o.t, c); if (sc > bs){ bs = sc; best = c; } }); return Object.assign(o, { best: bs >= 40 ? best : null, bs }); }).sort((a, b) => b.bs - a.bs || a.t.localeCompare(b.t));
+  const rows = Array.from(olds.values()).map(o => { let best = null, bs = 0; cols.forEach(c => { const sc = evrScore(o, c); if (sc > bs){ bs = sc; best = c; } }); return Object.assign(o, { best: bs >= 50 ? best : null, bs }); }).sort((a, b) => b.bs - a.bs || a.t.localeCompare(b.t));
   const opts = '<option value="">— ne pas reprendre —</option>' + cols.map((c, i) => `<option value="${i}">${escHtml(c.subjectKey)} — ${escHtml(c.label)}${c.code ? ' [' + escHtml(c.code) + ']' : ''}</option>`).join('');
   window.__evrCols = cols; window.__evrRows = rows;
   const al2 = Object.entries(al).map(([k, l]) => l.map(a => `<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">« ${escHtml(a.t)} » (${escHtml(a.d)}) → <b>${escHtml(k.split('||')[1])}</b></span><button type="button" data-evrundo="${escHtml(k)}|||${escHtml(a.d)}|||${escHtml(a.t)}">↩</button></div>`).join('')).join('');
   box.innerHTML = '<p class="empty-note">Les résultats déjà enregistrés sous d\'anciens intitulés sont proposés ci-dessous avec la compétence qui leur ressemble le plus (même nom, ou même code). Coche ce que tu valides : rien n\'est effacé, les anciens résultats s\'ajoutent simplement à la nouvelle compétence.</p>' +
     (rows.length ? rows.slice(0, 150).map((r, i) => `<div style="display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap"><input type="checkbox" data-evrck="${i}" ${r.bs >= 90 ? 'checked' : ''}><span style="flex:1 1 150px"><b>${escHtml(r.t)}</b> <small>(${escHtml(r.d)} · ${r.n.size} élève(s))</small></span><select data-evrsel="${i}" style="max-width:100%;flex:1 1 180px">${opts.replace(`value="${cols.indexOf(r.best)}"`, `value="${cols.indexOf(r.best)}" selected`)}</select></div>`).join('') + '<button type="button" id="evrApply" class="primary" style="margin-top:8px">✔ Appliquer les cases cochées</button>' : '<p class="empty-note">Aucun ancien résultat à reprendre pour l\'instant.</p>') +
-    (al2 ? '<div style="margin-top:12px"><b>Déjà repris</b>' + al2 + '</div>' : '');
+    (al2 ? '<details style="margin-top:12px"><summary><b>Déjà repris</b> (' + Object.values(al).reduce((n, l) => n + l.length, 0) + ') <button type="button" id="evrUndoAll" style="margin-left:8px">↩ Tout défaire</button></summary>' + al2 + '</details>' : '');
 }
 document.addEventListener('change', e => { const sel = e.target.closest && e.target.closest('[data-evrsel]'); if (sel){ const ck = document.querySelector(`[data-evrck="${sel.dataset.evrsel}"]`); if (ck) ck.checked = sel.value !== ''; } });
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'evalRepriseBox' && e.target.open) renderEvalReprise(); }, true);
 document.addEventListener('click', e => {
+  if (e.target.id === 'evrUndoAll'){
+    e.preventDefault(); const b = e.target;
+    if (!b.dataset.arm){ b.dataset.arm = 1; b.textContent = '⚠️ Toucher encore pour tout défaire'; setTimeout(() => { delete b.dataset.arm; b.textContent = '↩ Tout défaire'; }, 4000); return; }
+    hubPut('evalalias', 'evalalias', 'Reprise des anciens résultats', {}); showToast('Reprise entièrement défaite ✓'); renderEvalReprise(); renderEvalDomaine(); return;
+  }
   if (e.target.id === 'evrApply'){
     const cols = window.__evrCols || [], rows = window.__evrRows || [], map = JSON.parse(JSON.stringify(evAliasMap())); let n = 0;
     document.querySelectorAll('[data-evrck]').forEach(ck => { if (!ck.checked) return; const i = +ck.dataset.evrck, sel = document.querySelector(`[data-evrsel="${i}"]`), ci = sel && sel.value !== '' ? +sel.value : -1; if (ci < 0 || !rows[i]) return;
@@ -5363,22 +5383,33 @@ function buildRdvSection(student){
 
 // ---------- Total cumulé par compétence (comme l'ancien suivi : somme des dates) ----------
 // ---- Reprise des anciens résultats : une compétence de la Progression peut « absorber » d'anciens intitulés (sans rien effacer) ----
-function evAliasMap(){ try{ return (HUB['evalalias'] && HUB['evalalias'].data) || {}; }catch(e){ return {}; } }
+function evAliasMap(){
+  try{ const m = (HUB['evalalias'] && HUB['evalalias'].data) || {}, out = {};
+    Object.keys(m).forEach(k => { const l = (m[k] || []).filter(a => !/orale/i.test(a.t)); if (l.length) out[k] = l; });
+    return out;
+  }catch(e){ return {}; }
+}
+function evSumFor(recs, disc, titre){ // recs : enregistrements d'UN élève ; anciens intitulés repris = le meilleur d'entre eux (pas la somme)
+  const al = evAliasMap()[disc + '||' + titre] || [], per = {}; let direct = 0;
+  recs.forEach(r => { const sc = parseInt(r.score, 10) || 0;
+    if (r.discipline === disc && r.titre === titre) direct += sc;
+    else { const a = al.find(a => a.d === r.discipline && a.t === r.titre); if (a){ const k = a.d + '||' + a.t; per[k] = (per[k] || 0) + sc; } } });
+  return direct + Math.max(0, ...Object.values(per));
+}
 function evMatch(r, disc, titre){
   if (r.discipline === disc && r.titre === titre) return true;
   const al = evAliasMap()[disc + '||' + titre];
   return !!(al && al.some(a => a.d === r.discipline && a.t === r.titre));
 }
 function evalTotalFor(discipline, titre, eleve){
-  return loadEvalStore().filter(r => evMatch(r, discipline, titre) && r.eleve === eleve)
-    .reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
+  return evSumFor(loadEvalStore().filter(r => r.eleve === eleve && evMatch(r, discipline, titre)), discipline, titre);
 }
 // Fixe le total cumulé : on ajuste la ligne d'aujourd'hui, puis (si besoin) les plus récentes avant.
 function setEvalTotal(discipline, domaine, titre, eleve, target){
   target = Math.max(0, target);
   const todayStr = fmtDate(new Date());
   const recs = loadEvalStore().filter(r => evMatch(r, discipline, titre) && r.eleve === eleve);
-  const total = recs.reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
+  const total = evSumFor(recs, discipline, titre);
   let diff = target - total;
   if (diff === 0) return;
   const today = recs.find(r => r.date === todayStr);
@@ -5762,7 +5793,7 @@ function openCompetenceTimeline(discipline, titre, label, student){
   if (!row && valItems.length === 0){ const n = document.createElement('div'); n.className = 'empty-note'; n.textContent = "Cette notion n'a pas de ligne dans la progression et aucune validation n'est enregistrée."; card.appendChild(n); }
   // récapitulatif des élèves (classe) : cumul actuel
   if (!student){
-    const tot = {}; loadEvalStore().filter(r => evMatch(r, discipline, titre)).forEach(r => { tot[r.eleve] = (tot[r.eleve] || 0) + (parseInt(r.score, 10) || 0); });
+    const byE = {}; loadEvalStore().filter(r => evMatch(r, discipline, titre)).forEach(r => (byE[r.eleve] = byE[r.eleve] || []).push(r)); const tot = {}; Object.keys(byE).forEach(e => { tot[e] = evSumFor(byE[e], discipline, titre); });
     const ok = STUDENTS.filter(n => (tot[n] || 0) >= BILAN_SEUIL).length;
     const rec = document.createElement('div'); rec.className = 'acq-sum'; rec.style.marginTop = '8px';
     rec.textContent = `Aujourd'hui : ${ok}/${STUDENTS.length} élèves à ${BILAN_SEUIL}+.`;
