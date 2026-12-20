@@ -1578,7 +1578,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-20 09h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-20 18h10 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1826,11 +1826,13 @@ let PXC=null;
 function pxBuild(){const raw=localStorage.getItem(KEY)||'';if(PXC&&PXC.raw===raw)return PXC;
   const map={},info=[];
   [C,C.alt].forEach(X=>{if(!X)return;inSet(X,()=>{pistes().forEach(p=>info.push({sess:X.sess,prog:p.prog,dom:p.dom,col:domColor(p.key)}));
-    bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||'',col:domColor(b.P.key)})})})});
+    bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||'',code:b.code||'',col:domColor(b.P.key)})})})});
   return PXC={raw,map,info}}
 document.addEventListener('change',e=>{if(e.target.id==='feedJ'){C.journal=e.target.checked;if(C.alt)C.alt.journal=e.target.checked;save()}});
 window.pxFeed=function(){return true};
 window.pxInfo=function(){return pxBuild().info};
+window.pxEvalNotions=function(){const out=[];[C,C.alt].forEach(X=>{if(!X)return;inSet(X,()=>{if(!C.rhythm.split(',').map(parseTok).some(t=>t.t==='V'))return;
+  pistes().forEach(P=>P.notions.forEach((n,k)=>out.push({sess:X.sess,prog:P.prog,dom:P.dom,n,code:P.codes[k]||'',k})))})});return out};
 window.pxDay=function(d){return pxBuild().map[d]||[]};
 let FS=null;
 const FSN={L:'Leçons',M:'Modelages',E:'Entraînements',V:'Évaluations',R:'Missions'};
@@ -2176,11 +2178,10 @@ load();refreshSess();renderWeek();
     </div>
 
     <div id="evalOralMode" style="display:none;">
-      <div class="empty-note" style="margin:6px 0 10px;">Note qui est passé, sur quel son, quelle page : touche un prénom → ✓ validé → ✗ à revoir → (retouche) efface.</div>
+      <div class="empty-note" style="margin:6px 0 10px;">Écris la page, puis touche un prénom : ✓ validé → ✗ à revoir → (retouche) efface. La date du jour s'inscrit toute seule.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
         <input type="date" id="oralDate" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;">
-        <select id="oralSon" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;min-width:120px;"></select>
-        <input type="text" id="oralPage" placeholder="Page (ex. p 32)" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:130px;">
+        <input type="text" id="oralPage" placeholder="Page (ex. p 32)" style="padding:10px 12px;border:2px solid var(--gold,#C9A94C);border-radius:10px;width:150px;font-size:1rem;">
       </div>
       <div id="oralGrid"></div>
       <div id="oralBilan"></div>
@@ -2213,6 +2214,10 @@ load();refreshSess();renderWeek();
         <select id="evalDomaineSubject" class="suivi-select" style="flex:1;"></select>
         <select id="evalDomaineDomaine" class="suivi-select" style="flex:1;"></select>
       </div>
+      <details id="evalRepriseBox" style="margin:10px 0;font-size:0.85rem;">
+        <summary style="cursor:pointer;font-weight:600;">🔁 Reprendre les anciens résultats dans les nouvelles compétences</summary>
+        <div id="evalRepriseBody" style="margin-top:8px;"></div>
+      </details>
       <div id="evalDomaineContent" class="scroll-table-box" style="margin-top:10px;"></div>
     </div>
   </section>
@@ -2536,7 +2541,9 @@ function pxPeek(){
   if (!pxFrameBound){
     pxFrameBound = true;
     fr.addEventListener('load', () => { const di = document.getElementById('journalDate'), j = document.getElementById('journal');
-      if (di && di.value && j && j.classList.contains('active')) renderJournalCore(di.value); });
+      if (di && di.value && j && j.classList.contains('active')) renderJournalCore(di.value);
+      const ev = document.getElementById('evaluations');
+      if (ev && ev.classList.contains('active')){ try{ const ed = document.getElementById('evalDate'); if (ed && ed.value) renderEvaluations(ed.value); if (document.getElementById('evalDomaineMode').style.display !== 'none') renderEvalDomaine(); }catch(e){} } });
   }
   let w = null; try{ w = fr.contentWindow; }catch(e){}
   if (w && w.pxFeed) return w;
@@ -2546,6 +2553,48 @@ function pxPeek(){
 const pxNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const PX_ALL = { 'Français-Maths': 'matin', 'Découverte': 'apm', 'Autres matières': 'apm', '☀️ Début de journée': 'matin', '🌤 Fin de journée': 'apm' };
 const PX_ALL_FRONT = ['Français-Maths', 'Découverte'];
+// ---- Évaluations lues dans la Progression ----
+function pxEvalDisc(dom, prog){
+  const d = pxNorm(dom || ''), p = pxNorm(prog || '');
+  if (/^(lecture|son|fluence|comprehension)/.test(d)) return 'Lecture';
+  if (/^(ecriture|graphie)/.test(d)) return 'Graphie';
+  if (/dictee/.test(d)) return 'Dictée';
+  if (/calcul mental/.test(d)) return 'Calcul mental';
+  if (/probl/.test(d)) return 'Problèmes';
+  if (/etude de la langue|^edl|grammaire|orthographe|conjugaison|vocabulaire|^langue/.test(d)) return 'EDL';
+  if (/nombre|calcul|numeration|geometrie|mesure|grandeur|^maths|boulier/.test(d) || /^maths/.test(p)) return 'Maths';
+  if (/^lecture/.test(p)) return 'Lecture';
+  return dom || prog || 'Autre';
+}
+// Titre sans les codes placés devant (« N12 – Boulier » → « Boulier »)
+function pxCleanTitle(n, code){
+  let t = String(n || '').trim();
+  if (code && t.toLowerCase().startsWith(String(code).toLowerCase())) t = t.slice(String(code).length).replace(/^\s*[-–—:·|.)]*\s*/, '');
+  t = t.replace(/^\s*[\[(]?[A-Za-zÀ-ÿ&]{1,4}\s?\d+(?:[.\-]\d+)*[a-z]?[\])]?\s*[-–—:·|.]?\s+(?=\S)/, '')
+       .replace(/^\s*\d+(?:[.\-]\d+)*\s*[-–—:·|.)]\s+(?=\S)/, '').replace(/^\s*\d+[.\-]\d+(?:[.\-]\d+)*\s+(?=\S)/, '');
+  return t.trim() || String(n || '').trim();
+}
+function pxEvalCols(item){
+  const disc = pxEvalDisc(item.dom, item.prog), name = pxCleanTitle(item.n, item.code), dom = item.dom || item.prog || '';
+  if (disc === 'Lecture'){
+    const m = /\[([^\]]+)\]/.exec(name), snd = (m ? m[1] : name.replace(/^son\s+/i, '')).trim();
+    return [{ subjectKey: 'Lecture', domaine: 'Lecture', label: snd, titre: `${snd} (écrite)`, group: 'fichier', code: item.code || '' }];
+  }
+  const parts = disc === 'Graphie' ? splitSounds(name) : [name];
+  return parts.map(t => ({ subjectKey: disc, domaine: dom, label: t, titre: t, code: item.code || '' }));
+}
+function pxEvalsForDate(dateStr){
+  const w = pxPeek(); if (!w || !w.pxDay) return [];
+  const out = [];
+  w.pxDay(dateStr).filter(b => b.t === 'V').forEach(b => pxEvalCols({ dom: b.dom, prog: b.prog, n: b.n, code: b.code }).forEach(c => out.push(c)));
+  return out;
+}
+function pxLivretCols(subjectKey){
+  const w = pxPeek(); if (!w || !w.pxEvalNotions) return [];
+  const seen = new Set(), cols = [];
+  w.pxEvalNotions().forEach(it => pxEvalCols(it).forEach(c => { if (c.subjectKey !== subjectKey || seen.has(c.titre)) return; seen.add(c.titre); cols.push(c); }));
+  return cols;
+}
 function pxMatch(subjectKey, b){
   if (PX_ALL[subjectKey]) return b.sess === PX_ALL[subjectKey];
   const k = pxNorm(subjectKey), dom = pxNorm(b.dom), prog = pxNorm(b.prog);
@@ -4323,14 +4372,8 @@ function renderEvaluations(dateStr){
   const columns = [];
   const seenCols = new Set();
   const pushCol = col => { const k = col.subjectKey + '||' + col.titre; if (!seenCols.has(k)){ seenCols.add(k); columns.push(col); } };
-  ['Dictée', 'Graphie', 'Calcul mental'].forEach(subjectKey => {
-    getEvaluationsForDate(subjectKey, dateStr).forEach(found => {
-      let displayTitle = found.title;
-      if (/^\d{4}-\d{2}-\d{2}/.test(displayTitle)) displayTitle = displayTitle.replace(' 00:00:00','');
-      pushCol({ subjectKey, domaine: found.domain || '', titre: displayTitle, label: displayTitle });
-    });
-  });
-  getFrMathsEvaluationsForDate(dateStr).forEach(pushCol);
+  // Source unique : la Progression de l'appli (évaluations prévues ce jour-là)
+  pxEvalsForDate(dateStr).forEach(pushCol);
 
   // Ordre personnalisé des colonnes (par jour) : touche un titre → la colonne passe en premier ; ◀ ▶ pour la déplacer
   const colKey = c => c.subjectKey + '||' + c.titre;
@@ -4502,7 +4545,7 @@ function evStudentOpen(name, from, to){
   ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;';
   from = from || ''; to = to || '';
   const recs = loadEvalStore().filter(r => r.eleve === name && (!from || r.date >= from) && (!to || r.date <= to));
-  const tot = (disc, titre) => recs.filter(r => r.discipline === disc && r.titre === titre).reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
+  const tot = (disc, titre) => recs.filter(r => evMatch(r, disc, titre)).reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
   let body = '', total = 0;
   EVAL_RUBRIQUES.forEach(key => {
     let cols = []; try{ cols = rubriqueColumns(key); }catch(e){}
@@ -4540,6 +4583,53 @@ function rubriqueColumns(key){
   if (key === 'Français-Maths') return livretColumns('Maths');
   return livretColumns(key);
 }
+// ---------- Reprise des anciens résultats ----------
+const EVR_DISCS = ['Lecture', 'Graphie', 'Dictée', 'Calcul mental', 'Problèmes', 'EDL', 'Maths'];
+function evrNorm(t){ return pxNorm(pxCleanTitle(t, '')).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function evrScore(oldT, col){
+  const o = evrNorm(oldT), n = evrNorm(col.titre);
+  if (!o || !n) return 0;
+  if (o === n) return 100;
+  const ow = o.split(' '), c = pxNorm(col.code || '');
+  if (c && (ow.includes(c) || o.startsWith(c + ' ') || o.endsWith(' ' + c) || o.replace(/ /g, '').includes(c.replace(/[^a-z0-9]/g, '')) && c.length > 2)) return 90;
+  const STOP = new Set(['les', 'des', 'de', 'la', 'le', 'du', 'et', 'un', 'une', 'en', 'au', 'aux', 'a', 'l', 'd', 'sur', 'dans']);
+  const a = new Set(ow.filter(w => w && !STOP.has(w))), b = new Set(n.split(' ').filter(w => w && !STOP.has(w)));
+  if (!a.size || !b.size) return 0;
+  let inter = 0; a.forEach(w => { if (b.has(w)) inter++; });
+  return Math.round(60 * inter / (a.size + b.size - inter) / 0.6);
+}
+function renderEvalReprise(){
+  const box = document.getElementById('evalRepriseBody'); if (!box) return;
+  const cols = []; EVR_DISCS.forEach(d => livretColumns(d).filter(c => c.group !== 'orale').forEach(c => cols.push(c)));
+  if (!cols.length){ box.innerHTML = '<p class="empty-note">La progression n\'est pas encore chargée : ouvre l\'onglet Prépa → Progression une fois, puis reviens ici.</p>'; return; }
+  const store = loadEvalStore(), al = evAliasMap();
+  const used = new Set(); Object.values(al).forEach(l => l.forEach(a => used.add(a.d + '||' + a.t)));
+  const have = new Set(cols.map(c => c.subjectKey + '||' + c.titre));
+  const olds = new Map();
+  store.forEach(r => { const sc = parseInt(r.score, 10) || 0; if (!sc) return; const k = r.discipline + '||' + r.titre; if (have.has(k) || used.has(k)) return;
+    const o = olds.get(k) || { d: r.discipline, t: r.titre, n: new Set(), sum: 0 }; o.n.add(r.eleve); o.sum += sc; olds.set(k, o); });
+  const rows = Array.from(olds.values()).map(o => { let best = null, bs = 0; cols.forEach(c => { const sc = evrScore(o.t, c); if (sc > bs){ bs = sc; best = c; } }); return Object.assign(o, { best: bs >= 40 ? best : null, bs }); }).sort((a, b) => b.bs - a.bs || a.t.localeCompare(b.t));
+  const opts = '<option value="">— ne pas reprendre —</option>' + cols.map((c, i) => `<option value="${i}">${escHtml(c.subjectKey)} — ${escHtml(c.label)}${c.code ? ' [' + escHtml(c.code) + ']' : ''}</option>`).join('');
+  window.__evrCols = cols; window.__evrRows = rows;
+  const al2 = Object.entries(al).map(([k, l]) => l.map(a => `<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">« ${escHtml(a.t)} » (${escHtml(a.d)}) → <b>${escHtml(k.split('||')[1])}</b></span><button type="button" data-evrundo="${escHtml(k)}|||${escHtml(a.d)}|||${escHtml(a.t)}">↩</button></div>`).join('')).join('');
+  box.innerHTML = '<p class="empty-note">Les résultats déjà enregistrés sous d\'anciens intitulés sont proposés ci-dessous avec la compétence qui leur ressemble le plus (même nom, ou même code). Coche ce que tu valides : rien n\'est effacé, les anciens résultats s\'ajoutent simplement à la nouvelle compétence.</p>' +
+    (rows.length ? rows.slice(0, 150).map((r, i) => `<div style="display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap"><input type="checkbox" data-evrck="${i}" ${r.bs >= 90 ? 'checked' : ''}><span style="flex:1 1 150px"><b>${escHtml(r.t)}</b> <small>(${escHtml(r.d)} · ${r.n.size} élève(s))</small></span><select data-evrsel="${i}" style="max-width:100%;flex:1 1 180px">${opts.replace(`value="${cols.indexOf(r.best)}"`, `value="${cols.indexOf(r.best)}" selected`)}</select></div>`).join('') + '<button type="button" id="evrApply" class="primary" style="margin-top:8px">✔ Appliquer les cases cochées</button>' : '<p class="empty-note">Aucun ancien résultat à reprendre pour l\'instant.</p>') +
+    (al2 ? '<div style="margin-top:12px"><b>Déjà repris</b>' + al2 + '</div>' : '');
+}
+document.addEventListener('change', e => { const sel = e.target.closest && e.target.closest('[data-evrsel]'); if (sel){ const ck = document.querySelector(`[data-evrck="${sel.dataset.evrsel}"]`); if (ck) ck.checked = sel.value !== ''; } });
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'evalRepriseBox' && e.target.open) renderEvalReprise(); }, true);
+document.addEventListener('click', e => {
+  if (e.target.id === 'evrApply'){
+    const cols = window.__evrCols || [], rows = window.__evrRows || [], map = JSON.parse(JSON.stringify(evAliasMap())); let n = 0;
+    document.querySelectorAll('[data-evrck]').forEach(ck => { if (!ck.checked) return; const i = +ck.dataset.evrck, sel = document.querySelector(`[data-evrsel="${i}"]`), ci = sel && sel.value !== '' ? +sel.value : -1; if (ci < 0 || !rows[i]) return;
+      const key = cols[ci].subjectKey + '||' + cols[ci].titre; (map[key] = map[key] || []).push({ d: rows[i].d, t: rows[i].t }); n++; });
+    hubPut('evalalias', 'evalalias', 'Reprise des anciens résultats', map);
+    showToast(n + ' ancien(s) intitulé(s) repris ✓'); renderEvalReprise(); renderEvalDomaine();
+  }
+  const u = e.target.closest && e.target.closest('[data-evrundo]');
+  if (u){ const [k, d, t] = u.dataset.evrundo.split('|||'), map = JSON.parse(JSON.stringify(evAliasMap())); map[k] = (map[k] || []).filter(a => !(a.d === d && a.t === t)); if (!map[k].length) delete map[k];
+    hubPut('evalalias', 'evalalias', 'Reprise des anciens résultats', map); renderEvalReprise(); renderEvalDomaine(); }
+});
 function renderEvalDomaineSubjectPicker(){
   const sel = document.getElementById('evalDomaineSubject');
   if (sel.options.length === 0){
@@ -4747,11 +4837,7 @@ function oralSave(rec){
 function renderOral(){
   const dEl = document.getElementById('oralDate');
   if (!dEl.value) dEl.value = fmtDate(new Date());
-  const sel = document.getElementById('oralSon');
-  if (!sel.options.length){
-    oralSounds().forEach(sn => { const o = document.createElement('option'); o.value = sn; o.textContent = sn; sel.appendChild(o); });
-  }
-  const date = dEl.value, son = sel.value, page = document.getElementById('oralPage').value.trim();
+  const date = dEl.value, son = '', page = document.getElementById('oralPage').value.trim();
   const all = loadOral();
   const grid = document.getElementById('oralGrid'); grid.innerHTML = '';
   const g = document.createElement('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;';
@@ -4781,11 +4867,6 @@ function renderOral(){
   const chips = (arr, color) => '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + (arr.length ? arr.map(x => `<span style="border:1px solid ${color};border-radius:999px;padding:3px 10px;font-size:0.78rem;">${escHtml(x)}</span>`).join('') : '<span class="empty-note">—</span>') + '</div>';
   const notYet = STUDENTS.filter(n => !seenWeek.has(n));
   sec(`Pas encore passés cette semaine <small>${notYet.length}</small>`, `<div class="sub">Semaine du ${monday.slice(8, 10)}/${monday.slice(5, 7)} au ${friday.slice(8, 10)}/${friday.slice(5, 7)} · ${seenWeek.size}/${STUDENTS.length} interrogés</div>` + chips(notYet, '#B71C1C'));
-  const bySon = all.filter(r => r.son === son);
-  const okS = bySon.filter(r => r.res === 'ok').map(r => r.eleve), rvS = bySon.filter(r => r.res === 'revoir').map(r => r.eleve);
-  const passedS = new Set(bySon.map(r => r.eleve));
-  const noS = STUDENTS.filter(n => !passedS.has(n));
-  sec(`Son « ${escHtml(son)} »`, `<div class="sub">Validés (${new Set(okS).size})</div>` + chips(Array.from(new Set(okS)), '#2E7D32') + `<div class="sub" style="margin-top:6px">À revoir (${new Set(rvS).size})</div>` + chips(Array.from(new Set(rvS)), '#B71C1C') + `<div class="sub" style="margin-top:6px">Jamais passés sur ce son (${noS.length})</div>` + chips(noS, '#7A6E58'));
   // historique du jour
   const today = all.filter(r => r.date === date);
   if (today.length) sec(`Passages du ${date.slice(8, 10)}/${date.slice(5, 7)} <small>${today.length}</small>`, '<div style="font-size:0.8rem;line-height:1.6;">' + today.map(r => `${escHtml(r.eleve)} · ${escHtml(r.son)}${r.page ? ' · ' + escHtml(r.page) : ''} · ${r.res === 'ok' ? '✓' : '✗'}`).join('<br>') + '</div>');
@@ -4805,7 +4886,7 @@ function switchEvalMode(mode){
     loadGpt().then(ok => { if (ok) renderMissions(); });
     renderMissions();
   }
-  if (mode === 'oral') renderOral();
+  if (mode === 'oral'){ document.getElementById('oralDate').value = fmtDate(new Date()); renderOral(); }
   if (mode === 'domaine'){
     renderEvalDomaineSubjectPicker();
     renderEvalDomaine();
@@ -5278,15 +5359,22 @@ function buildRdvSection(student){
 }
 
 // ---------- Total cumulé par compétence (comme l'ancien suivi : somme des dates) ----------
+// ---- Reprise des anciens résultats : une compétence de la Progression peut « absorber » d'anciens intitulés (sans rien effacer) ----
+function evAliasMap(){ try{ return (HUB['evalalias'] && HUB['evalalias'].data) || {}; }catch(e){ return {}; } }
+function evMatch(r, disc, titre){
+  if (r.discipline === disc && r.titre === titre) return true;
+  const al = evAliasMap()[disc + '||' + titre];
+  return !!(al && al.some(a => a.d === r.discipline && a.t === r.titre));
+}
 function evalTotalFor(discipline, titre, eleve){
-  return loadEvalStore().filter(r => r.discipline === discipline && r.titre === titre && r.eleve === eleve)
+  return loadEvalStore().filter(r => evMatch(r, discipline, titre) && r.eleve === eleve)
     .reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
 }
 // Fixe le total cumulé : on ajuste la ligne d'aujourd'hui, puis (si besoin) les plus récentes avant.
 function setEvalTotal(discipline, domaine, titre, eleve, target){
   target = Math.max(0, target);
   const todayStr = fmtDate(new Date());
-  const recs = loadEvalStore().filter(r => r.discipline === discipline && r.titre === titre && r.eleve === eleve);
+  const recs = loadEvalStore().filter(r => evMatch(r, discipline, titre) && r.eleve === eleve);
   const total = recs.reduce((n, r) => n + (parseInt(r.score, 10) || 0), 0);
   let diff = target - total;
   if (diff === 0) return;
@@ -5317,6 +5405,15 @@ const LIVRET_DOTS_SUBJECTS = new Set(['Graphie', 'Dictée']);
 const LECTURE_SONS_APRES_LIGNE = 28;
 const LIVRET_MAX = 20;
 function livretColumns(subjectKey, legacy){
+  if (!legacy){
+    const pc = pxLivretCols(subjectKey);
+    if (pc.length){
+      const mode0 = LIVRET_DOTS_SUBJECTS.has(subjectKey) ? 'dots' : 'count';
+      const cols = pc.map(c => Object.assign({ tag: '', mode: mode0 }, c));
+      if (subjectKey === 'Lecture') for (let p = 1; p <= 5; p++) cols.push({ subjectKey, domaine: 'Lecture orale', label: `Période ${p}`, tag: '', titre: `Lecture orale — Période ${p}`, mode: 'count', noPiste: true, group: 'orale' });
+      return cols;
+    }
+  }
   const sheet = SUBJECT_DATA[subjectKey];
   const rows = (sheet ? sheet.rows : []).filter(r => !isExcludedTitle(subjectKey, r.title));
   const clean = t => /^\d{4}-\d{2}-\d{2}/.test(t) ? t.replace(' 00:00:00', '') : t;
@@ -5543,7 +5640,7 @@ function openCompetenceTimeline(discipline, titre, label, student){
     });
   }
   // validations des élèves
-  let recs = loadEvalStore().filter(r => r.discipline === discipline && r.titre === titre && (parseInt(r.score, 10) || 0) !== 0);
+  let recs = loadEvalStore().filter(r => evMatch(r, discipline, titre) && (parseInt(r.score, 10) || 0) !== 0);
   if (student) recs = recs.filter(r => r.eleve === student);
   const byDate = {};
   recs.forEach(r => { if (inRange(r.date)) (byDate[r.date] = byDate[r.date] || []).push({ n: r.eleve, v: parseInt(r.score, 10) || 0 }); });
@@ -5611,7 +5708,7 @@ function openCompetenceTimeline(discipline, titre, label, student){
 
   // ---- La maîtrise au fil des semaines : cumul des élèves ayant atteint 5 validations ----
   {
-    const all = loadEvalStore().filter(r => r.discipline === discipline && r.titre === titre);
+    const all = loadEvalStore().filter(r => evMatch(r, discipline, titre));
     const mondayOf = d => { const x = new Date(d + 'T00:00:00'); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; };
     const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     const weeks = [];
@@ -5662,7 +5759,7 @@ function openCompetenceTimeline(discipline, titre, label, student){
   if (!row && valItems.length === 0){ const n = document.createElement('div'); n.className = 'empty-note'; n.textContent = "Cette notion n'a pas de ligne dans la progression et aucune validation n'est enregistrée."; card.appendChild(n); }
   // récapitulatif des élèves (classe) : cumul actuel
   if (!student){
-    const tot = {}; loadEvalStore().filter(r => r.discipline === discipline && r.titre === titre).forEach(r => { tot[r.eleve] = (tot[r.eleve] || 0) + (parseInt(r.score, 10) || 0); });
+    const tot = {}; loadEvalStore().filter(r => evMatch(r, discipline, titre)).forEach(r => { tot[r.eleve] = (tot[r.eleve] || 0) + (parseInt(r.score, 10) || 0); });
     const ok = STUDENTS.filter(n => (tot[n] || 0) >= BILAN_SEUIL).length;
     const rec = document.createElement('div'); rec.className = 'acq-sum'; rec.style.marginTop = '8px';
     rec.textContent = `Aujourd'hui : ${ok}/${STUDENTS.length} élèves à ${BILAN_SEUIL}+.`;
@@ -10783,8 +10880,8 @@ function planOnOpen(){
   document.getElementById('evalModeDomaine').addEventListener('click', () => switchEvalMode('domaine'));
   document.getElementById('evalModeOral').addEventListener('click', () => switchEvalMode('oral'));
   document.getElementById('evalModeMissions').addEventListener('click', () => switchEvalMode('missions'));
-  ['oralDate', 'oralSon'].forEach(id => document.getElementById(id).addEventListener('change', renderOral));
-  document.getElementById('oralPage').addEventListener('change', () => { const d = document.getElementById('oralDate').value, sn = document.getElementById('oralSon').value, pg = document.getElementById('oralPage').value.trim(); loadOral().filter(r => r.date === d && r.son === sn).forEach(r => oralSave(Object.assign({}, r, { page: pg }))); renderOral(); });
+  document.getElementById('oralDate').addEventListener('change', renderOral);
+  document.getElementById('oralPage').addEventListener('change', () => { const d = document.getElementById('oralDate').value, pg = document.getElementById('oralPage').value.trim(); loadOral().filter(r => r.date === d).forEach(r => oralSave(Object.assign({}, r, { page: pg }))); renderOral(); });
   document.getElementById('copyAnalyse').addEventListener('click', exportAnalyseToSheet);
 
   document.getElementById('prevWeekHw').addEventListener('click', ()=>shiftHwWeek(-1));
