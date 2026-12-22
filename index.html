@@ -1377,6 +1377,7 @@
     font-size: 0.9rem;
     color: var(--ink-soft);
   }
+  .nl-tdl{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px}.nl-tdi{display:flex;align-items:flex-start;gap:6px}.nl-tdi .nl-tchk{width:20px;height:20px;margin-top:5px;flex:none;accent-color:var(--ink)}.nl-tdi .nl-ti{flex:1;min-width:0;border:0;border-bottom:1px dashed rgba(0,0,0,.18);background:transparent;font:inherit;font-size:0.9rem;resize:none;overflow:hidden;padding:4px 2px;color:var(--ink)}.nl-tdi.done .nl-ti{text-decoration:line-through;opacity:.55}.nl-tplus{width:20px;text-align:center;margin-top:3px;opacity:.5;flex:none}.nl-tdel{opacity:.5;padding:0 6px}.nl-tcnt{font-size:0.75rem;color:var(--ink-soft);margin-top:2px}.nl-tcnt a{color:inherit}
   .nl-subtab-btn{ flex:1; padding:10px 4px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-family:Comfortaa,-apple-system,sans-serif; font-size:0.82rem; cursor:pointer; }
   .nl-subtab-btn.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
   /* mini-onglets : actif en blanc (comme l'onglet Classe) */
@@ -1578,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 05h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 09h50 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2127,14 +2128,6 @@ load();refreshSess();renderWeek();
       <button id="copyHw">Copier pour coller dans le Google Sheet</button>
     </div>
   </div>
-    <div id="leconsView" style="display:none;">
-    <div class="datebar">
-      <button class="navbtn" id="prevWeekLecons">←</button>
-      <span id="leconsWeekLabel" style="font-family:Comfortaa,-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
-      <button class="navbtn" id="nextWeekLecons">→</button>
-    </div>
-    <div id="leconsContent"></div>
-  </div>
   </section>
 
   <!-- TEMPS -->
@@ -2394,17 +2387,6 @@ function dayLabelFr(dateStr){
 
 // Find the column (date) to use for a given subject + target date:
 // exact match if present, else the closest PREVIOUS date column that exists.
-function findActiveColumn(sheet, targetDateStr){
-  let best = null, bestDate = null;
-  for (const [col, dstr] of Object.entries(sheet.date_cols)){
-    if (dstr <= targetDateStr){
-      if (bestDate === null || dstr > bestDate){
-        bestDate = dstr; best = col;
-      }
-    }
-  }
-  return best; // may be null if target date is before everything
-}
 
 // Return list of {title, domain, link, extra, modality, css} active for a subject on a given date
 // Lien à utiliser pour une case : son propre lien s'il existe, sinon (pour
@@ -2451,39 +2433,6 @@ function frMathsSounds(){
 }
 
 // Dictée : on affiche le contenu de la case colorée (sans « L : », « E4 : », « Éval 1 : »…), pas le titre de la colonne A
-function dicteeCellTitle(subjectName, row, cell){
-  if (subjectName !== 'Dictée') return row.title;
-  const t = String(cell && cell.v != null ? cell.v : '').replace(/^\s*(L|M|E\d+|[ÉE]val\s*\d+|Mission)\s*:\s*/i, '').trim();
-  return t || row.title;
-}
-function getActiveEntries(subjectName, targetDateStr){
-  const sheet = SUBJECT_DATA[subjectName];
-  if (!sheet) return [];
-  // Français-Maths se lit JOUR PAR JOUR (pas de report depuis une date précédente)
-  const col = subjectName === 'Français-Maths' ? findExactColumn(sheet, targetDateStr) : findActiveColumn(sheet, targetDateStr);
-  if (!col) return [];
-  const out = [];
-  for (const row of sheet.rows){
-    const cell = row.cells[col];
-    if (cell && cell.c && COLOR_MAP[cell.c]){
-      const modality = COLOR_MAP[cell.c].name;
-      const link = resolveCellLink(row, cell, modality);
-      // Français-Maths, lecture : une entrée par son (leçon, modelage, entraînement, évaluation de chaque son)
-      const titles = (subjectName === 'Français-Maths' && (isLectureDomain(row.domain) || frMathsDisciplineFor(row) === 'Graphie') && String(row.title).includes(','))
-        ? splitSounds(row.title) : [dicteeCellTitle(subjectName, row, cell)];
-      titles.forEach(t => out.push({
-        title: t,
-        domain: row.domain,
-        link: link,
-        extra: row.extra,
-        rawValue: cell.v,
-        modality: modality,
-        css: COLOR_MAP[cell.c].css
-      }));
-    }
-  }
-  return out;
-}
 
 // ---------- Emploi du temps (weekly template) ----------
 const WEEKDAY_FR = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -2534,10 +2483,6 @@ function weekdayNameFr(dateStr){
 }
 
 // find the specific colored entry for a subject/date matching a given modality name
-function getEntryForModality(subjectKey, dateStr, modalityName){
-  const entries = getActiveEntries(subjectKey, dateStr);
-  return entries.find(e => e.modality === modalityName) || null;
-}
 
 // Renvoie TOUTES les correspondances (pas juste la première) : utile pour
 // Entraînement/Évaluation où plusieurs cases de la même couleur peuvent être actives
@@ -3260,57 +3205,6 @@ function getFrMathsEntries(dateStr){
   out.sort((a, b) => FRMATHS_ORDER.indexOf(a.modality) - FRMATHS_ORDER.indexOf(b.modality));
   return out;
 }
-function buildFrMathsCard(dateStr){
-  const entries = getFrMathsEntries(dateStr);
-  if (entries.length === 0) return null;
-  const card = document.createElement('div');
-  card.className = 'subject-card slot-line';
-  card.style.setProperty('--card-mod-color', 'var(--gold)');
-  const doneStore = loadJournalDone();
-  if (entries.every((e, i) => doneStore[journalNoteKey(dateStr, 'fm_' + i)])) card.classList.add('card-done');
-  const head = document.createElement('div');
-  head.className = 'slot-row';
-  head.style.fontWeight = '700';
-  head.textContent = '🌅 Matin — Français & Maths (toutes modalités)';
-  card.appendChild(head);
-  let lastMod = null;
-  entries.forEach((found, i) => {
-    const row = document.createElement('div');
-    row.className = 'slot-row';
-    if (found.modality !== lastMod){
-      const lab = document.createElement('div');
-      lab.className = 'livret-subttl';
-      lab.style.padding = '4px 16px 0';
-      lab.textContent = found.modality;
-      card.appendChild(lab);
-      lastMod = found.modality;
-    }
-    const dot = document.createElement('span');
-    dot.className = 'dot'; dot.style.background = found.css; dot.style.flexShrink = '0';
-    row.appendChild(dot);
-    const icon = document.createElement('span');
-    icon.className = 'slot-icon'; icon.title = found.matiere;
-    setSlotIcon(icon, found.domain || found.matiere, found.color);
-    row.appendChild(icon);
-    const t = document.createElement('span');
-    t.className = 'slot-title';
-    t.textContent = found.title + (found.matiere ? ` — ${found.matiere}` : '') + evalNumberSuffix(found.rawValue);
-    row.appendChild(t);
-    if (found.link){
-      const a = document.createElement('a');
-      a.className = 'slot-link-icon'; a.href = found.link; a.target = '_blank'; a.title = 'Ouvrir le lien'; a.textContent = '🔗';
-      row.appendChild(a);
-    }
-    const sp = document.createElement('span'); sp.className = 'slot-spacer'; row.appendChild(sp);
-    const tnF = buildTaskNote(dateStr, 'fm_' + i, found.title + (found.matiere ? ` — ${found.matiere}` : ''));
-    row.appendChild(tnF._btn);
-    row.appendChild(buildPostponeBtn(dateStr, 'fm_' + i, { title: found.title + (found.matiere ? ` — ${found.matiere}` : '') + evalNumberSuffix(found.rawValue), matiere: found.matiere, link: found.link || null, css: found.css }));
-    row.appendChild(buildDoneCheckbox(dateStr, 'fm_' + i));
-    card.appendChild(row);
-    card.appendChild(tnF._textarea);
-  });
-  return card;
-}
 
 function shiftJournalDay(delta){
   const cur = document.getElementById('journalDate').value;
@@ -3360,40 +3254,6 @@ function exportAnalyseToSheet(){
   });
 }
 
-function exportJournalDayToSheet(){
-  const dateStr = document.getElementById('journalDate').value;
-  const wd = weekdayNameFr(dateStr);
-  const slots = getEffectiveSlots(wd) || [];
-  const doneStore = loadJournalDone();
-  const rowsToSend = [];
-  slots.forEach((slot, idx) => {
-    const colorName = MODALITE_TO_COLORNAME[slot.modalite];
-    const subjectKey = MATIERE_TO_SUBJECT[slot.matiere] || slot.matiere;
-    const matches = (colorName && subjectKey) ? getAllEntriesForModality(subjectKey, dateStr, colorName) : [];
-    if (matches.length > 0){
-      matches.forEach((found, matchIdx) => {
-        const rowKey = matches.length > 1 ? `${idx}_${matchIdx}` : idx;
-        if (!doneStore[journalNoteKey(dateStr, rowKey)]) return; // seulement ce qui est coché "fait"
-        const label = found.title + (found.extra ? ` — ${found.extra}` : '') + evalNumberSuffix(found.rawValue);
-        const titreCell = found.link ? buildHyperlinkFormula(found.link, label) : label;
-        // Colonnes : Date, Heure, Matière, Modalité, Titre (lien cliquable si dispo), Lien, Notes, Fait
-        rowsToSend.push([dateStr, slot.heure || '', slot.matiere, found.modality, titreCell, '', '', '1']);
-      });
-    } else {
-      if (!doneStore[journalNoteKey(dateStr, idx)]) return;
-      const ta = document.querySelector(`textarea[data-slot-idx="${idx}"]`);
-      const txt = ta ? ta.value.trim() : '';
-      rowsToSend.push([dateStr, slot.heure || '', slot.matiere || '', slot.modalite || '', txt, '', '', '1']);
-    }
-  });
-  if (rowsToSend.length === 0){
-    showToast('Rien à exporter : aucune case "fait" cochée pour ce jour.');
-    return;
-  }
-  sheetSaveRows('Cahier-journal', rowsToSend).then(ok => {
-    if (ok) showToast(`Envoyé : ${rowsToSend.length} ligne${rowsToSend.length>1?'s':''} vers l'onglet "Cahier-journal" du Sheet.`);
-  });
-}
 
 // Un devoir ne peut être "à faire pour" un jour sans classe.
 // Mercredi -> jeudi. Samedi/dimanche -> lundi (direction avant par défaut,
@@ -3418,17 +3278,9 @@ function hwDayTitle(dateStr){
   const n = d.getDate();
   return `Devoirs pour le ${weekdayNameFr(dateStr)} ${n === 1 ? '1er' : n} ${HW_MONTHS[d.getMonth()]}`;
 }
-function hwSeen(sub, due, from, to){
-  let all = [];
-  for (let w = from; w <= to; w++) all = all.concat(lessonsSeenInWeek(sub, due, w));
-  return all.map(e => String(e.title).trim()).filter((t, i, arr) => t && arr.indexOf(t) === i);
-}
+
 // Leçons (cases bleues) de la progression Français-Maths, filtrées par rubrique (Lecture, Maths, Calcul mental…)
-function hwFmOn(dateStr, discs){
-  return getExactColoredEntries('Français-Maths', dateStr, LECON_COLOR_HEX)
-    .filter(e => discs.includes(frMathsDisciplineFor({ title: e.title, domain: e.domain, extra: e.extra })))
-    .map(e => String(e.title).trim()).filter(Boolean);
-}
+
 // Compétence (colonne B) affichée dans les devoirs : « Nombres et calculs » → Nombres, « Étude de la langue » → EDL
 function hwCompLabel(domain, extra){
   const d = String(domain || '').trim();
@@ -3437,114 +3289,27 @@ function hwCompLabel(domain, extra){
   return d || 'Maths';
 }
 // Leçons (cases bleues) de Français-Maths avec leur compétence, regroupées par compétence : [{comp, titles}]
-function hwFmGroups(dateStr, discs){
-  const groups = [];
-  getExactColoredEntries('Français-Maths', dateStr, LECON_COLOR_HEX)
-    .filter(e => discs.includes(frMathsDisciplineFor({ title: e.title, domain: e.domain, extra: e.extra })))
-    .forEach(e => {
-      const t = String(e.title || '').trim(); if (!t) return;
-      const comp = hwCompLabel(e.domain, e.extra);
-      let g = groups.find(x => x.comp === comp); if (!g){ g = { comp, titles: [] }; groups.push(g); }
-      if (!g.titles.includes(t)) g.titles.push(t);
-    });
-  return groups;
-}
-function hwFmWeek(anyDate, weeksBack, discs){
-  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack);
-  const out = [];
-  for (let i = 0; i < 5; i++) hwFmOn(addDays(monday, i), discs).forEach(t => { if (!out.includes(t)) out.push(t); });
-  return out;
-}
+
+
 function hwClassDayBefore(dateStr, n){
   let d = dateStr;
   for (let i = 0; i < n; i++) d = adjustToSchoolDay(addDays(d, -1), -1);
   return d;
 }
 const HW_VOWELS = ['a','e','i','o','u','é','è','ê','ou','on','an','in','eu','au','oi','ai','ei','é'];
-function hwSyllables(sounds){
-  const out = [];
-  sounds.forEach(sn => {
-    String(sn).split(/\s+/).forEach(tok => {
-      tok = tok.replace(/[^a-zéèêàùçôîâ-]/gi, '');
-      if (!tok) return;
-      if (HW_VOWELS.includes(tok)) { if (!out.includes(tok)) out.push(tok); return; }
-      ['a','i','o'].forEach(v => { const sy = tok + v; if (!out.includes(sy)) out.push(sy); });
-    });
-  });
-  return out.slice(0, 9);
-}
+
 // Type d'une dictée d'après son texte : phrase (se termine par un point), syllabes (tirets ou lettres/sons isolés), sinon mots
-function hwDicteeType(title){
-  const t = String(title || '').trim();
-  if (/[.!?]\s*$/.test(t)) return 'phrase';
-  if (/-/.test(t)) return 'syllabes';
-  const toks = t.split(/\s+/).filter(Boolean);
-  if (toks.length && toks.every(x => x.length <= 2)) return 'syllabes';
-  return 'mots';
-}
+
 // Dictées (onglet Dictée) apparaissant dans la semaine (lundi→vendredi), "weeksBack" semaines avant celle de la date
-function hwDicteesWeek(anyDate, weeksBack, type){
-  const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
-  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack), friday = addDays(monday, 4);
-  const out = [];
-  sh.rows.forEach(row => {
-    const hit = Object.entries(row.cells || {}).some(([c, cell]) => { const d = sh.date_cols[c]; return cell && cell.c && COLOR_MAP[cell.c] && d && d >= monday && d <= friday; });
-    const t = String(row.title || '').trim();
-    if (hit && t && hwDicteeType(t) === type && !out.includes(t)) out.push(t);
-  });
-  return out;
-}
+
 // Dictées : onglet « Dictée » — colonne A = syllabes, B = mots, C = phrases. Lignes colorées dans la semaine voulue
 // (weeksBack semaines avant la semaine de la date).
-function hwDicteeCol(anyDate, weeksBack, kind){
-  const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
-  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack), friday = addDays(monday, 4);
-  const out = [];
-  sh.rows.forEach(row => {
-    // Entraînement 1 et Entraînement 4 : 1re et 4e cases violettes de la ligne, dans l'ordre des dates (indépendant du texte écrit dans la case)
-    const entr = Object.entries(row.cells || {}).filter(([c, cell]) => cell && cell.c === 'FFBA55D3' && sh.date_cols[c]).sort((a, b) => sh.date_cols[a[0]].localeCompare(sh.date_cols[b[0]]));
-    const hit = [entr[0], entr[3]].some(x => { const d = x && sh.date_cols[x[0]]; return d && d >= monday && d <= friday; });
-    if (!hit) return;
-    const t = String(kind === 'syllabes' ? row.title : kind === 'mots' ? row.domain : row.extra || '').trim();
-    if (t && !out.includes(t)) out.push(t);
-  });
-  return out;
-}
+
 // Calcul mental : titres des cases violettes (Entraînement) de la 3e date de la feuille « Calcul mental » après la date donnée
-function hwCalculMental(dateStr){
-  const sh = SUBJECT_DATA['Calcul mental']; if (!sh) return [];
-  const cols = Object.entries(sh.date_cols).filter(([c, d]) => d > dateStr).sort((x, y) => x[1].localeCompare(y[1]));
-  const target = cols[2]; if (!target) return [];
-  const out = [];
-  sh.rows.forEach(row => { const cell = row.cells[target[0]]; if (cell && cell.c === 'FFBA55D3'){ const t = String(row.title || '').trim(); if (t && !out.includes(t)) out.push(t); } });
-  return out;
-}
+
 // Feuille « Dictée » : lignes dont la case Leçon (1re bleue), Entraînement 1 ou Entraînement 4 (1re / 4e violette, dans l'ordre des dates)
 // tombe dans la semaine (lundi→vendredi) de la date donnée. 'L' → mot à apprendre (colonne A) ; 'E1'/'E4' → texte de la case (sinon colonnes C, B, A).
-function hwDicteeWeek(anyDate, which){
-  const sh = SUBJECT_DATA['Dictée']; if (!sh) return [];
-  const monday = getMondayOfWeek(anyDate), friday = addDays(monday, 4), out = [];
-  const clean = x => String(x == null ? '' : x).trim();
-  const strip = v => clean(v).replace(/^\s*(L|M|E\d+|[ÉE]val\s*\d+|Mission)\s*:\s*/i, '').trim();
-  const byColor = (row, col) => Object.entries(row.cells || {}).filter(([c, cell]) => cell && cell.c === col && sh.date_cols[c]).sort((a, b) => sh.date_cols[a[0]].localeCompare(sh.date_cols[b[0]]));
-  const push = t => { t = clean(t); if (t && !out.includes(t)) out.push(t); };
-  // On lit le CONTENU des cases colorées de la semaine (colonnes dont la date est du lundi au vendredi), jamais le titre de la colonne A.
-  const wkCols = Object.keys(sh.date_cols).filter(c => sh.date_cols[c] >= monday && sh.date_cols[c] <= friday);
-  const color = which === 'L' ? 'FF4682B4' : 'FFBA55D3';
-  const lab = which === 'L' ? /^\s*L\s*:/i : new RegExp('^\\s*' + which + '\\b', 'i');
-  const pick = (row, strict) => wkCols.map(c => row.cells && row.cells[c]).filter(cell => cell && cell.c === color && clean(cell.v) && (!strict || lab.test(clean(cell.v))));
-  const labelled = sh.rows.some(r => pick(r, true).length);
-  sh.rows.forEach(row => {
-    let cells = pick(row, labelled);
-    if (!labelled && which !== 'L'){
-      // anciennes feuilles sans étiquette « E4 : » : n-ième case violette de la ligne
-      const nth = byColor(row, color)[which === 'E1' ? 0 : 3];
-      cells = nth && wkCols.includes(nth[0]) && clean(nth[1].v) ? [nth[1]] : [];
-    }
-    cells.forEach(cell => push(strip(cell.v)));
-  });
-  return out;
-}
+
 // ---- Devoirs lus dans la Progression de l'appli ----
 function hwPxDay(dateStr){ try{ const w = pxPeek(); return (w && w.pxDay && w.pxDay(dateStr)) || []; }catch(e){ return []; } }
 const hwDisc = b => pxEvalDisc(b.dom, b.prog);
@@ -3728,29 +3493,10 @@ function renderDevoirs(mondayStr){
 }
 
 // ---------- Paramétrage des devoirs ----------
-// Nombre de semaines précédentes prises en compte pour les révisions de maths.
-const HW_MATHS_REVIEW_WEEKS = 2;
 
 // Titres des leçons (cases bleues) d'une matière vues pendant la semaine qui se trouve
 // "weeksBack" semaines avant celle de la date donnée. Sans doublons, dans l'ordre.
-function lessonsSeenInWeek(subjectKey, anyDateInWeek, weeksBack){
-  const monday = addDays(getMondayOfWeek(anyDateInWeek), -7 * weeksBack);
-  const seen = [];
-  const known = new Set();
-  for (let i = 0; i < 7; i++){
-    getExactColoredEntries(subjectKey, addDays(monday, i), LECON_COLOR_HEX).forEach(e => {
-      const title = String(e.title || '').trim();
-      if (!title || known.has(title)) return;
-      known.add(title);
-      seen.push({ title, extra: e.extra });
-    });
-  }
-  return seen;
-}
 
-function formatLessonList(list, withExtra){
-  return list.map(e => (withExtra && e.extra) ? `${e.title} (${e.extra})` : e.title).join(', ');
-}
 
 // Devoirs pour un jour donné (dueDateStr) :
 //  - Lecture tous les soirs. Lundi/jeudi : sons vus la semaine précédente.
@@ -3758,58 +3504,10 @@ function formatLessonList(list, withExtra){
 //  - Maths. Lundi/jeudi : leçons des semaines précédentes.
 //    Mardi/vendredi : calcul mental vu les semaines précédentes.
 //  - Dictée (lundi/jeudi) et Problèmes (mardi/vendredi), d'après la séance précédente.
-function devoirsForSession(sessionDateStr, dueDateStr){
-  const items = [];
-  const dueWd = dueDateStr ? weekdayNameFr(dueDateStr) : null;
-  const isMonThu = dueWd === 'lundi' || dueWd === 'jeudi';
-  const isTueFri = dueWd === 'mardi' || dueWd === 'vendredi';
-
-  // Lecture
-  if (isMonThu || isTueFri){
-    const weeksBack = isMonThu ? 1 : 2;
-    const sounds = lessonsSeenInWeek('Lecture', dueDateStr, weeksBack);
-    const when = isMonThu ? 'la semaine précédente' : "la semaine d'avant";
-    items.push({
-      subject: 'Lecture',
-      text: sounds.length
-        ? `Lecture du soir — sons vus ${when} : ${formatLessonList(sounds, true)}`
-        : 'Lecture du soir'
-    });
-  }
-
-  // Maths
-  if (isMonThu){
-    let lessons = [];
-    for (let w = 1; w <= HW_MATHS_REVIEW_WEEKS; w++) lessons = lessons.concat(lessonsSeenInWeek('Maths', dueDateStr, w));
-    const uniq = lessons.filter((e, i) => lessons.findIndex(x => x.title === e.title) === i);
-    if (uniq.length) items.push({ subject: 'Maths', text: `Réviser les leçons des semaines précédentes : ${formatLessonList(uniq, false)}` });
-  } else if (isTueFri){
-    let cm = [];
-    for (let w = 1; w <= HW_MATHS_REVIEW_WEEKS; w++) cm = cm.concat(lessonsSeenInWeek('Calcul mental', dueDateStr, w));
-    const uniq = cm.filter((e, i) => cm.findIndex(x => x.title === e.title) === i);
-    if (uniq.length) items.push({ subject: 'Calcul mental', text: `Réviser le calcul mental vu les semaines précédentes : ${formatLessonList(uniq, false)}` });
-  }
-
-  // Dictée : 2 par semaine (dues le lundi et le jeudi) = la dictée en phase de modelage
-  // au moment du devoir. Problèmes : dus le mardi et le vendredi = ceux en entraînement.
-  if (isMonThu){
-    const dictees = getAllEntriesForModality('Dictée', sessionDateStr, 'Modelage');
-    if (dictees.length) items.push({ subject: 'Dictée', text: `Apprendre la dictée : ${dictees.map(e => String(e.title).trim()).join(' / ')}` });
-  } else if (isTueFri){
-    const pbs = getAllEntriesForModality('Problèmes', sessionDateStr, 'Entraînement');
-    if (pbs.length) items.push({ subject: 'Problèmes', text: `Refaire les problèmes : ${pbs.map(e => problemeTitleLabel(e.title)).join(', ')}` });
-  }
-  return items;
-}
 
 // Dans la feuille source, les numéros de problèmes (ex. "1-2") ont été convertis en
 // dates par le tableur (ex. 2026-02-01 = jour 1, mois 2). On les remet sous la forme
 // "jour-mois" pour qu'ils restent lisibles.
-function problemeTitleLabel(title){
-  const m = String(title).match(/^\d{4}-(\d{2})-(\d{2})/);
-  if (!m) return String(title).trim();
-  return `n°${parseInt(m[2], 10)}-${parseInt(m[1], 10)}`;
-}
 
 // ---------- Persistance locale des évaluations ----------
 const EVAL_STORAGE_KEY = 'cahier_de_classe_evals_v1';
@@ -3938,139 +3636,11 @@ function isExcludedTitle(subjectKey, title){ return subjectKey === 'EDL' && /^\s
 // (contrairement au cahier journal, on ne reporte pas depuis la date précédente).
 // ---------- Leçons de la semaine (modalité Leçon = bleu, sur toutes les matières) ----------
 const LECON_WEEKDAYS = ['lundi', 'mardi', 'jeudi', 'vendredi'];
-const LECON_COLOR_HEX = 'FF4682B4';
 
-function getExactColoredEntries(subjectKey, targetDateStr, colorHex){
-  const sheet = SUBJECT_DATA[subjectKey];
-  if (!sheet) return [];
-  const col = findExactColumn(sheet, targetDateStr);
-  if (!col) return [];
-  const out = [];
-  for (const row of sheet.rows){
-    const cell = row.cells[col];
-    if (cell && cell.c === colorHex){
-      out.push({ title: dicteeCellTitle(subjectKey, row, cell), domain: row.domain, link: resolveCellLink(row, cell, 'Leçon'), extra: row.extra, rawValue: cell.v });
-    }
-  }
-  return out;
-}
 
 // Onglet Leçons : seules ces matières ; Oral / Rédaction / Compréhension passent en "propositions de missions"
 const LECONS_MATIERES = ['Graphie', 'Dictée', 'Calcul mental', 'Français-Maths', 'Anglais', 'HGScEmcEvar', 'Art', 'EDL'];
 const LECONS_PROPOSITIONS_MISSION = ['Oral', 'Rédaction', 'Compréhension'];
-function renderLecons(mondayStr){
-  const fridayStr = addDays(mondayStr, 4);
-  const prevWednesdayStr = addDays(mondayStr, -5);
-  const labelEl = document.getElementById('leconsWeekLabel');
-  labelEl.textContent = `15 jours : du ${dayLabelFr(mondayStr)} au ${dayLabelFr(addDays(mondayStr, 14))} (+ le mercredi d'avant)`;
-  labelEl.dataset.monday = mondayStr;
-  const container = document.getElementById('leconsContent');
-  container.innerHTML = '';
-
-  let anyFound = false;
-  const allMissions = [];
-
-  // Le mercredi précédent est inclus en premier : c'est le jour où les leçons de la
-  // semaine à venir sont souvent préparées/annoncées à l'avance.
-  const daysToShow = [prevWednesdayStr, ...[0,1,3,4,7,8,10,11,14].map(off => addDays(mondayStr, off))];
-
-  daysToShow.forEach(dateStr => {
-    const dayEntries = [];
-    const missionEntries = [];
-    LECONS_MATIERES.forEach(subjectKey => {
-      getExactColoredEntries(subjectKey, dateStr, LECON_COLOR_HEX).forEach(entry => {
-        if (subjectKey === 'Français-Maths' && (isLectureDomain(entry.domain) || /[ée]criture|graphie/i.test(String(entry.domain || ''))) && String(entry.title).includes(',')){
-          splitSounds(entry.title).forEach(t => dayEntries.push({ subjectKey, entry: Object.assign({}, entry, { title: t }) }));
-        } else dayEntries.push({ subjectKey, entry });
-      });
-    });
-    LECONS_PROPOSITIONS_MISSION.forEach(subjectKey => {
-      getExactColoredEntries(subjectKey, dateStr, LECON_COLOR_HEX).forEach(entry => missionEntries.push({ subjectKey, entry }));
-    });
-    if (dayEntries.length === 0 && missionEntries.length === 0) return;
-    anyFound = true;
-
-    const block = document.createElement('div');
-    block.className = 'apc-domain';
-    const h3 = document.createElement('h3');
-    h3.textContent = dayLabelFr(dateStr);
-    block.appendChild(h3);
-
-    const appendRows = (entries) => entries.forEach(({ subjectKey, entry }) => {
-      const row = document.createElement('div');
-      row.className = 'slot-row';
-      row.style.padding = '9px 16px';
-      row.style.borderBottom = '1px dashed var(--line)';
-
-      const iconSpan = document.createElement('span');
-      iconSpan.className = 'slot-icon';
-      setSlotIcon(iconSpan, subjectKey);
-      row.appendChild(iconSpan);
-
-      const titleText = document.createElement('span');
-      titleText.className = 'slot-title';
-      titleText.textContent = `${subjectKey} — ${entry.title}${entry.extra ? ' — ' + entry.extra : ''}${evalNumberSuffix(entry.rawValue)}`;
-      row.appendChild(titleText);
-
-      if (entry.link){
-        const linkIcon = document.createElement('a');
-        linkIcon.className = 'slot-link-icon';
-        linkIcon.href = entry.link;
-        linkIcon.target = '_blank';
-        linkIcon.textContent = '🔗';
-        row.appendChild(linkIcon);
-      }
-
-      block.appendChild(row);
-    });
-    appendRows(dayEntries);
-    if (missionEntries.length) allMissions.push({ dateStr, entries: missionEntries });
-    if (dayEntries.length) container.appendChild(block);
-  });
-
-  if (allMissions.length){
-    const mblock = document.createElement('div');
-    mblock.className = 'apc-domain';
-    mblock.style.marginTop = '18px';
-    const mh = document.createElement('h3');
-    mh.textContent = '💡 Propositions de missions';
-    mblock.appendChild(mh);
-    allMissions.forEach(({ dateStr, entries }) => {
-      const sub = document.createElement('div');
-      sub.className = 'livret-subttl';
-      sub.style.padding = '8px 16px 2px';
-      sub.textContent = dayLabelFr(dateStr);
-      mblock.appendChild(sub);
-      entries.forEach(({ subjectKey, entry }) => {
-        const row = document.createElement('div');
-        row.className = 'slot-row';
-        row.style.padding = '9px 16px';
-        row.style.borderBottom = '1px dashed var(--line)';
-        const ic = document.createElement('span'); ic.className = 'slot-icon'; setSlotIcon(ic, subjectKey); row.appendChild(ic);
-        const tx = document.createElement('span'); tx.className = 'slot-title';
-        tx.textContent = `${subjectKey} — ${entry.title}${entry.extra ? ' — ' + entry.extra : ''}${evalNumberSuffix(entry.rawValue)}`;
-        row.appendChild(tx);
-        if (entry.link){ const a = document.createElement('a'); a.className = 'slot-link-icon'; a.href = entry.link; a.target = '_blank'; a.textContent = '🔗'; row.appendChild(a); }
-        mblock.appendChild(row);
-      });
-    });
-    container.appendChild(mblock);
-  }
-
-  if (!anyFound){
-    const note = document.createElement('div');
-    note.className = 'empty-note';
-    note.textContent = "Aucune nouvelle leçon détectée pour cette semaine.";
-    container.appendChild(note);
-  }
-}
-
-function shiftLeconsWeek(delta){
-  const cur = document.getElementById('leconsWeekLabel').dataset.monday;
-  const next = addDays(cur, delta * 7);
-  document.getElementById('leconsWeekLabel').dataset.monday = next;
-  renderLecons(next);
-}
 
 function findExactColumn(sheet, targetDateStr){
   for (const [col, dstr] of Object.entries(sheet.date_cols)){
@@ -4092,44 +3662,7 @@ function frMathsDisciplineFor(row){
   if (/fran/i.test(String(row.extra || ''))) return 'EDL';
   return 'Maths';
 }
-function getFrMathsEvaluationsForDate(targetDateStr){
-  const sheet = SUBJECT_DATA['Français-Maths'];
-  if (!sheet) return [];
-  const col = findExactColumn(sheet, targetDateStr);
-  if (!col) return [];
-  const out = [];
-  const clean = t => /^\d{4}-\d{2}-\d{2}/.test(t) ? t.replace(' 00:00:00', '') : t;
-  sheet.rows.forEach(row => {
-    const cell = row.cells[col];
-    if (!(cell && cell.c === 'FFFFA500')) return;
-    const disc = frMathsDisciplineFor(row);
-    if (disc === 'Calcul mental') return; // le calcul mental se lit dans l'onglet source « Calcul mental »
-    if (disc === 'Lecture'){
-      splitSounds(row.title).forEach(snd => out.push({ subjectKey: 'Lecture', domaine: 'Lecture', titre: `${snd} (écrite)`, label: snd }));
-    } else if (disc === 'Graphie'){
-      splitSounds(clean(row.title)).forEach(t => out.push({ subjectKey: disc, domaine: row.domain || '', titre: t, label: t }));
-    } else {
-      const t = clean(row.title);
-      out.push({ subjectKey: disc, domaine: row.domain || '', titre: t, label: t });
-    }
-  });
-  return out;
-}
 
-function getEvaluationsForDate(subjectKey, targetDateStr){
-  const sheet = SUBJECT_DATA[subjectKey];
-  if (!sheet) return [];
-  const col = findExactColumn(sheet, targetDateStr);
-  if (!col) return [];
-  const out = [];
-  for (const row of sheet.rows){
-    const cell = row.cells[col];
-    if (cell && cell.c === 'FFFFA500' && !isExcludedTitle(subjectKey, row.title)){ // orange = Évaluation
-      out.push({ title: row.title, domain: row.domain, link: resolveCellLink(row, cell, 'Évaluation') });
-    }
-  }
-  return out;
-}
 
 // ---------- Missions (savoir-être / savoir-faire, validation par paliers) ----------
 const MISSIONS_SKILLS = [
@@ -4886,10 +4419,7 @@ function renderEvalDomaine(){
 const ORAL_KEY = 'cahier_de_classe_lecture_orale_v1';
 function loadOral(){ try{ return JSON.parse(localStorage.getItem(ORAL_KEY) || '[]') || []; }catch(e){ return []; } }
 function saveOral(a){ try{ localStorage.setItem(ORAL_KEY, JSON.stringify(a)); }catch(e){} }
-function oralSounds(){
-  const list = frMathsSounds().map(x => x.sound);
-  return list.length ? list : ['a','i','o','u','é','l','r','s','t','n','m','p','v','c','ch'];
-}
+
 function oralSave(rec){
   const all = loadOral();
   const i = all.findIndex(r => r.date === rec.date && r.eleve === rec.eleve && r.son === rec.son);
@@ -4962,20 +4492,6 @@ function shiftEvalDay(delta){
   renderEvaluations(addDays(cur, delta));
 }
 
-function copyEvaluationsToClipboard(){
-  const dateStr = document.getElementById('evalDate').value;
-  const lines = [];
-  document.querySelectorAll('.eval-card').forEach(card => {
-    const discipline = card.dataset.discipline;
-    const domaine = card.dataset.domaine;
-    const titre = card.dataset.titre;
-    card.querySelectorAll('.score-value').forEach(val => {
-      lines.push([dateStr, discipline, domaine, titre, val.dataset.student, val.dataset.score].join('\t'));
-    });
-  });
-  if (lines.length === 0){ showToast("Rien à copier pour cette date"); return; }
-  safeCopyText(lines.join('\n'), 'Copié — colle dans l\'onglet "Évaluation" du Google Sheet');
-}
 
 function shiftHwWeek(delta){
   const cur = document.getElementById('hwWeekLabel').dataset.monday;
@@ -4986,11 +4502,7 @@ function copyHwToClipboard(){
   const mondayStr = document.getElementById('hwWeekLabel').dataset.monday;
   const dueDates = [0,1,3,4].map(off => addDays(mondayStr, off));
   const lines = [];
-  dueDates.forEach(dueDateStr => {
-    const sessionDateStr = adjustToSchoolDay(addDays(dueDateStr, -1), -1);
-    const items = devoirsForSession(sessionDateStr, dueDateStr);
-    items.forEach(it => lines.push([dueDateStr, it.subject, it.text].join('\t')));
-  });
+  dueDates.forEach(dueDateStr => hwRowsFor(dueDateStr).forEach(r => { if ((r.t || '').trim() || (r.d || '').trim()) lines.push([dueDateStr, r.m, [r.d, r.t].filter(Boolean).join(' — ')].join('\t')); }));
   safeCopyText(lines.join('\n'), 'Copié — colle dans l\'onglet "Devoirs" du Google Sheet');
 }
 
@@ -6610,26 +6122,7 @@ async function syncAppreciationsFromSheet(){
 }
 function apprecNow(){ const d = new Date(); return fmtDate(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function apprecDateLabel(stamp){ const d = String(stamp).slice(0, 10); let l = d; try{ if (/^\d{4}-\d{2}-\d{2}$/.test(d)) l = dayLabelFr(d); }catch(e){} const h = String(stamp).slice(11); return l + (h && h !== '00:00' ? ' · ' + h : ''); }
-function apprecPayload(student, precedente){
-  const base = computeLivretBase();
-  const evaluations = [];
-  Object.entries(base).forEach(([row, b]) => {
-    const acquis = [], enCours = [];
-    b.comps.forEach(c => { const t = c.totals[student] || 0; const lab = String(c.label || c.titre).replace(/ \(écrite\)$/, ''); if (livretAcquis(c, student)) acquis.push(lab); else if (t >= 1) enCours.push(lab); });
-    evaluations.push({ domaine: row, niveau: LIVRET_NIVEAUX[livretLevelFor(base, loadLivret(), student, row)] || LIVRET_NIVEAUX[b.level[student]], acquis: acquis.slice(0, 8), enCours: enCours.slice(0, 6) });
-  });
-  const observations = loadObsStore().filter(o => o.eleve === student).sort((a, b) => b.date.localeCompare(a.date)).map(o => ({ date: o.date, texte: o.texte }));
-  const mcat = new Map();
-  MISSIONS_SKILLS.forEach(sk => {
-    const rec = getMissionRecord(student, sk.label); const f = missionFraction(student, sk.label);
-    if (f <= 0) return;
-    const k = sk.cat.replace(/[^\p{L} ,]/gu, '').trim();
-    if (!mcat.has(k)) mcat.set(k, { categorie: k, acquises: [], enCours: [] });
-    (missionAcquise(rec) ? mcat.get(k).acquises : mcat.get(k).enCours).push(cleanMissionLabel(sk.label));
-  });
-  const missions = Array.from(mcat.values());
-  return { eleve: student, genre: GENRES[student] || '', date: fmtDate(new Date()), evaluations, observations, missions, precedente: precedente || '' };
-}
+
 function buildAppreciationPanel(student){
   const wrap = document.createElement('div');
   wrap.style.cssText = 'font-family:Comfortaa,-apple-system,sans-serif;font-size:0.85rem;';
@@ -6982,18 +6475,6 @@ async function syncObsFromSheet(){
   if (added) saveObsStore(local);
 }
 
-function populateObsFilter(){
-  const sel = document.getElementById('obsStudentFilter'); if (!sel) return;
-  if (sel.options.length > 0) return; // déjà rempli
-  const allOpt = document.createElement('option');
-  allOpt.value = ''; allOpt.textContent = 'Tous les élèves';
-  sel.appendChild(allOpt);
-  STUDENTS.forEach(name => {
-    const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
-    sel.appendChild(opt);
-  });
-}
 
 function switchObsMode(mode){
   document.getElementById('obsModeEleve').classList.toggle('eval-mode-active', mode === 'eleve');
@@ -7311,15 +6792,6 @@ async function toggleAudioRecording(eleve, btn){
   }
 }
 
-function copyObsToClipboard(){
-  const store = loadObsStore();
-  const toSend = store.filter(o => !o.copied);
-  if (toSend.length === 0){ showToast('Rien de nouveau à copier'); return; }
-  const lines = toSend.map(o => [o.date, o.eleve, o.texte].join('\t'));
-  safeCopyText(lines.join('\n'), 'Copié — colle dans l\'onglet "Observations" du Google Sheet');
-  store.forEach(o => { if (!o.copied) o.copied = true; });
-  saveObsStore(store);
-}
 
 // ---------- Emploi du temps (édition) ----------
 function cloneSlots(slots){
@@ -7918,10 +7390,6 @@ function copyEdtDayToClipboard(wd){
   safeCopyText(lines.join('\n'), `Copié — colle à partir de la colonne "Heure" du bloc ${wd} dans "Emploi du temps"`);
 }
 
-function copyEdtToClipboard(){
-  const wd = document.getElementById('edtWeekday').value;
-  copyEdtDayToClipboard(wd);
-}
 
 // ---------- APC ----------
 // ---------- Listes personnalisées (à cocher/noter, librement créées) ----------
@@ -8634,33 +8102,6 @@ const EN_GKEY = 'cahier_de_classe_entraide_groupes_v1';
 const EN_COL = { Lecture: '#4682B4', Graphie: '#BA55D3', Maths: '#E8833A', EDL: '#2E9E8F', Dictée: '#C2491D', 'Calcul mental': '#5B6ABF', Problèmes: '#8D6E63' };
 let enFold = { bin: true, notion: false };
 let enDom = 'Tous', enPer = 7, enStud = '', enSec = 'reprendre', enMode = 'tuteur', enSize = 4, enSeed = 1;
-function enGroups(){ try{ return JSON.parse(localStorage.getItem(EN_GKEY) || '{}'); }catch(e){ return {}; } }
-function enSaveGroups(g){ try{ localStorage.setItem(EN_GKEY, JSON.stringify(g)); }catch(e){} }
-function computeEntraide(){
-  const store = loadEvalStore().filter(r => STUDENTS.includes(r.eleve));
-  const today = fmtDate(new Date());
-  let from = ''; if (enPer){ const d = new Date(); d.setDate(d.getDate() - enPer); from = fmtDate(d); }
-  const notions = {}, tot = {};
-  store.forEach(r => {
-    const n = parseInt(r.score, 10) || 0, k = r.discipline + '||' + r.titre;
-    tot[k] = tot[k] || {}; tot[k][r.eleve] = (tot[k][r.eleve] || 0) + n;
-    if (r.date > today || (from && r.date < from)) return;
-    if (!n && !r.tried) return;
-    const o = notions[k] = notions[k] || { disc: r.discipline, titre: r.titre, domaine: r.domaine || '', last: '', tried: new Set() };
-    if (r.date > o.last) o.last = r.date;
-    if (r.tried && !n) o.tried.add(r.eleve);
-  });
-  const reprendre = Object.entries(notions).map(([k, o]) => {
-    const zero = STUDENTS.filter(s => !((tot[k] || {})[s] > 0) && !o.tried.has(s));
-    const tried = STUDENTS.filter(s => !((tot[k] || {})[s] > 0) && o.tried.has(s));
-    return Object.assign({}, o, { key: k, zero, tried });
-  }).filter(o => o.zero.length || o.tried.length).sort((a, b) => b.last.localeCompare(a.last));
-  const tut = {};
-  Object.entries(tot).forEach(([k, byS]) => { const disc = k.split('||')[0]; Object.entries(byS).forEach(([s, n]) => { if (n >= EN_BRIQUES){ tut[disc] = tut[disc] || {}; tut[disc][s] = (tut[disc][s] || 0) + 1; } }); });
-  const tutors = {};
-  Object.entries(tut).forEach(([d, m]) => { const l = Object.entries(m).filter(([, c]) => c >= EN_CHAP).sort((a, b) => b[1] - a[1]); if (l.length) tutors[d] = l; });
-  return { reprendre, tutors };
-}
 
 // ---------- Propositions de binômes et de groupes hétérogènes ----------
 const EN_HKEY = 'cahier_de_classe_entrainement_hist_v1';
@@ -9245,11 +8686,6 @@ function getMondayOfWeek(dateStr){
 // Dès qu'on a passé le mardi de la semaine en cours (donc à partir de mercredi),
 // l'onglet Leçons s'ouvre par défaut sur la semaine SUIVANTE plutôt que la semaine
 // en cours — pratique puisque mercredi est le jour de préparation.
-function getDefaultLeconsMonday(dateStr){
-  const isoDay = parseDate(dateStr).getDay() === 0 ? 7 : parseDate(dateStr).getDay(); // 1=lundi … 7=dimanche
-  const thisMonday = getMondayOfWeek(dateStr);
-  return isoDay > 2 ? addDays(thisMonday, 7) : thisMonday;
-}
 
 function dayStarEarned(quarters){
   return quarters.every(c => (c || 0) < 2);
@@ -9608,6 +9044,19 @@ function nlEvBadge(it){
 function nlAutoGrow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
 
 // ---------- Notes ----------
+// ----- Notes de type « To-do » : une case à cocher par ligne (retour à la ligne = nouvelle case) -----
+function nlTodoNorm(n){   // le texte déjà écrit devient des cases
+  if (!Array.isArray(n.items)) n.items = [];
+  if ((n.body || '').trim()){ String(n.body).split('\n').map(x => x.trim()).filter(Boolean).forEach(x => n.items.push({ t: x, q: '', done: false })); n.body = ''; nlTouch(n); }
+}
+function nlTodoHtml(n){
+  nlTodoNorm(n);
+  const it = n.items, nd = it.filter(i => i.done).length;
+  return `<div class="nl-tdl">${it.map((i, k) => `<div class="nl-tdi${i.done ? ' done' : ''}" data-k="${k}"><input type="checkbox" class="nl-tchk"${i.done ? ' checked' : ''}><textarea class="nl-ti" rows="1" placeholder="…">${escHtml(i.t || '')}</textarea><button class="nl-ib nl-tdel" title="Supprimer la ligne">×</button></div>`).join('')}
+    <div class="nl-tdi nl-tnew"><span class="nl-tplus">＋</span><textarea class="nl-ti nl-tadd" rows="1" placeholder="Ajouter (retour à la ligne = nouvelle case)"></textarea></div>
+    ${it.length ? `<div class="nl-tcnt">${nd}/${it.length} fait${nd > 1 ? 's' : ''}${nd ? ' · <a href="#" class="nl-trm">retirer les faits</a>' : ''}</div>` : ''}</div>`;
+}
+function nlTodoFocus(id, k){ const c = document.querySelector(`#nlNoteGrid .nl-card[data-id="${id}"]`); if (!c) return; const t = k == null ? c.querySelector('.nl-tadd') : c.querySelectorAll('.nl-tdi:not(.nl-tnew) .nl-ti')[k]; if (t){ t.focus(); try{ t.setSelectionRange(t.value.length, t.value.length); }catch(e){} } }
 function nlRenderNotes(){
   const box = document.getElementById('nlNotesView');
   const notes = nlAlive('note');
@@ -9638,7 +9087,7 @@ function nlRenderNotes(){
     const card = nlEl(`<div class="nl-card" data-id="${n.id}" style="background:${escHtml(n.color || NL_COLORS[0])}">
       <div style="display:flex;gap:4px;align-items:center;"><input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre" style="flex:1;min-width:0;"><button class="nl-ib${n.pin ? ' nl-ib-on' : ''}" data-act="pin" title="Épingler en haut">📌</button></div>
       <select class="nl-kind" style="margin:4px 0;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:rgba(255,255,255,.6);font:inherit;font-size:0.78rem;"><option value="">— type —</option>${NL_KINDS.map(([k, l]) => `<option value="${k}"${n.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>
+      ${n.kind === 'todo' ? nlTodoHtml(n) : `<textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>`}
       <div class="nl-foot">
         <span class="nl-dots">${NL_COLORS.map(c => `<i data-color="${c}" style="background:${c};${c === n.color ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
         <input class="nl-cat" list="nlCatList" type="text" value="${escHtml(n.cat || '')}" placeholder="catégorie">
@@ -9646,7 +9095,8 @@ function nlRenderNotes(){
         <button class="nl-ib" data-act="del" title="Supprimer">🗑</button>
       </div></div>`);
     grid.appendChild(card);
-    nlAutoGrow(card.querySelector('.nl-body'));
+    if (card.querySelector('.nl-body')) nlAutoGrow(card.querySelector('.nl-body'));
+    card.querySelectorAll('.nl-ti').forEach(nlAutoGrow);
   });
   box.querySelector('#nlNoteAdd').onclick = () => { const i = box.querySelector('#nlNoteTitle'); nlNew('note', i.value.trim(), Object.assign(nlNoteFilter ? { cat: nlNoteFilter } : {}, nlKindFilter && nlKindFilter !== '_none' ? { kind: nlKindFilter } : {}, nlColorFilter ? { color: nlColorFilter } : {})); nlRenderNotes(); };
   box.querySelector('#nlNoteTitle').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#nlNoteAdd').click(); });
@@ -9657,6 +9107,23 @@ function nlRenderNotes(){
   box.querySelector('#nlNoteSearch').addEventListener('input', e => { nlSearch = e.target.value; const pos = e.target.selectionStart; nlRenderNotes(); const n = document.getElementById('nlNoteSearch'); if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(x){} } });
   grid.addEventListener('input', e => {
     const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
+    if (e.target.classList.contains('nl-ti')){
+      const ta = e.target, row = ta.closest('.nl-tdi'), isNew = row.classList.contains('nl-tnew'), v = ta.value;
+      if (v.indexOf('\n') >= 0){                       // retour à la ligne (clavier ou dictée) = nouvelle case
+        const parts = v.split('\n').map(x => x.trim());
+        let focusK = null;
+        if (isNew){ parts.filter(Boolean).forEach(t => it.items.push({ t, q: '', done: false })); ta.value = ''; }
+        else {
+          const at = +row.dataset.k, old = it.items[at], list = parts.filter((t, j) => t || j === parts.length - 1).map((t, j) => ({ t, q: '', done: j === 0 ? !!old.done : false }));
+          it.items.splice(at, 1, ...list); focusK = at + list.length - 1;
+        }
+        ta.value = ta.defaultValue; ta.dataset.skip = '1';
+        nlTouch(it); nlRenderNotes(); nlTodoFocus(it.id, focusK);
+        return;
+      }
+      if (!isNew){ it.items[+row.dataset.k].t = v; nlTouch(it); }
+      nlAutoGrow(ta); return;
+    }
     if (e.target.classList.contains('nl-title')) it.title = e.target.value;
     else if (e.target.classList.contains('nl-body')){ it.body = e.target.value; nlAutoGrow(e.target); }
     else if (e.target.classList.contains('nl-cat')) it.cat = e.target.value.trim();
@@ -9664,10 +9131,22 @@ function nlRenderNotes(){
   });
   grid.addEventListener('change', e => {
     if (e.target.classList.contains('nl-cat')) nlRenderNotes();
-    if (e.target.classList.contains('nl-kind')){ const c = e.target.closest('.nl-card'), it = c && nlGet(c.dataset.id); if (it){ it.kind = e.target.value; nlTouch(it); nlRenderNotes(); } }
+    if (e.target.classList.contains('nl-kind')){ const c = e.target.closest('.nl-card'), it = c && nlGet(c.dataset.id); if (it){
+      const was = it.kind; it.kind = e.target.value;
+      if (was === 'todo' && it.kind !== 'todo'){ it.body = [it.body || '', ...(it.items || []).map(i => (i.done ? '✓ ' : '') + i.t)].filter(Boolean).join('\n'); it.items = []; }
+      nlTouch(it); nlRenderNotes(); } }
   });
+  grid.addEventListener('change', e => {
+    if (!e.target.classList.contains('nl-tchk')) return;
+    const card = e.target.closest('.nl-card'), it = card && nlGet(card.dataset.id), row = e.target.closest('.nl-tdi'); if (!it || !row) return;
+    it.items[+row.dataset.k].done = e.target.checked; nlTouch(it); row.classList.toggle('done', e.target.checked); nlRenderNotes();
+  });
+  grid.addEventListener('blur', e => { if (!e.target.isConnected || (e.target.dataset && e.target.dataset.skip)) return; const tl = e.target.classList; if (tl && tl.contains('nl-ti') && !tl.contains('nl-tadd') && !e.target.value.trim()){ const card = e.target.closest('.nl-card'), it = card && nlGet(card.dataset.id), row = e.target.closest('.nl-tdi'); if (it && row && it.items[+row.dataset.k] && !it.items[+row.dataset.k].t){ it.items.splice(+row.dataset.k, 1); nlTouch(it); setTimeout(nlRenderNotes, 0); } return; }
+    if (e.target.classList && e.target.classList.contains('nl-tadd') && e.target.value.trim()){ const card = e.target.closest('.nl-card'), it = card && nlGet(card.dataset.id); if (it){ it.items.push({ t: e.target.value.trim(), q: '', done: false }); nlTouch(it); nlRenderNotes(); } } }, true);
   grid.addEventListener('click', e => {
     const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
+    const tdel = e.target.closest('.nl-tdel'); if (tdel){ it.items.splice(+tdel.closest('.nl-tdi').dataset.k, 1); nlTouch(it); nlRenderNotes(); return; }
+    if (e.target.closest('.nl-trm')){ e.preventDefault(); it.items = it.items.filter(i => !i.done); nlTouch(it); nlRenderNotes(); return; }
     const dot = e.target.closest('[data-color]'); if (dot){ it.color = dot.dataset.color; nlTouch(it); nlRenderNotes(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'del'){ it.deleted = true; nlTouch(it); nlRenderNotes(); }
@@ -9871,10 +9350,8 @@ function devoirsSubRefresh(){
   document.querySelectorAll('[data-dsub]').forEach(b => b.classList.toggle('active', b.dataset.dsub === devoirsSub));
   document.getElementById('devoirsView').style.display = devoirsSub === 'devoirs' ? '' : 'none';
   document.getElementById('progView').style.display = devoirsSub === 'prog' ? '' : 'none';
-  document.getElementById('leconsView').style.display = 'none';
   if (devoirsSub === 'prog'){ pxOnOpen(); return; }
   if (devoirsSub === 'devoirs'){ pxPeek(); renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); return; }
-  refreshProgressionData().then(ok => { if (!ok) return; if (devoirsSub === 'lecons') renderLecons(document.getElementById('leconsWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); else renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday); });
 }
 function initNotesListes(){
   clInit();
@@ -11072,9 +10549,6 @@ function planOnOpen(){
   document.getElementById('resetEdt').addEventListener('click', resetEdtDay);
 
   renderComportJour(defaultDate);
-  document.getElementById('leconsWeekLabel').dataset.monday = getDefaultLeconsMonday(defaultDate);
-  document.getElementById('prevWeekLecons').addEventListener('click', () => shiftLeconsWeek(-1));
-  document.getElementById('nextWeekLecons').addEventListener('click', () => shiftLeconsWeek(1));
   document.getElementById('comportDate').addEventListener('change', e => {
     const d = adjustToSchoolDay(e.target.value, 1);
     renderComportJour(d);
