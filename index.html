@@ -1578,7 +1578,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-20 19h20 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-21 23h00 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2542,6 +2542,7 @@ function pxPeek(){
     pxFrameBound = true;
     fr.addEventListener('load', () => { const di = document.getElementById('journalDate'), j = document.getElementById('journal');
       if (di && di.value && j && j.classList.contains('active')) renderJournalCore(di.value);
+      if (devoirsSub === 'devoirs' && document.getElementById('devoirs').classList.contains('active')){ try{ renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); }catch(e){} }
       const ev = document.getElementById('evaluations');
       if (ev && ev.classList.contains('active')){ try{ const ed = document.getElementById('evalDate'); if (ed && ed.value) renderEvaluations(ed.value); if (document.getElementById('evalDomaineMode').style.display !== 'none') renderEvalDomaine(); }catch(e){} } });
   }
@@ -3535,43 +3536,64 @@ function hwDicteeWeek(anyDate, which){
   });
   return out;
 }
+// ---- Devoirs lus dans la Progression de l'appli ----
+function hwPxDay(dateStr){ try{ const w = pxPeek(); return (w && w.pxDay && w.pxDay(dateStr)) || []; }catch(e){ return []; } }
+const hwDisc = b => pxEvalDisc(b.dom, b.prog);
+const hwPxName = b => pxCleanTitle(b.n, b.code);
+// Notions (sans doublon) de la semaine située « weeksBack » semaines avant celle de anyDate, du lundi au vendredi
+function hwPxWeek(anyDate, weeksBack, pred){
+  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack), out = [];
+  for (let i = 0; i < 5; i++) hwPxDay(addDays(monday, i)).filter(pred).forEach(b => { const t = hwPxName(b); if (t && !out.includes(t)) out.push(t); });
+  return out;
+}
+// Apprentissage = leçon ou modelage ; à défaut, n'importe quelle brique du domaine
+function hwPxLearn(anyDate, weeksBack, discPred){
+  const learn = hwPxWeek(anyDate, weeksBack, b => discPred(b) && (b.t === 'L' || b.t === 'M'));
+  return learn.length ? learn : hwPxWeek(anyDate, weeksBack, discPred);
+}
+// Leçons d'un jour (progression Français-Maths), regroupées par compétence : [{comp, titles}]
+function hwPxGroups(dateStr, discs){
+  const groups = [];
+  hwPxDay(dateStr).filter(b => b.t === 'L' && b.sess === 'matin' && discs.includes(hwDisc(b))).forEach(b => {
+    const t = hwPxName(b); if (!t) return;
+    const comp = hwCompLabel(b.dom, '');
+    let g = groups.find(x => x.comp === comp); if (!g){ g = { comp, titles: [] }; groups.push(g); }
+    if (!g.titles.includes(t)) g.titles.push(t);
+  });
+  return groups;
+}
 function hwDefaultRows(due){
-  const wd = weekdayNameFr(due);
-  const monThu = wd === 'lundi' || wd === 'jeudi';
+  const wd = weekdayNameFr(due), monThu = wd === 'lundi' || wd === 'jeudi';
   const J = hwClassDayBefore(due, 1);                 // jour de classe où les devoirs sont donnés
-  // Lecture : lundi/jeudi = lecture de la semaine ; mardi/vendredi = lecture de la semaine précédente
-  const sons = hwFmWeek(J, monThu ? 0 : 1, ['Lecture']).reduce((acc, t) => acc.concat(splitSounds(t)), []).filter((t, i, a) => a.indexOf(t) === i);
-  const lecture = sons.length ? 'Sons : ' + sons.join(', ') : '';
-  // Maths : leçons faites à J+2 => tests « je m'entraîne » (5 questions, 1 min) ; révisions de la semaine d'avant => rapidité
-  const L = hwClassDayBefore(due, 2);
-  const MATHS_DISCS = ['Maths', 'Calcul mental', 'EDL'];
-  const lecons = hwFmGroups(L, MATHS_DISCS);
-  const revis = hwFmGroups(addDays(L, -7), MATHS_DISCS);
   const rows = [];
+  // Lecture : inchangée (sons de la semaine ou de la précédente) ; durées 8 / 6 / 8 / 6 minutes
+  const sons = hwPxWeek(J, monThu ? 0 : 1, b => hwDisc(b) === 'Lecture' && b.t === 'L').reduce((acc, t) => acc.concat(splitSounds(t)), []).filter((t, i, a) => a.indexOf(t) === i);
+  rows.push({ m: 'Lecture', d: monThu ? '8 minutes' : '6 minutes', t: sons.length ? 'Sons : ' + sons.join(', ') : '' });
+  // Dictée (3 minutes) : lundi = semaine précédente ; jeudi = semaine en cours ; mardi = il y a 3 semaines ; vendredi = il y a 2 semaines
+  const dBack = { lundi: 1, jeudi: 0, mardi: 3, vendredi: 2 }[wd];
+  let dic = hwPxWeek(due, dBack, b => hwDisc(b) === 'Dictée');
+  if (!dic.length){ const sd = hwPxWeek(due, dBack, b => hwDisc(b) === 'Lecture' && b.t === 'L').reduce((acc, t) => acc.concat(splitSounds(t)), []); if (sd.length) dic = ['son ' + sd.join(', ')]; }
+  rows.push({ m: 'Dictée', d: '3 minutes', t: dic.length ? 'Dictée : ' + dic.join(' / ') : '' });
+  // Calcul mental (1 minute chaque soir) : lundi = il y a 1 semaine, mardi = 4, jeudi = 2, vendredi = 3
+  const cBack = { lundi: 1, mardi: 4, jeudi: 2, vendredi: 3 }[wd];
+  rows.push({ m: 'Calcul mental', d: '1 minute', t: hwPxLearn(due, cBack, b => hwDisc(b) === 'Calcul mental').join(', ') });
+  // Lundi : étude de la langue (notion d'il y a 2 semaines) ; mardi : nombres et calcul ; jeudi : problèmes — 2 minutes
+  if (wd === 'lundi') rows.push({ m: 'EDL', d: '2 minutes', t: hwPxLearn(due, 2, b => hwDisc(b) === 'EDL').join(', ') });
+  if (wd === 'mardi') rows.push({ m: 'Nombres', d: '2 minutes', t: hwPxLearn(due, 2, b => hwDisc(b) === 'Maths' && hwCompLabel(b.dom, '') === 'Nombres').join(', ') });
+  if (wd === 'jeudi') rows.push({ m: 'Problèmes', d: '2 minutes', t: hwPxLearn(due, 2, b => hwDisc(b) === 'Problèmes').join(', ') });
+  // Le reste : leçons vues 3 jours de classe avant, dans la progression Français-Maths
+  const L = hwClassDayBefore(due, 3);
+  const lecons = hwPxGroups(L, ['Maths', 'EDL']);
   if (lecons.length) lecons.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Je m'entraîne » (5 questions) : ${g.titles.join(', ')}` }));
   else rows.push({ m: 'Maths', d: '1 minute', t: '' });
-  revis.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Rapidité » (le plus possible en 1 minute) : ${g.titles.join(', ')}` }));
-  // Calcul : seulement lundi et jeudi, d'après la feuille « Calcul mental » (case violette 3 dates après le jour)
-  if (monThu) rows.push({ m: 'Calcul', d: '3 minutes', t: hwCalculMental(J).join(', ') });
-  rows.push({ m: 'Lecture', d: monThu ? '10 minutes' : '7 minutes', t: lecture });
-  // Dictées (onglet Dictée : A syllabes, B mots, C phrases)
-  // Dictée : lundi = mot à apprendre (col. A) ; mardi = dictée Entraînement 4 ; jeudi = dictée Entraînement 1 ; vendredi = révision du mot à apprendre
-  const dRow = (label, list) => ({ m: 'Dictée', d: '3 minutes', t: label + ' : ' + list.join(' / ') });
-  if (wd === 'lundi') rows.push(dRow('Mot à apprendre', hwDicteeWeek(due, 'L')));
-  else if (wd === 'mardi') rows.push(dRow('Dictée (entraînement 4)', hwDicteeWeek(due, 'E4')));
-  else if (wd === 'jeudi') rows.push(dRow('Dictée (entraînement 1)', hwDicteeWeek(due, 'E1')));
-  else rows.push(dRow('Réviser le mot à apprendre', hwDicteeWeek(due, 'L')));
-  // EDL (vendredi) : relire la leçon d'EDL de la semaine précédente (Français-Maths), puis test « Entraînement »
+  // EDL (vendredi) : relire la leçon d'EDL de la semaine précédente
   if (wd === 'vendredi'){
-    const edl = hwFmWeek(due, 1, ['EDL']);
+    const edl = hwPxWeek(due, 1, b => hwDisc(b) === 'EDL' && b.t === 'L');
     rows.push({ m: 'EDL', d: '2 minutes', t: edl.length ? `Lire la leçon de la semaine précédente. Chapitre : ${edl.join(', ')}. Dans Test, cliquer sur Entraînement.` : '' });
   }
-  if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwSeen('Graphie', due, 1, 1).join(', ') });
-  // Facultatif : travail d'il y a 4 semaines dans Français-Maths, sauf la lecture
-  // Facultatif : leçons de la feuille Maths (pas Français-Maths) d'il y a 4 semaines
-  const L4 = addDays(L, -28);
-  const facMaths = getExactColoredEntries('Maths', L4, LECON_COLOR_HEX).map(e => String(e.title).trim()).filter(Boolean);
-  const fac = facMaths.filter((t, i, a) => a.indexOf(t) === i);
+  if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwPxWeek(due, 1, b => hwDisc(b) === 'Graphie' && b.t === 'L').join(', ') });
+  // Facultatif : leçons de maths d'il y a 4 semaines
+  const fac = hwPxDay(addDays(L, -28)).filter(b => b.t === 'L' && hwDisc(b) === 'Maths').map(hwPxName).filter((t, i, a) => t && a.indexOf(t) === i);
   rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Revoir le travail d\'il y a 4 semaines : ' + fac.join(', ') : '' });
   return rows;
 }
@@ -4435,6 +4457,10 @@ function renderEvaluations(dateStr){
     const k = colKey(col), sel = window.evalSelCol === k;
     th.style.cursor = 'pointer'; if (sel) th.style.cssText += ';outline:3px solid #2E7D32;outline-offset:-3px;background:#E8F5E9;';
     const lab = document.createElement('div'); lab.textContent = `${col.subjectKey} — ${col.label || col.titre}`; th.title = 'Touche pour mettre cette colonne en premier'; th.appendChild(lab);
+    const info = document.createElement('button'); info.type = 'button'; info.textContent = 'ⓘ Fiche'; info.className = 'missions-mini-chip'; info.style.cssText += ';margin-top:4px;';
+    info.setAttribute('aria-label', 'Ouvrir la fiche de cette compétence');
+    info.addEventListener('click', e => { e.stopPropagation(); openCompetenceTimeline(col.subjectKey, col.titre, col.label || col.titre); });
+    th.appendChild(info);
     lab.addEventListener('click', () => {
       if (sel){ window.evalSelCol = null; }
       else { window.evalSelCol = k; moveCol(k, 0); }
@@ -7481,7 +7507,12 @@ function buildNoteToggle(initialValue, placeholder, onSave, extraTaClass){
 // ---------- Synchro Emploi du temps (Google Sheet) ----------
 const EDT_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/edt';
 
+const EDT_DIRTY_KEY = 'cahier_de_classe_edt_dirty_v1';
+function edtDirtyGet(){ try{ return JSON.parse(localStorage.getItem(EDT_DIRTY_KEY) || '[]') || []; }catch(e){ return []; } }
+function edtDirtySet(arr){ try{ localStorage.setItem(EDT_DIRTY_KEY, JSON.stringify(arr)); }catch(e){} }
 async function syncEdtDayToSheet(wd){
+  // modif locale pas encore envoyée : on la marque pour ne jamais l'écraser lors d'une lecture
+  const d0 = edtDirtyGet(); if (!d0.includes(wd)) edtDirtySet(d0.concat(wd));
   const slots = getEffectiveSlots(wd) || [];
   try{
     const resp = await fetch(EDT_API_URL, {
@@ -7493,13 +7524,14 @@ async function syncEdtDayToSheet(wd){
       let msg = resp.status;
       try{ const j = await resp.json(); if (j.error) msg = j.error; }catch(e2){}
       showToast('⚠️ EDT non mis à jour : ' + msg);
-    }
+    } else edtDirtySet(edtDirtyGet().filter(x => x !== wd));
   }catch(e){ showToast('⚠️ EDT injoignable (hors-ligne ?) : ' + e.message); }
 }
 
 async function syncEdtDayFromSheet(wd){
   try{
-    const resp = await fetch(`${EDT_API_URL}?day=${wd}`);
+    if (edtDirtyGet().includes(wd)){ await syncEdtDayToSheet(wd); return; }   // d'abord envoyer ce qui n'est pas parti
+    const resp = await fetch(`${EDT_API_URL}?day=${wd}&_=${Date.now()}`, { cache: 'no-store' });
     if (!resp.ok) return;
     const data = await resp.json();
     if (data.slots && data.slots.length > 0){
@@ -7510,9 +7542,22 @@ async function syncEdtDayFromSheet(wd){
   }catch(e){ /* hors-ligne : on garde la version locale */ }
 }
 
-async function syncAllEdtFromSheet(){
+let edtLastPull = 0;
+async function syncAllEdtFromSheet(force){
+  if (!force && Date.now() - edtLastPull < 20000) return;
+  edtLastPull = Date.now();
   await Promise.all(EDT_WEEKDAYS_FOR_SYNC.map(syncEdtDayFromSheet));
 }
+// Récupère l'emploi du temps à l'ouverture et à chaque retour sur l'appli, puis rafraîchit journal et EDT
+function edtRefreshAll(){
+  syncAllEdtFromSheet().then(() => {
+    try{ if (document.getElementById('edt') && document.getElementById('edt').offsetParent) renderEdtAll(); }catch(e){}
+    try{ const di = document.getElementById('journalDate'); if (di && di.value) renderJournal(di.value); }catch(e){}
+  });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') edtRefreshAll(); });
+window.addEventListener('online', () => { edtLastPull = 0; edtRefreshAll(); });
+window.addEventListener('load', () => setTimeout(edtRefreshAll, 800));
 const EDT_WEEKDAYS_FOR_SYNC = ['lundi', 'mardi', 'jeudi', 'vendredi'];
 
 function slotMinutes(h){ const m = /(\d{1,2})\s*[hH:]\s*(\d{0,2})/.exec(h || ''); return m ? (+m[1]) * 60 + (+m[2] || 0) : 99999; }
@@ -7785,38 +7830,61 @@ function journalFullClose(){
   document.body.style.overflow = '';
   try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
 }
-// ---------- Impression / export lisible de la journée ----------
-function journalPrintHtml(dateStr){
+// ---------- Impression / export du cahier journal (même présentation que le plein écran, avec réglages) ----------
+const JP_KEY = 'cahier_de_classe_jprint_v1';
+const JP_DEF = { range: 'jour', size: 'M', cols: '1', color: '1', icons: '1', links: '1', notes: '1', empty: '0', routine: '1' };
+function jpOpts(){ try{ return Object.assign({}, JP_DEF, JSON.parse(localStorage.getItem(JP_KEY) || '{}')); }catch(e){ return Object.assign({}, JP_DEF); } }
+function jpSaveOpts(o){ try{ localStorage.setItem(JP_KEY, JSON.stringify(o)); }catch(e){} }
+function jpDayHtml(dateStr, o){
   const slots = getEffectiveSlots(weekdayNameFr(dateStr)) || [], notes = loadJournalNotes(), ped = ['Leçon', 'Modelage', 'Entraînement', 'Évaluation', 'Mission'];
-  const rows = [];
+  const out = [];
   slots.forEach((slot, idx) => {
     const mod = MODALITE_TO_COLORNAME[slot.modalite] || slot.modalite || '';
     const key = slot.matiere ? (MATIERE_TO_SUBJECT[slot.matiere] || slot.matiere) : null;
     const ents = (MODALITE_TO_COLORNAME[slot.modalite] && key) ? getAllEntriesForModality(key, dateStr, MODALITE_TO_COLORNAME[slot.modalite]) : [];
-    const note = (notes[journalNoteKey(dateStr, idx)] || '').trim();
-    if (ped.includes(mod) && !ents.length && !note) return; // créneau pédagogique vide : on ne l'imprime pas
-    const dispo = MODALITE_DISPLAY[slot.modalite] || MODALITE_DISPLAY[mod];
-    const contenu = ents.map(e => escHtml(e.title) + (e.extra ? ' <span class="jp-d">(' + escHtml(e.extra) + ')</span>' : '') + (e.link ? ' <a href="' + escHtml(e.link) + '">🔗</a>' : '')).join('<br>')
-      + (note ? (ents.length ? '<br>' : '') + '<i>' + escHtml(note).replace(/\n/g, '<br>') + '</i>' : '') + (slot.competence && !ents.length && !note ? '<span class="jp-d">' + escHtml(slot.competence) + '</span>' : '');
-    rows.push(`<tr style="border-left:6px solid ${dispo ? dispo.css : '#ccc'}"><td class="jp-h">${escHtml(slot.heure || '')}</td><td>${escHtml(slot.matiere || '')}</td><td>${escHtml(mod)}</td><td>${contenu}</td></tr>`);
+    const note = o.notes === '1' ? (notes[journalNoteKey(dateStr, idx)] || '').trim() : '';
+    const isPed = ped.includes(mod);
+    if (isPed && !ents.length && !note && o.empty !== '1') return;
+    if (!isPed && o.routine !== '1' && !note) return;
+    const dispo = MODALITE_DISPLAY[slot.modalite] || MODALITE_DISPLAY[mod], mc = o.color === '1' ? (dispo ? dispo.css : '#9a9486') : '#555';
+    const ic = (name, col) => { if (o.icons !== '1' || !name) return ''; const t = document.createElement('span'); setSlotIcon(t, name, o.color === '1' ? col : null); return t.innerHTML ? `<span class="jq-ic">${t.innerHTML}</span>` : ''; };
+    const head = `<div class="jq-h"><b>${escHtml(slot.heure || '')}</b><span class="jq-m" style="background:${mc}">${escHtml(mod || '—')}</span>${ic(slot.matiere || '', null)}${escHtml(slot.matiere || '')}</div>`;
+    const items = ents.map(e => `<div class="jq-i">${ic(e.domain || slot.matiere, e.color)}${escHtml(e.title)}${e.extra ? ' <span class="jq-s">' + escHtml(e.extra) + '</span>' : ''}${(o.links === '1' && e.link) ? ` <a class="jq-l" href="${escHtml(e.link)}">🔗 Lien</a>` : ''}</div>`).join('')
+      + (note ? `<div class="jq-i"><i>${escHtml(note).replace(/\n/g, '<br>')}</i></div>` : '') + (slot.competence && !ents.length && !note ? `<div class="jq-s">${escHtml(slot.competence)}</div>` : '');
+    out.push(`<div class="jq-sl" style="border-left-color:${mc}">${head}${items}</div>`);
   });
-  const css = `.jp{font-family:Comfortaa,Arial,sans-serif;color:#2E2A24}.jp h1{font-size:20px;margin:0 0 2px}.jp .jp-s{color:#6B6459;font-size:12px;margin-bottom:10px}.jp table{width:100%;border-collapse:collapse;font-size:13px}.jp td{padding:5px 8px;border-bottom:1px solid #E4DCC9;vertical-align:top}.jp-h{white-space:nowrap;width:52px;font-weight:700}.jp-d{color:#6B6459;font-size:.9em}.jp a{text-decoration:none}`;
-  return { css, body: `<div class="jp"><h1>Cahier journal — ${escHtml(dayLabelFr(dateStr))}</h1><div class="jp-s">Classe de CP</div><table>${rows.join('') || '<tr><td>Rien de prévu ce jour-là.</td></tr>'}</table></div>` };
+  return `<div class="jq-day"><h1>Cahier journal — ${escHtml(dayLabelFr(dateStr))}</h1><div class="jq-grid">${out.join('') || '<div class="jq-sl">Rien de prévu ce jour-là.</div>'}</div></div>`;
+}
+function journalPrintHtml(dateStr, o){
+  o = o || jpOpts();
+  const fs = { S: 11, M: 13, L: 16, XL: 19 }[o.size] || 13;
+  let days = [dateStr];
+  if (o.range === 'semaine'){ const mon = getMondayOfWeek(dateStr); days = [0, 1, 3, 4].map(k => addDays(mon, k)).filter(d => getEffectiveSlots(weekdayNameFr(d))); }
+  const css = `.jq{font-family:Comfortaa,Arial,sans-serif;color:#2E2A24;font-size:${fs}px}.jq h1{font-size:${Math.round(fs * 1.6)}px;margin:0 0 8px}.jq-day{page-break-after:always;break-after:page}.jq-day:last-child{page-break-after:auto;break-after:auto}.jq-grid{display:grid;grid-template-columns:${o.cols === '2' ? '1fr 1fr' : '1fr'};gap:6px 10px}.jq-sl{background:#fff;border:1px solid #E4DCC9;border-left:6px solid #ccc;border-radius:8px;padding:5px 9px;break-inside:avoid;page-break-inside:avoid}.jq-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:${fs}px}.jq-m{color:#fff;border-radius:6px;padding:1px 8px;font-size:.85em;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jq-i{font-size:${Math.round(fs * 1.25)}px;line-height:1.3;padding:4px 0 2px;border-top:1px dashed #E4DCC9;margin-top:4px}.jq-s{font-size:.85em;color:#6B6459}.jq-l{font-size:.75em;color:#2E2A24;text-decoration:none;border:1px solid #C9A94C;border-radius:8px;padding:0 6px;white-space:nowrap}.jq-ic{display:inline-block;vertical-align:-.12em;line-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jq-ic svg{width:.8em;height:1em}`;
+  return { css, body: `<div class="jq">${days.map(d => jpDayHtml(d, o)).join('')}</div>` };
 }
 function journalPrintOpen(){
   const di = document.getElementById('journalDate'); if (!di || !di.value) return;
-  const { css, body } = journalPrintHtml(di.value);
   let h = document.getElementById('jpHost');
   if (!h){ h = document.createElement('div'); h.id = 'jpHost'; document.body.appendChild(h);
-    const st = document.createElement('style'); st.textContent = `#jpHost{position:fixed;inset:0;z-index:9600;background:#fff;overflow:auto;padding:12px 14px 40px;box-sizing:border-box}#jpHost .jp-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;background:#fff;padding:6px 0}#jpHost .jp-bar button{border:1px solid #E4DCC9;background:#FFF3DE;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px}#jpHost.hide{display:none}@media print{body.jp-printing > *:not(#jpHost){display:none !important}body.jp-printing #jpHost{position:static;padding:0;overflow:visible}body.jp-printing .jp-bar{display:none}@page{margin:10mm}}`; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = `#jpHost{position:fixed;inset:0;z-index:9600;background:#FBF7EF;overflow:auto;padding:12px 14px 40px;box-sizing:border-box}#jpHost .jp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;background:#FBF7EF;padding:6px 0}#jpHost .jp-bar button{border:1px solid #E4DCC9;background:#FFF3DE;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px}#jpHost .jp-set label{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid #E4DCC9;border-radius:10px;padding:5px 9px}#jpHost .jp-set select{font:inherit;font-size:13px}#jpHost .jp-prev{background:#fff;border:1px dashed #C9A94C;border-radius:10px;padding:12px}#jpHost.hide{display:none}@media print{body.jp-printing > *:not(#jpHost){display:none !important}body.jp-printing #jpHost{position:static;padding:0;overflow:visible;background:#fff}body.jp-printing .jp-bar{display:none}body.jp-printing .jp-prev{border:none;padding:0;background:#fff}@page{margin:10mm}}`; document.head.appendChild(st);
     h.addEventListener('click', e => { const b = e.target.closest('[data-jp]'); if (!b) return;
       if (b.dataset.jp === 'x') h.classList.add('hide');
       else if (b.dataset.jp === 'p'){ document.body.classList.add('jp-printing'); setTimeout(() => { try{ window.print(); }catch(x){} setTimeout(() => document.body.classList.remove('jp-printing'), 500); }, 80); }
       else if (b.dataset.jp === 'd'){ const cur = journalPrintHtml(document.getElementById('journalDate').value); const doc = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Cahier journal</title><style>' + cur.css + '@page{margin:10mm}</style></head><body>' + cur.body + '</body></html>'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' })); a.download = 'cahier-journal-' + document.getElementById('journalDate').value + '.html'; document.body.appendChild(a); a.click(); a.remove(); }
     });
+    h.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.jo; if (!k) return; const o = jpOpts(); o[k] = e.target.type === 'checkbox' ? (e.target.checked ? '1' : '0') : e.target.value; jpSaveOpts(o); journalPrintRender(); });
   }
-  h.innerHTML = '<div class="jp-bar"><button data-jp="p">🖨 Imprimer</button><button data-jp="d">⬇ Télécharger (ouvrir puis imprimer)</button><button data-jp="x">✕ Fermer</button></div><style>' + css + '</style>' + body;
-  h.classList.remove('hide'); h.scrollTop = 0;
+  journalPrintRender(); h.classList.remove('hide'); h.scrollTop = 0;
+}
+function journalPrintRender(){
+  const h = document.getElementById('jpHost'); if (!h) return;
+  const o = jpOpts(), d = document.getElementById('journalDate').value, { css, body } = journalPrintHtml(d, o);
+  const sel = (k, opts) => `<label>${opts.label}<select data-jo="${k}">${opts.v.map(([v, l]) => `<option value="${v}"${o[k] === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const chk = (k, l) => `<label><input type="checkbox" data-jo="${k}"${o[k] === '1' ? ' checked' : ''}> ${l}</label>`;
+  h.innerHTML = `<div class="jp-bar"><button data-jp="p">🖨 Imprimer</button><button data-jp="d">⬇ Télécharger (ouvrir puis imprimer)</button><button data-jp="x">✕ Fermer</button></div>
+    <div class="jp-bar jp-set">${sel('range', { label: 'Période', v: [['jour', 'Ce jour'], ['semaine', 'Semaine entière']] })}${sel('size', { label: 'Texte', v: [['S', 'Petit'], ['M', 'Moyen'], ['L', 'Grand'], ['XL', 'Très grand']] })}${sel('cols', { label: 'Colonnes', v: [['1', '1'], ['2', '2']] })}${chk('color', 'Couleurs')}${chk('icons', 'Icônes cahier')}${chk('links', 'Liens')}${chk('notes', 'Mes notes')}${chk('routine', 'Appel, récré, cantine…')}${chk('empty', 'Créneaux vides')}</div>
+    <div class="jp-prev"><style>${css}</style>${body}</div>`;
 }
 function resetEdtDay(){
   const wd = document.getElementById('edtWeekday').value;
@@ -8982,7 +9050,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       renderAutonomie();
     }
     if (btn.dataset.tab === 'edt'){
-      syncAllEdtFromSheet().then(renderEdtAll);
+      syncAllEdtFromSheet(true).then(renderEdtAll);
       renderEdtAll();
     }
     if (btn.dataset.tab === 'comportement'){
@@ -9475,12 +9543,14 @@ const NL_TAB = 'Notes et listes';
 const NL_EVENT_URL = 'https://cahier-de-classe-cp.vercel.app/api/event';
 const NL_COLORS = ['#FFF6BF', '#FFDADA', '#D9F2E1', '#D8E9FF', '#EBDDF8', '#FFFFFF'];
 let NL = []; try{ NL = JSON.parse(localStorage.getItem(NL_KEY) || '[]') || []; }catch(e){ NL = []; }
+const NL_KINDS = [['wishlist', '🎁 Wishlist'], ['todo', '✅ To-do'], ['backlog', '📥 Backlog'], ['idee', '💡 Idée']];
+let nlKindFilter = '', nlColorFilter = '', nlSort = 'recent', nlSearch = '';
 let nlSub = 'notes', nlNoteFilter = '', nlTodoMode = 'liste', nlEventFor = null;
 
 function nlSave(){ try{ localStorage.setItem(NL_KEY, JSON.stringify(NL)); }catch(e){} }
 function nlUid(){ return 'nl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function nlToSheet(it){
-  const content = JSON.stringify({ body: it.body || '', items: it.items || [], time: it.time || '', end: it.end || '' });
+  const content = JSON.stringify({ body: it.body || '', items: it.items || [], time: it.time || '', end: it.end || '', kind: it.kind || '', pin: it.pin ? 1 : 0 });
   debouncedSheetSaveRow('NL|' + it.id, NL_TAB, [it.id, it.type, it.title || '', content, it.cat || '', it.color || '', it.deleted ? 'supprimé' : (it.status || ''), it.due || '', it.evId || '', it.ts || ''], [0]);
 }
 function nlTouch(it){ it.ts = new Date().toISOString(); nlSave(); nlToSheet(it); }
@@ -9500,7 +9570,7 @@ async function nlSyncFromSheet(){
     seen.add(id);
     let c = {}; try{ c = JSON.parse(r[3] || '{}') || {}; }catch(e){}
     const st = String(r[6] || '');
-    const it = { id, type: r[1] || 'note', title: r[2] || '', body: c.body || '', items: Array.isArray(c.items) ? c.items : [], time: c.time || '', end: c.end || '', cat: r[4] || '', color: r[5] || '', status: st === 'supprimé' ? '' : st, deleted: st === 'supprimé', due: r[7] || '', evId: r[8] || '', ts: r[9] || '' };
+    const it = { id, type: r[1] || 'note', title: r[2] || '', body: c.body || '', items: Array.isArray(c.items) ? c.items : [], time: c.time || '', end: c.end || '', kind: c.kind || '', pin: c.pin ? 1 : 0, cat: r[4] || '', color: r[5] || '', status: st === 'supprimé' ? '' : st, deleted: st === 'supprimé', due: r[7] || '', evId: r[8] || '', ts: r[9] || '' };
     const loc = byId[id];
     if (!loc){ NL.push(it); byId[id] = it; }
     else if (it.ts > (loc.ts || '')) Object.assign(loc, it);
@@ -9522,17 +9592,32 @@ function nlRenderNotes(){
   const box = document.getElementById('nlNotesView');
   const notes = nlAlive('note');
   const cats = Array.from(new Set(notes.map(n => n.cat).filter(Boolean))).sort();
-  const list = notes.filter(n => !nlNoteFilter || n.cat === nlNoteFilter).sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
+  const q = nlSearch.trim().toLowerCase();
+  const kindIdx = k => { const i = NL_KINDS.findIndex(x => x[0] === k); return i < 0 ? 99 : i; };
+  let list = notes.filter(n => (!nlNoteFilter || n.cat === nlNoteFilter) && (!nlKindFilter || (nlKindFilter === '_none' ? !n.kind : n.kind === nlKindFilter)) && (!nlColorFilter || (n.color || NL_COLORS[0]) === nlColorFilter) && (!q || ((n.title || '') + ' ' + (n.body || '') + ' ' + (n.cat || '')).toLowerCase().includes(q)));
+  const byRecent = (a, b) => (b.ts || '').localeCompare(a.ts || '');
+  const cmp = { recent: byRecent, ancien: (a, b) => byRecent(b, a), titre: (a, b) => (a.title || '').localeCompare(b.title || '', 'fr') || byRecent(a, b),
+    couleur: (a, b) => NL_COLORS.indexOf(a.color || NL_COLORS[0]) - NL_COLORS.indexOf(b.color || NL_COLORS[0]) || byRecent(a, b),
+    type: (a, b) => kindIdx(a.kind) - kindIdx(b.kind) || byRecent(a, b) }[nlSort] || byRecent;
+  list = list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || cmp(a, b));
+  const cnt = k => notes.filter(n => k === '' ? true : k === '_none' ? !n.kind : n.kind === k).length;
   box.innerHTML = `
     <div class="nl-addbar"><input type="text" id="nlNoteTitle" placeholder="Nouvelle note (ex. Wishlist matériel, Idée sortie…)"><button class="navbtn" id="nlNoteAdd">+</button></div>
-    <div class="nl-chips">${['', ...cats].map(c => `<button class="nl-chip${nlNoteFilter === c ? ' on' : ''}" data-cat="${escHtml(c)}">${c ? escHtml(c) : 'Toutes'}</button>`).join('')}</div>
+    <div class="nl-chips">${[['', 'Tout'], ...NL_KINDS, ['_none', 'Sans type']].map(([k, l]) => `<button class="nl-chip${nlKindFilter === k ? ' on' : ''}" data-kind="${k}">${l} <small>${cnt(k)}</small></button>`).join('')}</div>
+    <div class="nl-chips" style="align-items:center;">
+      <input type="search" id="nlNoteSearch" placeholder="🔍 Chercher" value="${escHtml(nlSearch)}" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;width:120px;">
+      <select id="nlNoteSort" style="padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;">${[['recent', 'Plus récentes'], ['ancien', 'Plus anciennes'], ['titre', 'Titre A→Z'], ['couleur', 'Par couleur'], ['type', 'Par type']].map(([v, l]) => `<option value="${v}"${nlSort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <span class="nl-dots"><i data-cfilter="" title="Toutes les couleurs" style="background:conic-gradient(#FFF6BF,#FFDADA,#D9F2E1,#D8E9FF,#EBDDF8,#FFF6BF);${!nlColorFilter ? 'outline:2px solid var(--ink);' : ''}"></i>${NL_COLORS.map(c => `<i data-cfilter="${c}" style="background:${c};${c === nlColorFilter ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
+    </div>
+    ${cats.length ? `<div class="nl-chips">${['', ...cats].map(c => `<button class="nl-chip${nlNoteFilter === c ? ' on' : ''}" data-cat="${escHtml(c)}">${c ? '# ' + escHtml(c) : 'Toutes catégories'}</button>`).join('')}</div>` : ''}
     <datalist id="nlCatList">${cats.map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
     <div class="nl-grid" id="nlNoteGrid"></div>`;
   const grid = box.querySelector('#nlNoteGrid');
   if (!list.length) grid.innerHTML = '<div class="empty-note">Aucune note : écris un titre ci-dessus puis « + ».</div>';
   list.forEach(n => {
     const card = nlEl(`<div class="nl-card" data-id="${n.id}" style="background:${escHtml(n.color || NL_COLORS[0])}">
-      <input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre">
+      <div style="display:flex;gap:4px;align-items:center;"><input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre" style="flex:1;min-width:0;"><button class="nl-ib${n.pin ? ' nl-ib-on' : ''}" data-act="pin" title="Épingler en haut">📌</button></div>
+      <select class="nl-kind" style="margin:4px 0;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:rgba(255,255,255,.6);font:inherit;font-size:0.78rem;"><option value="">— type —</option>${NL_KINDS.map(([k, l]) => `<option value="${k}"${n.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>
       <div class="nl-foot">
         <span class="nl-dots">${NL_COLORS.map(c => `<i data-color="${c}" style="background:${c};${c === n.color ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
@@ -9543,9 +9628,13 @@ function nlRenderNotes(){
     grid.appendChild(card);
     nlAutoGrow(card.querySelector('.nl-body'));
   });
-  box.querySelector('#nlNoteAdd').onclick = () => { const i = box.querySelector('#nlNoteTitle'); nlNew('note', i.value.trim(), nlNoteFilter ? { cat: nlNoteFilter } : {}); nlRenderNotes(); };
+  box.querySelector('#nlNoteAdd').onclick = () => { const i = box.querySelector('#nlNoteTitle'); nlNew('note', i.value.trim(), Object.assign(nlNoteFilter ? { cat: nlNoteFilter } : {}, nlKindFilter && nlKindFilter !== '_none' ? { kind: nlKindFilter } : {}, nlColorFilter ? { color: nlColorFilter } : {})); nlRenderNotes(); };
   box.querySelector('#nlNoteTitle').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#nlNoteAdd').click(); });
-  box.querySelectorAll('.nl-chip').forEach(b => b.onclick = () => { nlNoteFilter = b.dataset.cat; nlRenderNotes(); });
+  box.querySelectorAll('.nl-chip[data-cat]').forEach(b => b.onclick = () => { nlNoteFilter = b.dataset.cat; nlRenderNotes(); });
+  box.querySelectorAll('.nl-chip[data-kind]').forEach(b => b.onclick = () => { nlKindFilter = b.dataset.kind; nlRenderNotes(); });
+  box.querySelectorAll('[data-cfilter]').forEach(b => b.onclick = () => { nlColorFilter = b.dataset.cfilter; nlRenderNotes(); });
+  box.querySelector('#nlNoteSort').onchange = e => { nlSort = e.target.value; nlRenderNotes(); };
+  box.querySelector('#nlNoteSearch').addEventListener('input', e => { nlSearch = e.target.value; const pos = e.target.selectionStart; nlRenderNotes(); const n = document.getElementById('nlNoteSearch'); if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(x){} } });
   grid.addEventListener('input', e => {
     const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
     if (e.target.classList.contains('nl-title')) it.title = e.target.value;
@@ -9553,12 +9642,16 @@ function nlRenderNotes(){
     else if (e.target.classList.contains('nl-cat')) it.cat = e.target.value.trim();
     nlTouch(it);
   });
-  grid.addEventListener('change', e => { if (e.target.classList.contains('nl-cat')) nlRenderNotes(); });
+  grid.addEventListener('change', e => {
+    if (e.target.classList.contains('nl-cat')) nlRenderNotes();
+    if (e.target.classList.contains('nl-kind')){ const c = e.target.closest('.nl-card'), it = c && nlGet(c.dataset.id); if (it){ it.kind = e.target.value; nlTouch(it); nlRenderNotes(); } }
+  });
   grid.addEventListener('click', e => {
     const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
     const dot = e.target.closest('[data-color]'); if (dot){ it.color = dot.dataset.color; nlTouch(it); nlRenderNotes(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'del'){ it.deleted = true; nlTouch(it); nlRenderNotes(); }
+    if (b.dataset.act === 'pin'){ it.pin = !it.pin; nlTouch(it); nlRenderNotes(); }
     if (b.dataset.act === 'ev') nlOpenEvent(it.id);
   });
 }
@@ -9760,6 +9853,7 @@ function devoirsSubRefresh(){
   document.getElementById('progView').style.display = devoirsSub === 'prog' ? '' : 'none';
   document.getElementById('leconsView').style.display = 'none';
   if (devoirsSub === 'prog'){ pxOnOpen(); return; }
+  if (devoirsSub === 'devoirs'){ pxPeek(); renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); return; }
   refreshProgressionData().then(ok => { if (!ok) return; if (devoirsSub === 'lecons') renderLecons(document.getElementById('leconsWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); else renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday); });
 }
 function initNotesListes(){
@@ -10166,7 +10260,7 @@ function agSwitch(sub){
   document.getElementById('agView').style.display = (sub === 'cal' || sub === 'anniv') ? '' : 'none';
   document.getElementById('agEdt').style.display = sub === 'edt' ? '' : 'none';
   if (sub === 'cal' || sub === 'anniv'){ clEnsureInit(); clRender(); }
-  if (sub === 'edt'){ syncAllEdtFromSheet().then(renderEdtAll); renderEdtAll(); }
+  if (sub === 'edt'){ syncAllEdtFromSheet(true).then(renderEdtAll); renderEdtAll(); }
   if (sub === 'journal') renderJournal(document.getElementById('journalDate').value);
 }
 
