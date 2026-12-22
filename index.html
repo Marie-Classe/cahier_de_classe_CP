@@ -1578,7 +1578,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 04h40 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 05h00 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -3548,7 +3548,13 @@ function hwDicteeWeek(anyDate, which){
 // ---- Devoirs lus dans la Progression de l'appli ----
 function hwPxDay(dateStr){ try{ const w = pxPeek(); return (w && w.pxDay && w.pxDay(dateStr)) || []; }catch(e){ return []; } }
 const hwDisc = b => pxEvalDisc(b.dom, b.prog);
-const hwPxName = b => pxCleanTitle(b.n, b.code);
+// Code du chapitre (colonne Code, sinon code placé devant le titre) : « 6.1 Doubles » ; pas pour les sons de lecture
+function hwCode(b){
+  let c = String(b.code || '').trim();
+  if (!c){ const m = String(b.n || '').trim().match(/^[\[(]?([A-Za-zÀ-ÿ&]{1,4}\s?\d+(?:[.\-]\d+)*[a-z]?|\d+(?:[.\-]\d+)+)[\])]?\s*[-–—:·|.)]*\s+(?=\S)/); if (m) c = m[1].trim(); }
+  return c;
+}
+const hwPxName = b => { const t = pxCleanTitle(b.n, b.code), c = hwDisc(b) === 'Lecture' ? '' : hwCode(b); return c ? c + ' ' + t : t; };
 // Notions (sans doublon) de la semaine située « weeksBack » semaines avant celle de anyDate, du lundi au vendredi
 // « il y a N semaines » = N semaines DE CLASSE : seules les semaines de vacances (calendrier de l'onglet Classe) sont sautées ; une semaine sans nouvel apprentissage compte
 function hwWeekHasClass(monday){ return [0, 1, 3, 4].some(i => !calOffDay(addDays(monday, i))); }
