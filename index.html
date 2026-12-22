@@ -1578,7 +1578,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-21 23h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 04h40 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1669,6 +1669,7 @@ th{background:#F4EEDF;font-size:12px}
 .lab.w{background:var(--E)}
 .sup{background:#fff3e0;border-radius:6px;padding:3px 6px;margin:3px 0}
 .hide{display:none}.grab{cursor:grab;touch-action:none;font-size:20px;text-align:center;color:#888;user-select:none}tr.dragging{opacity:.4}tr.dropB td{border-bottom:3px solid var(--g)}tr.dropT td{border-top:3px solid var(--g)}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 6px;font:inherit;font-size:11px;cursor:pointer}
   .sh{display:flex;align-items:center;justify-content:space-between}.srt{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:12px;line-height:18px;cursor:pointer;color:#555;min-height:0}
 @media print{header,.noprint{display:none}body{background:#fff}.day{break-inside:avoid}}
 </style></head><body>
@@ -1764,7 +1765,7 @@ function weekOK(d,pl){const ev=pl.every||1;if(ev<=1)return true;const idx=weekId
 function lessonDates(P){const pl=plan(P.key),sd=schoolDays(),nom=nominalDays();return nom.filter(d=>pl.lessonDays.includes(wd(d))&&(!pl.start||d>=pl.start)&&weekOK(d,pl)).map(d=>sd.find(x=>x>=d)).filter(Boolean)}
 function bricks(){const sd=schoolDays(),nom=nominalDays(),idx={};sd.forEach((d,i)=>idx[d]=i);const toks=C.rhythm.split(',').map(parseTok);const out=[];
   pistes().forEach(P=>{const pl=plan(P.key);const lessons=nom.filter(d=>pl.lessonDays.includes(wd(d))&&(!pl.start||d>=pl.start)&&weekOK(d,pl)).map(d=>sd.find(x=>x>=d)).filter(Boolean);
-    P.notions.forEach((n,k)=>{const ld=lessons[k];if(!ld)return;const li=idx[ld];
+    let slotN=0;P.notions.forEach((n,k)=>{slotN+=(pl.hold&&pl.hold[k])||0;if(pl.skip&&pl.skip[k])return;const ld=lessons[slotN++];if(!ld)return;const li=idx[ld];
       toks.forEach((tk,j)=>{if(!tk.t)return;let di=li+j;if(di>=sd.length)return;let date=sd[di];
         if(tk.t==='V'&&pl.eval.length){let q=di;while(q<sd.length&&!pl.eval.includes(wd(sd[q])))q++;if(q>=sd.length)return;date=sd[q]}
         out.push({date,t:tk.t,l:tk.l,P,k,n,pl,due:sd[di],code:P.codes[k]||''})})})});
@@ -1799,6 +1800,9 @@ function renderWeek(){_wk=null;
   const les=B.filter(b=>b.t==='L'&&b.date>=weekStart&&b.date<=end);
   $('#wsum').innerHTML='<b>Notions lancées cette semaine :</b> '+(les.length?les.sort((a,b)=>a.date<b.date?-1:1).map(b=>`${WD[wd(b.date)].slice(0,3)} ${esc(b.P.dom)} ${label(b)}`).map(x=>'<span style="margin-right:10px">'+esc(x).replace(/&amp;/g,'&')+'</span>').join(''):'aucune')
     +'<br><b>Évaluations :</b> '+(()=>{const e=B.filter(b=>b.t==='V'&&b.date>=weekStart&&b.date<=end);const g={};e.forEach(b=>{const k=b.date+'|'+(b.pl.support||b.P.dom);g[k]=(g[k]||0)+1});return Object.keys(g).sort().map(k=>`${WD[wd(k.split('|')[0])].slice(0,3)} ${esc(k.split('|')[1])} (${g[k]})`).join(' · ')||'aucune'})();
+  {const sk=[];pistes().forEach(P=>{const pl=plan(P.key);P.notions.forEach((n,k)=>{if(pl.skip&&pl.skip[k])sk.push(`<span style="margin-right:12px;white-space:nowrap">${esc(P.dom)} n°${k+1} ${esc(n)} <button class="mini noprint" data-adj="unskip|${encodeURIComponent(P.key)}|${k}" title="Remettre cette notion dans la progression">↺ rétablir</button></span>`)})});
+   let bx=document.getElementById('skipBox');if(!bx){bx=document.createElement('div');bx.id='skipBox';bx.className='card noprint';$('#wsum').insertAdjacentElement('afterend',bx)}
+   bx.style.display=sk.length?'':'none';bx.innerHTML=sk.length?'<b>⏩ Notions déjà faites (sorties de la progression) :</b> '+sk.join(''):''}
   $('#days').innerHTML=sd.length?sd.map(d=>{const bs=B.filter(b=>b.date===d);const g=t=>bs.filter(b=>b.t===t);
     const SM=C.srt||{};const sico=t=>SM[t]==='asc'?'↑':SM[t]==='desc'?'↓':'⇅';const stit=t=>SM[t]==='asc'?'Du plus ancien au plus récent (touche pour inverser)':SM[t]==='desc'?'Du plus récent au plus ancien (touche pour revenir à l\'ordre normal)':'Trier du plus ancien au plus récent';
     const sec=(t,cls,name,inner)=>inner?`<div class="sec"><div class="sh"><b class="t ${cls}">${name}</b><button class="srt noprint" data-srt="${t}" title="${stit(t)}">${sico(t)}</button><button class="fsb noprint" data-fs="${t}|${d}" title="Plein écran (avec les liens)">⛶</button></div>${inner}</div>`:'';
@@ -1809,6 +1813,8 @@ function renderWeek(){_wk=null;
     const sup={};V.forEach(b=>{const k=b.pl.support||'(support non défini)';(sup[k]=sup[k]||[]).push(b)});
     const Vhtml=Object.keys(sup).map(k=>`<div class="sup">📘 <b>${esc(k)}</b>${sup[k].map(b=>`<div class="it">${esc(b.l||'')} ${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('')}</div>`).join('');
     const it=(arr)=>arr.map(b=>`<div class="it">${esc(b.P.dom)} ${esc(label(b))}${tag(b)}</div>`).join('');
+    const adjB=b=>{const k=encodeURIComponent(b.P.key),h=(b.pl.hold&&b.pl.hold[b.k])||0;return ` <span class="noprint adj" style="white-space:nowrap"><button class="mini" data-adj="hold|${k}|${b.k}" title="Reporter cette notion (et les suivantes) d'une leçon">⏪ Reporter</button> <button class="mini" data-adj="skip|${k}|${b.k}" title="Déjà faite : les notions suivantes avancent d'une leçon">⏩ Déjà faite</button>${h?` <span class="small">⏳ reportée ×${h}</span> <button class="mini" data-adj="unhold|${k}|${b.k}" title="Annuler les reports">↺</button>`:''}</span>`};
+    const itL=(arr)=>arr.map(b=>`<div class="it">${esc(b.P.dom)} ${esc(label(b))}${tag(b)}${adjB(b)}</div>`).join('');
     const PE=PI?PI.B.filter(b=>b.date===d&&b.t==='E'&&pull.includes(b.P.dom)).sort((a,b)=>enN(a)-enN(b)):[];
     const PEhtml=PE.map(b=>`<div class="it ${enN(b)<=3?'en-strong':'en-weak'}"><span class="lab ${enN(b)<=3?'':'w'}">${esc(b.l||'E')}</span>${esc(b.P.dom)} · ${esc(b.n)}${tag(b)}</div>`).join('');
     const pullSec=PI?`<div class="sec"><b class="t tE">Entraînements repris de Français-Maths (${PE.length})</b>${PEhtml||'<div class="small">Coche les domaines à reprendre ci-dessus.</div>'}</div>`:'';
@@ -1818,7 +1824,7 @@ function renderWeek(){_wk=null;
     const spreadBox=ov.mode==='spread'?`<div class="sec" style="background:#fff8e1">🏃 Journée aménagée : les leçons, évaluations et missions passent au prochain jour ; les entraînements sont répartis sur les 3 jours suivants, en <select data-ovs="${d}"><option value="matin" ${ov.slot==='matin'?'selected':''}>matin</option><option value="apres" ${ov.slot==='apres'?'selected':''}>après-midi</option></select>. <input type="text" data-ovn="${d}" value="${esc(ov.note||'')}" placeholder="Motif (sport, sortie…)" style="width:100%;margin-top:4px"></div>`:'';
     return `<div class="day"><h4><span>${WD[wd(d)]} ${fr(d)}</span>${ctl}</h4>${spreadBox}
       ${pullSec}<div class="sum"><span class="small">${bs.length} brique${bs.length>1?'s':''}</span> · ${L.length?'🔵 '+L.map(b=>esc(b.P.dom)+' n°'+(b.k+1)).join(' · '):'— pas de nouvelle leçon'}</div>
-      ${sec('L','tL','Leçon',it(L))}${sec('M','tM','Modelage',it(M))}${sec('E','tE','Entraînement ('+E.length+')',Ehtml)}${sec('V','tV','Évaluation',Vhtml)}${sec('R','tR','Mission',it(R))}</div>`}).join(''):'<div class="card">Pas de jour de classe cette semaine (vacances ?).</div>'}
+      ${sec('L','tL','Leçon',itL(L))}${sec('M','tM','Modelage',it(M))}${sec('E','tE','Entraînement ('+E.length+')',Ehtml)}${sec('V','tV','Évaluation',Vhtml)}${sec('R','tR','Mission',it(R))}</div>`}).join(''):'<div class="card">Pas de jour de classe cette semaine (vacances ?).</div>'}
 const DPAL=['#4682B4','#BA55D3','#FFA500','#43A047','#DC143C','#00ACC1','#8D6E63','#F06292','#7CB342','#5C6BC0'];
 function domColor(key){const pl=plan(key);if(pl.color)return pl.color;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return DPAL[h%DPAL.length]}
 function inSet(X,fn){const sv=C;C=X;_wk=null;try{return fn()}finally{C=sv;_wk=null}}
@@ -1861,7 +1867,10 @@ window.pxFsAct=function(ds){if(!FS)return;
   else if(ds.fsd){const dd=nominalDays(),n=+ds.fsd,nx=n<0?dd.filter(x=>x<FS.d).pop():dd.find(x=>x>FS.d);if(nx)FS.d=nx}
   else if(ds.fsx!==undefined)FS=null;
   renderFS()};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs],[data-fss],[data-fsd],[data-fsx]');if(!b)return;
+document.addEventListener('click',e=>{const ab=e.target.closest&&e.target.closest('[data-adj]');if(ab){const[op,key,k]=ab.dataset.adj.split('|'),K=decodeURIComponent(key),i=+k,pl=plan(K);if(!pl.hold)pl.hold={};if(!pl.skip)pl.skip={};
+  if(op==='hold')pl.hold[i]=(pl.hold[i]||0)+1;else if(op==='unhold')delete pl.hold[i];else if(op==='skip')pl.skip[i]=true;else if(op==='unskip')delete pl.skip[i];
+  save();renderWeek();return}
+  const b=e.target.closest&&e.target.closest('[data-fs],[data-fss],[data-fsd],[data-fsx]');if(!b)return;
   if(b.dataset.fs){const[t,d]=b.dataset.fs.split('|');FS={t,d,sess:C.sess};renderFS();return}
   window.pxFsAct(b.dataset)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS){FS=null;renderFS()}});
@@ -3541,8 +3550,15 @@ function hwPxDay(dateStr){ try{ const w = pxPeek(); return (w && w.pxDay && w.px
 const hwDisc = b => pxEvalDisc(b.dom, b.prog);
 const hwPxName = b => pxCleanTitle(b.n, b.code);
 // Notions (sans doublon) de la semaine située « weeksBack » semaines avant celle de anyDate, du lundi au vendredi
+// « il y a N semaines » = N semaines DE CLASSE : seules les semaines de vacances (calendrier de l'onglet Classe) sont sautées ; une semaine sans nouvel apprentissage compte
+function hwWeekHasClass(monday){ return [0, 1, 3, 4].some(i => !calOffDay(addDays(monday, i))); }
+function hwSchoolMonday(anyDate, weeksBack){
+  let m = getMondayOfWeek(anyDate), n = weeksBack, guard = 0;
+  while (n > 0 && guard++ < 30){ m = addDays(m, -7); if (hwWeekHasClass(m)) n--; }
+  return m;
+}
 function hwPxWeek(anyDate, weeksBack, pred){
-  const monday = addDays(getMondayOfWeek(anyDate), -7 * weeksBack), out = [];
+  const monday = hwSchoolMonday(anyDate, weeksBack), out = [];
   for (let i = 0; i < 5; i++) hwPxDay(addDays(monday, i)).filter(pred).forEach(b => { const t = hwPxName(b); if (t && !out.includes(t)) out.push(t); });
   return out;
 }
@@ -8225,6 +8241,8 @@ function renderAppelJour(dateStr){
   document.getElementById('appelDayLabel').textContent = dayLabelFr(dateStr);
   const container = document.getElementById('appelJourContent');
   container.innerHTML = '';
+  const offLab = calOffDay(dateStr) ? calOffLabel(dateStr) : '';
+  if (offLab){ const n = document.createElement('div'); n.className = 'empty-note'; n.style.cssText = 'background:#F9D5DE;margin:0 0 8px;'; n.textContent = '🏖 ' + offLab + ' : jour non compté dans le bilan d\'absences.'; container.appendChild(n); }
 
   STUDENTS.forEach(name => {
     const rec = getAppelRecord(dateStr, name);
@@ -8375,12 +8393,15 @@ function switchAppelSubtab(sub){
 // Pour l'appel, le 1er septembre compte (accueil échelonné avec les parents, sans
 // apprentissages mais bien présent dans l'appel), contrairement au reste de l'app.
 const APPEL_START_DATE = '2026-09-01';
+// Jour sans classe d'après le calendrier : vacances (onglet Classe) ou jour férié
+function calOffDay(d){ try{ return !!(clVacOn(d, clSchoolYear(d)) || clFeries(+d.slice(0, 4))[d]); }catch(e){ return false; } }
+function calOffLabel(d){ try{ const v = clVacOn(d, clSchoolYear(d)), f = clFeries(+d.slice(0, 4))[d]; return f || (v && v.n) || ''; }catch(e){ return ''; } }
 function getAppelSchoolDaysUpTo(endDateStr){
   const days = [];
   let d = APPEL_START_DATE;
   let guard = 0;
   while (d <= endDateStr && guard < 400){
-    if (['lundi','mardi','jeudi','vendredi'].includes(weekdayNameFr(d))) days.push(d);
+    if (['lundi','mardi','jeudi','vendredi'].includes(weekdayNameFr(d)) && !calOffDay(d)) days.push(d);
     d = addDays(d, 1);
     guard++;
   }
@@ -8396,7 +8417,7 @@ function getSchoolDaysInMonth(yearMonth){ // yearMonth = "YYYY-MM"
     const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     if (dateStr < rentree) continue; // avant la rentrée, pas un jour de classe
     const wd = weekdayNameFr(dateStr);
-    if (['lundi','mardi','jeudi','vendredi'].includes(wd)) days.push(dateStr);
+    if (['lundi','mardi','jeudi','vendredi'].includes(wd) && !calOffDay(dateStr)) days.push(dateStr);
   }
   return days;
 }
