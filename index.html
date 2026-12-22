@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 18h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 18h50 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -4489,13 +4489,15 @@ function oralSonsFor(date){
   }
   return '';
 }
-function oralSoundList(){ return livretColumns('Lecture').filter(c => c.group === 'fichier').map(c => c.label); }
+function oralSoundList(){ return livretColumns('Lecture').filter(c => c.group === 'orale').map(c => c.label); }
 function oralFillSons(force){
   const dEl = document.getElementById('oralDate'), sel = document.getElementById('oralSon'); if (!dEl || !sel) return;
   const list = oralSoundList(), prev = sel.value;
   sel.innerHTML = list.map(x => `<option value="${escHtml(x)}">${escHtml(x)}</option>`).join('');
   const week = oralSonsFor(dEl.value).split(',').map(t => t.replace(/^\s*sons?\s*/i, '').replace(/[\[\]]/g, '').trim()).filter(Boolean);
-  const pick = (force || !prev || !list.includes(prev)) ? (list.find(x => week.includes(x)) || list[list.length - 1] || '') : prev;
+  const ov = x => x.split(',').map(t => t.trim()).filter(t => week.includes(t)).length;
+  const best = list.reduce((m, x) => ov(x) > ov(m || '') ? x : m, '');
+  const pick = (force || !prev || !list.includes(prev)) ? (best || list[list.length - 1] || '') : prev;
   sel.value = pick;
 }
 function renderOral(){
@@ -5069,8 +5071,16 @@ const LECTURE_SONS_APRES_LIGNE = 28;
 const LIVRET_MAX = 20;
 function livretColumns(subjectKey, legacy){
   const cols = livretColumnsBase(subjectKey, legacy);
-  if (subjectKey === 'Lecture' && !cols.some(c => c.group === 'orale'))
-    cols.filter(c => c.group === 'fichier').forEach(c => cols.push({ subjectKey, domaine: 'Lecture orale', label: c.label, tag: 'orale', titre: c.label + ' (orale)', mode: 'count', noPiste: true, group: 'orale' }));
+  if (subjectKey === 'Lecture' && !cols.some(c => c.group === 'orale')){
+    // Lecture orale : un groupe de sons = une colonne (comme dans la Progression : « a, i, o »), pas un son isolé
+    let labels = [];
+    try{ const w = pxPeek(); if (w && w.pxEvalNotions) w.pxEvalNotions().forEach(it => {
+      if (pxEvalDisc(it.dom, it.prog) !== 'Lecture') return;
+      const l = splitSounds(pxCleanTitle(it.n, it.code)).map(part => { const m = /\[([^\]]+)\]/.exec(part); return (m ? m[1] : part.replace(/^sons?\s+/i, '')).trim(); }).filter(Boolean).join(', ');
+      if (l && !labels.includes(l)) labels.push(l); }); }catch(e){}
+    if (!labels.length) labels = cols.filter(c => c.group === 'fichier').map(c => c.label);
+    labels.forEach(l => cols.push({ subjectKey, domaine: 'Lecture orale', label: l, tag: 'orale', titre: l + ' (orale)', mode: 'count', noPiste: true, group: 'orale' }));
+  }
   return cols;
 }
 function livretColumnsBase(subjectKey, legacy){
