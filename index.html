@@ -1578,7 +1578,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 05h00 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 05h30 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -3409,7 +3409,7 @@ function adjustToSchoolDay(dateStr, direction){
 
 // ---------- Devoirs ----------
 // Devoirs au format du porte-vues : tableau Matière | Durée | Contenu, un bloc par jour
-const HW_STORE_KEY = 'cahier_de_classe_devoirs_portevues_v2';
+const HW_STORE_KEY = 'cahier_de_classe_devoirs_portevues_v3';
 function loadHwStore(){ try{ return JSON.parse(localStorage.getItem(HW_STORE_KEY) || '{}') || {}; }catch(e){ return {}; } }
 function saveHwStore(o){ try{ localStorage.setItem(HW_STORE_KEY, JSON.stringify(o)); }catch(e){} }
 const HW_MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -3606,14 +3606,7 @@ function hwDefaultRows(due){
   // Le reste : leçons vues 3 jours de classe avant, dans la progression Français-Maths
   const L = hwClassDayBefore(due, 3);
   const lecons = hwPxGroups(L, ['Maths', 'EDL']);
-  if (lecons.length) lecons.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Je m'entraîne » (5 questions) : ${g.titles.join(', ')}` }));
-  else rows.push({ m: 'Maths', d: '1 minute', t: '' });
-  // EDL (vendredi) : relire la leçon d'EDL de la semaine précédente
-  if (wd === 'vendredi'){
-    const edl = hwPxWeek(due, 1, b => hwDisc(b) === 'EDL' && b.t === 'L');
-    rows.push({ m: 'EDL', d: '2 minutes', t: edl.length ? `Lire la leçon de la semaine précédente. Chapitre : ${edl.join(', ')}. Dans Test, cliquer sur Entraînement.` : '' });
-  }
-  if (wd === 'mardi' || wd === 'vendredi') rows.push({ m: 'Graphie', d: '3 minutes', t: hwPxWeek(due, 1, b => hwDisc(b) === 'Graphie' && b.t === 'L').join(', ') });
+  lecons.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Je m'entraîne » (5 questions) : ${g.titles.join(', ')}` }));
   // Facultatif : leçons de maths d'il y a 4 semaines
   const fac = hwPxDay(addDays(L, -28)).filter(b => b.t === 'L' && hwDisc(b) === 'Maths').map(hwPxName).filter((t, i, a) => t && a.indexOf(t) === i);
   rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Revoir le travail d\'il y a 4 semaines : ' + fac.join(', ') : '' });
@@ -9865,7 +9858,7 @@ function nlRenderCurrent(){
 }
 function nlSwitchSub(sub){
   nlSub = sub;
-  document.querySelectorAll('.nl-subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.lsub === sub));
+  document.querySelectorAll('[data-lsub]').forEach(b => b.classList.toggle('active', b.dataset.lsub === sub));
   document.getElementById('nlNotesView').style.display = sub === 'notes' ? '' : 'none';
   document.getElementById('nlTodoView').style.display = sub === 'todo' ? '' : 'none';
   document.getElementById('nlCoursesView').style.display = sub === 'courses' ? '' : 'none';
@@ -9887,7 +9880,7 @@ function initNotesListes(){
   clInit();
   document.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { devoirsSub = b.dataset.dsub; devoirsSubRefresh(); }));
   ttInit();
-  document.querySelectorAll('.nl-subtab-btn').forEach(b => b.addEventListener('click', () => nlSwitchSub(b.dataset.lsub)));
+  document.querySelectorAll('[data-lsub]').forEach(b => b.addEventListener('click', () => nlSwitchSub(b.dataset.lsub)));
   document.getElementById('nlEvGo').addEventListener('click', nlEventGo);
   document.getElementById('nlEvRemove').addEventListener('click', nlEventRemove);
   document.getElementById('nlEvClose').addEventListener('click', () => { document.getElementById('nlEventDlg').style.display = 'none'; });
