@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 10h20 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 15h00 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1745,7 +1745,7 @@ const PRESET_DOM=['Nombres','Calcul mental','Problèmes','Mesure','Géométrie',
 function defaultApps(){return[{name:'Calcul mental',lecon:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les',mod:'https://calcul-mental-xi.vercel.app/#m=eleve&c={c}&v=les&f=0',exo:'https://calcul-mental-xi.vercel.app/#m=eleve&v=les&f={ex}'},{name:'Nombres et calcul',lecon:'',exo:''},{name:'EDL',lecon:'',exo:''},{name:'Problèmes',lecon:'',exo:''},{name:'Encodage (lecture)',lecon:'',exo:''},{name:'Questionner le monde',lecon:'',exo:''},{name:'Art',lecon:'',exo:''}]}
 const APP_BY_DOM={'nombres':'Nombres et calcul','calcul mental':'Calcul mental','étude de la langue':'EDL','problèmes':'Problèmes','lecture':'Encodage (lecture)','questionner le monde':'Questionner le monde','art':'Art'};
 function migr(p){if(!p.rows){p.rows=(p.notions||'').split('\n').filter(l=>l.trim()).map(l=>{const i=l.indexOf('|');return i>=0?{d:l.slice(0,i).trim()||p.name,n:l.slice(i+1).trim()}:{d:p.name,n:l.trim()}})}
-  if(!p.domains)p.domains=[];p.rows.forEach(r=>{if(r.d&&!p.domains.includes(r.d))p.domains.push(r.d)});if(!p.domains.length)p.domains.push(p.name)}function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
+  if(!p.domains)p.domains=[];p.rows.forEach(r=>{if(r.d&&!p.domains.includes(r.d))p.domains.push(r.d)});if(!p.domains.length)p.domains.push(p.name)}function save(){PXC=null;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 let weekStart=null;
 function weekOfToday(){const t=todayISO(),w=wd(t);return w===0||w===6?addDays(mondayOf(t),7):mondayOf(t)}
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1830,11 +1830,11 @@ const DPAL=['#4682B4','#BA55D3','#FFA500','#43A047','#DC143C','#00ACC1','#8D6E63
 function domColor(key){const pl=plan(key);if(pl.color)return pl.color;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return DPAL[h%DPAL.length]}
 function inSet(X,fn){const sv=C;C=X;_wk=null;try{return fn()}finally{C=sv;_wk=null}}
 let PXC=null;
-function pxBuild(){const raw=localStorage.getItem(KEY)||'';if(PXC&&PXC.raw===raw)return PXC;
+function pxBuild(){const now=Date.now();if(PXC&&now-PXC.t<400)return PXC;const raw=localStorage.getItem(KEY)||'';if(PXC&&PXC.raw===raw){PXC.t=now;return PXC}
   const map={},info=[];
   [C,C.alt].forEach(X=>{if(!X)return;inSet(X,()=>{pistes().forEach(p=>info.push({sess:X.sess,prog:p.prog,dom:p.dom,col:domColor(p.key)}));
     bricks().forEach(b=>{(map[b.date]=map[b.date]||[]).push({sess:X.sess,t:b.t,l:b.l||'',prog:b.P.prog,dom:b.P.dom,n:b.n,k:b.k,url:brickUrl(b)||'',support:b.pl.support||'',from:b.from||'',code:b.code||'',col:domColor(b.P.key)})})})});
-  return PXC={raw,map,info}}
+  return PXC={raw,map,info,t:Date.now()}}
 document.addEventListener('change',e=>{if(e.target.id==='feedJ'){C.journal=e.target.checked;if(C.alt)C.alt.journal=e.target.checked;save()}});
 window.pxFeed=function(){return true};
 window.pxInfo=function(){return pxBuild().info};
@@ -3513,11 +3513,18 @@ function renderDevoirs(mondayStr){
 // ---------- Persistance locale des évaluations ----------
 const EVAL_STORAGE_KEY = 'cahier_de_classe_evals_v1';
 
+// Copie en mémoire des résultats : relue seulement après une écriture (saveEvalStore) — avant, chaque case du livret re-décodait tout le stockage
+let _evCache = null, _evByEl = null;
 function loadEvalStore(){
-  try{ return JSON.parse(localStorage.getItem(EVAL_STORAGE_KEY) || '[]'); }
-  catch(e){ return []; }
+  if (!_evCache){ try{ _evCache = JSON.parse(localStorage.getItem(EVAL_STORAGE_KEY) || '[]'); }catch(e){ _evCache = []; } _evByEl = null; }
+  return _evCache.slice();
+}
+function evRecsOf(eleve){   // enregistrements d'un élève (lecture seule)
+  if (!_evByEl){ loadEvalStore(); _evByEl = {}; _evCache.forEach(r => { (_evByEl[r.eleve] = _evByEl[r.eleve] || []).push(r); }); }
+  return _evByEl[eleve] || [];
 }
 function saveEvalStore(arr){
+  _evCache = null; _evByEl = null;
   try{ localStorage.setItem(EVAL_STORAGE_KEY, JSON.stringify(arr)); }
   catch(e){ /* stockage indisponible, tant pis */ }
 }
@@ -4220,18 +4227,18 @@ document.addEventListener('click', e => {
   if (e.target.id === 'evrUndoAll'){
     e.preventDefault(); const b = e.target;
     if (!b.dataset.arm){ b.dataset.arm = 1; b.textContent = '⚠️ Toucher encore pour tout défaire'; setTimeout(() => { delete b.dataset.arm; b.textContent = '↩ Tout défaire'; }, 4000); return; }
-    hubPut('evalalias', 'evalalias', 'Reprise des anciens résultats', {}); showToast('Reprise entièrement défaite ✓'); renderEvalReprise(); renderEvalDomaine(); return;
+    hubPutAlias('evalalias', 'evalalias', 'Reprise des anciens résultats', {}); showToast('Reprise entièrement défaite ✓'); renderEvalReprise(); renderEvalDomaine(); return;
   }
   if (e.target.id === 'evrApply'){
     const cols = window.__evrCols || [], rows = window.__evrRows || [], map = JSON.parse(JSON.stringify(evAliasMap())); let n = 0;
     document.querySelectorAll('[data-evrck]').forEach(ck => { if (!ck.checked) return; const i = +ck.dataset.evrck, sel = document.querySelector(`[data-evrsel="${i}"]`), ci = sel && sel.value !== '' ? +sel.value : -1; if (ci < 0 || !rows[i]) return;
       const key = cols[ci].subjectKey + '||' + cols[ci].titre; (map[key] = map[key] || []).push({ d: rows[i].d, t: rows[i].t }); n++; });
-    hubPut('evalalias', 'evalalias', 'Reprise des anciens résultats', map);
+    hubPutAlias('evalalias', 'evalalias', 'Reprise des anciens résultats', map);
     showToast(n + ' ancien(s) intitulé(s) repris ✓'); renderEvalReprise(); renderEvalDomaine();
   }
   const u = e.target.closest && e.target.closest('[data-evrundo]');
   if (u){ const [k, d, t] = u.dataset.evrundo.split('|||'), map = JSON.parse(JSON.stringify(evAliasMap())); map[k] = (map[k] || []).filter(a => !(a.d === d && a.t === t)); if (!map[k].length) delete map[k];
-    hubPut('evalalias', 'evalalias', 'Reprise des anciens résultats', map); renderEvalReprise(); renderEvalDomaine(); }
+    hubPutAlias('evalalias', 'evalalias', 'Reprise des anciens résultats', map); renderEvalReprise(); renderEvalDomaine(); }
 });
 function renderEvalDomaineSubjectPicker(){
   const sel = document.getElementById('evalDomaineSubject');
@@ -4942,9 +4949,14 @@ function buildRdvSection(student){
 
 // ---------- Total cumulé par compétence (comme l'ancien suivi : somme des dates) ----------
 // ---- Reprise des anciens résultats : une compétence de la Progression peut « absorber » d'anciens intitulés (sans rien effacer) ----
+let _evAl = null;
+function hubPutAlias(a, b, c, d){ hubPut(a, b, c, d); _evAl = null; }
 function evAliasMap(){
-  try{ const m = (HUB['evalalias'] && HUB['evalalias'].data) || {}, out = {};
+  try{ const h = HUB['evalalias'], m = (h && h.data) || {}, ts = h ? h.ts : 0;
+    if (_evAl && _evAl.m === m && _evAl.ts === ts) return _evAl.out;
+    const out = {};
     Object.keys(m).forEach(k => { const l = (m[k] || []).filter(a => !/orale/i.test(a.t)); if (l.length) out[k] = l; });
+    _evAl = { m, ts, out };
     return out;
   }catch(e){ return {}; }
 }
@@ -4961,7 +4973,7 @@ function evMatch(r, disc, titre){
   return !!(al && al.some(a => a.d === r.discipline && a.t === r.titre));
 }
 function evalTotalFor(discipline, titre, eleve){
-  return evSumFor(loadEvalStore().filter(r => r.eleve === eleve && evMatch(r, discipline, titre)), discipline, titre);
+  return evSumFor(evRecsOf(eleve).filter(r => evMatch(r, discipline, titre)), discipline, titre);
 }
 // Fixe le total cumulé : on ajuste la ligne d'aujourd'hui, puis (si besoin) les plus récentes avant.
 function setEvalTotal(discipline, domaine, titre, eleve, target){
@@ -7036,20 +7048,26 @@ async function syncEdtDayFromSheet(wd){
 }
 
 let edtLastPull = 0;
+const EDT_PULL_TS = 'cahier_de_classe_edt_pull_ts', EDT_PULL_EVERY = 5 * 60 * 1000;
 async function syncAllEdtFromSheet(force){
-  if (!force && Date.now() - edtLastPull < 20000) return;
-  edtLastPull = Date.now();
+  let last = edtLastPull; try{ last = Math.max(last, +localStorage.getItem(EDT_PULL_TS) || 0); }catch(e){}
+  if (!force && Date.now() - last < EDT_PULL_EVERY) return false;
+  edtLastPull = Date.now(); try{ localStorage.setItem(EDT_PULL_TS, String(edtLastPull)); }catch(e){}
+  const before = JSON.stringify(loadEdtOverride());
   await Promise.all(EDT_WEEKDAYS_FOR_SYNC.map(syncEdtDayFromSheet));
+  return JSON.stringify(loadEdtOverride()) !== before;
 }
 // Récupère l'emploi du temps à l'ouverture et à chaque retour sur l'appli, puis rafraîchit journal et EDT
 function edtRefreshAll(){
-  syncAllEdtFromSheet().then(() => {
+  edtDirtyGet().forEach(d => syncEdtDayToSheet(d));   // modifications locales pas encore envoyées : on les renvoie sans attendre
+  syncAllEdtFromSheet().then(changed => {
+    if (!changed) return;
     try{ if (document.getElementById('edt') && document.getElementById('edt').offsetParent) renderEdtAll(); }catch(e){}
     try{ const di = document.getElementById('journalDate'); if (di && di.value) renderJournal(di.value); }catch(e){}
   });
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') edtRefreshAll(); });
-window.addEventListener('online', () => { edtLastPull = 0; edtRefreshAll(); });
+window.addEventListener('online', () => { edtLastPull = 0; try{ localStorage.removeItem(EDT_PULL_TS); }catch(e){} edtRefreshAll(); });
 window.addEventListener('load', () => setTimeout(edtRefreshAll, 800));
 const EDT_WEEKDAYS_FOR_SYNC = ['lundi', 'mardi', 'jeudi', 'vendredi'];
 
