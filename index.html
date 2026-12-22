@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 18h05 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 18h30 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -5517,10 +5517,10 @@ function computeBilanClasse(endStr){
 }
 
 const BILAN_STATUS = [
-  { key: 'maitrise', label: 'Maîtrise collective', color: '#5B8A72' },
-  { key: 'progres', label: 'En progression', color: '#7B93B0' },
-  { key: 'surveiller', label: 'À surveiller', color: '#C99A5B' },
-  { key: 'recul', label: 'Recul insuffisant', color: '#A8AEB5' }
+  { key: 'maitrise', label: 'Acquis par la classe', color: '#5B8A72' },
+  { key: 'progres', label: 'Quelques validations', color: '#7B93B0' },
+  { key: 'surveiller', label: 'À retravailler', color: '#C99A5B' },
+  { key: 'recul', label: 'Encore tôt', color: '#A8AEB5' }
 ];
 
 let bilanDrill = null; // { group, domaine, status|null }
@@ -10063,8 +10063,20 @@ function renderSuiviHome(container){
     container.appendChild(back); renderBilanClasse(container); return;
   }
   { const list = computeBilanClasse(), kp = document.createElement('div'); kp.className = 'sv-kpi';
-    kp.innerHTML = list.length ? BILAN_STATUS.map(st => { const n = list.filter(c => c.status === st.key).length; return `<div style="--kc:${st.color}"><b>${n}</b><span>${st.label}</span></div>`; }).join('') : '<div class="cl-empty">Le bilan apparaîtra dès qu\'une évaluation aura eu lieu.</div>';
-    container.appendChild(kp); }
+    kp.innerHTML = list.length ? BILAN_STATUS.map(st => { const n = list.filter(c => c.status === st.key).length; return `<div role="button" tabindex="0" data-kpi="${st.key}" style="--kc:${st.color};cursor:pointer;"><b>${n}</b><span>${st.label}</span></div>`; }).join('') : '<div class="cl-empty">Le bilan apparaîtra dès qu\'une évaluation aura eu lieu.</div>';
+    container.appendChild(kp);
+    // Touche une case : liste des notions de cette catégorie (re-touche = ferme)
+    const pan = document.createElement('div'); pan.className = 'bilan-box'; pan.style.display = 'none'; container.appendChild(pan);
+    const showKpi = key => {
+      window.svKpiOpen = (window.svKpiOpen === key) ? '' : key;
+      kp.querySelectorAll('[data-kpi]').forEach(d => d.style.outline = d.dataset.kpi === window.svKpiOpen ? '2px solid ' + BILAN_STATUS.find(x => x.key === d.dataset.kpi).color : '');
+      if (!window.svKpiOpen){ pan.style.display = 'none'; return; }
+      const st = BILAN_STATUS.find(x => x.key === key), its = list.filter(c => c.status === key).sort((x, y) => x.discipline.localeCompare(y.discipline) || x.pct - y.pct);
+      pan.style.display = '';
+      pan.innerHTML = `<h3>${escHtml(st.label)} <small>${its.length}</small></h3>` + (its.length ? its.map(c => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.86rem;"><span><b>${escHtml(c.label)}</b> <small style="color:var(--ink-soft)">${escHtml(c.discipline)}</small></span><span style="white-space:nowrap;color:var(--ink-soft)">${c.mastered.length}/${STUDENTS.length} élèves · ${c.nDates} éval.</span></div>`).join('') : '<div class="empty-note">Aucune notion dans cette catégorie.</div>');
+    };
+    kp.querySelectorAll('[data-kpi]').forEach(d => { d.addEventListener('click', () => showKpi(d.dataset.kpi)); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); showKpi(d.dataset.kpi); } }); });
+    if (window.svKpiOpen){ const k = window.svKpiOpen; window.svKpiOpen = ''; showKpi(k); } }
   const det = document.createElement('details'); det.className = 'sv-ov'; det.open = suiviFoldOpen.has('ov-open');
   det.addEventListener('toggle', () => { if (det.open) suiviFoldOpen.add('ov-open'); else suiviFoldOpen.delete('ov-open'); });
   const sum = document.createElement('summary'); sum.innerHTML = '📊 Détail du bilan par matière <small>touche pour déplier</small>'; det.appendChild(sum);
