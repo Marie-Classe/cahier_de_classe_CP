@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 09h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 10h20 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2218,6 +2218,7 @@ load();refreshSess();renderWeek();
       </div>
       <details id="evalRepriseBox" style="margin:10px 0;font-size:0.85rem;">
         <summary style="cursor:pointer;font-weight:600;">🔁 Reprendre les anciens résultats dans les nouvelles compétences</summary>
+        <div class="small" style="margin:6px 0;color:var(--ink-soft)">Les anciens intitulés viennent d'une copie de l'ancienne feuille gardée sur cet appareil. <button type="button" id="evrReread" style="margin-left:4px">🔄 Relire l'ancienne feuille</button> <span id="evrRereadMsg"></span></div>
         <div id="evalRepriseBody" style="margin-top:8px;"></div>
       </details>
       <div id="evalDomaineContent" class="scroll-table-box" style="margin-top:10px;"></div>
@@ -4211,6 +4212,11 @@ function renderEvalReprise(){
 document.addEventListener('change', e => { const sel = e.target.closest && e.target.closest('[data-evrsel]'); if (sel){ const ck = document.querySelector(`[data-evrck="${sel.dataset.evrsel}"]`); if (ck) ck.checked = sel.value !== ''; } });
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'evalRepriseBox' && e.target.open) renderEvalReprise(); }, true);
 document.addEventListener('click', e => {
+  if (e.target.id === 'evrReread'){
+    const m = document.getElementById('evrRereadMsg'); if (m) m.textContent = '…';
+    refreshProgressionData(true).then(ok => { if (m) m.textContent = ok ? '✓ relue' : '✗ impossible (copie conservée)'; if (ok) { try{ rerenderAfterProgressionRefresh(); }catch(x){} } renderEvalReprise(); });
+    return;
+  }
   if (e.target.id === 'evrUndoAll'){
     e.preventDefault(); const b = e.target;
     if (!b.dataset.arm){ b.dataset.arm = 1; b.textContent = '⚠️ Toucher encore pour tout défaire'; setTimeout(() => { delete b.dataset.arm; b.textContent = '↩ Tout défaire'; }, 4000); return; }
@@ -8948,35 +8954,30 @@ function switchComportSubtab(sub){
 }
 
 // ---------- Init ----------
-// ---------- Lecture en direct des feuilles de progression (couleurs incluses) ----------
+// ---------- Anciennes feuilles de progression : copie figée (la Progression de l'appli est la seule source vivante) ----------
+// L'ancien classeur ne sert plus qu'à retrouver les anciens intitulés d'évaluations (reprise des résultats, anciennes colonnes du livret).
+// Il est lu UNE fois, puis gardé en copie sur l'appareil ; « 🔄 Relire l'ancienne feuille » (dans la reprise) force une nouvelle lecture.
 const PROGRESSION_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/progression';
+const LEGACY_SNAP_KEY = 'cahier_de_classe_legacy_subjects_v1';
 let progressionRefreshedOnce = false;
+(function(){ try{ const snap = JSON.parse(localStorage.getItem(LEGACY_SNAP_KEY) || 'null'); if (snap) Object.keys(snap).forEach(k => { SUBJECT_DATA[k] = snap[k]; }); }catch(e){} })();
 
-async function refreshProgressionData(){
+async function refreshProgressionData(force){
+  try{
+    if (!force && localStorage.getItem(LEGACY_SNAP_KEY)) return false;            // copie déjà figée : plus aucun appel réseau
+  }catch(e){}
   try{
     const resp = await fetch(PROGRESSION_API_URL);
-    if (!resp.ok){ showProgDiag(`Le serveur de progression répond une erreur (${resp.status}).`); return false; }
+    if (!resp.ok){ if (force) showProgDiag(`L'ancienne feuille ne répond plus (${resp.status}) : l'appli garde la copie qu'elle a déjà.`); return false; }
     const data = await resp.json();
     if (data.subjects){
-      // Diagnostic visible : l'appli dit elle-même quels onglets elle n'a pas pu lire
-      const wanted = ['Français-Maths', 'Culture chrétienne'];
-      const msgs = [];
-      if (!data.tabs){
-        msgs.push("Le fichier api/progression.js sur GitHub/Vercel n'est PAS à jour (il ne lit ni « Français-Maths » ni « Culture chrétienne »). Remplace-le par la dernière version puis attends le redéploiement.");
-      } else {
-        wanted.forEach(w => {
-          if (data.subjects[w]) return;
-          const bad = (data.tabs.illisibles || []).find(t => t.onglet && t.onglet.replace(/[^a-z]/gi, '').toLowerCase().startsWith(w.replace(/[^a-z]/gi, '').toLowerCase().slice(0, 8)));
-          if (bad) msgs.push(`Onglet « ${bad.onglet} » non lu : ${bad.raison}`);
-          else if ((data.tabs.introuvables || []).includes(w) || w === 'Français-Maths') msgs.push(`Onglet « ${w} » introuvable dans le classeur de progression. Onglets vus par l'appli : ${(data.tabs.noms || []).map(n => '« ' + n + ' »').join(', ') || '(aucun)'}.`);
-        });
-      }
-      showProgDiag(msgs.join(' · '));
       Object.keys(data.subjects).forEach(key => { SUBJECT_DATA[key] = data.subjects[key]; });
+      try{ localStorage.setItem(LEGACY_SNAP_KEY, JSON.stringify(data.subjects)); }catch(e){}
       progressionRefreshedOnce = true;
+      if (force) showProgDiag('');
       return true;
     }
-  }catch(e){ /* hors-ligne : on garde les données embarquées en secours */ }
+  }catch(e){ if (force) showProgDiag('Ancienne feuille injoignable : l\'appli garde la copie qu\'elle a déjà.'); }
   return false;
 }
 
