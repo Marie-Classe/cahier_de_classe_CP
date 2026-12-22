@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 18h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 19h05 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -10077,13 +10077,27 @@ function renderSuiviHome(container){
     container.appendChild(kp);
     // Touche une case : liste des notions de cette catégorie (re-touche = ferme)
     const pan = document.createElement('div'); pan.className = 'bilan-box'; pan.style.display = 'none'; container.appendChild(pan);
+    const SORTS = [['dom', 'Domaine (matière)'], ['alpha', 'Ordre alphabétique'], ['evals', 'Nb d\'évaluations'], ['val', 'Nb de validations'], ['nonval', 'Nb de non-validations']];
+    window.svKpiSort = window.svKpiSort || { k: 'dom', desc: false };
+    const drawKpi = () => {
+      const key = window.svKpiOpen, st = BILAN_STATUS.find(x => x.key === key), so = window.svKpiSort, N = STUDENTS.length;
+      const cmpA = (x, y) => (x.label || '').localeCompare(y.label || '', 'fr', { sensitivity: 'base', numeric: true });
+      const f = { dom: (x, y) => x.discipline.localeCompare(y.discipline, 'fr') || (x.domaine || '').localeCompare(y.domaine || '', 'fr') || cmpA(x, y), alpha: cmpA,
+        evals: (x, y) => x.nDates - y.nDates || cmpA(x, y), val: (x, y) => x.mastered.length - y.mastered.length || cmpA(x, y), nonval: (x, y) => (N - x.mastered.length) - (N - y.mastered.length) || cmpA(x, y) }[so.k];
+      const its = list.filter(c => c.status === key).sort((x, y) => so.desc ? f(y, x) : f(x, y));
+      pan.innerHTML = `<h3>${escHtml(st.label)} <small>${its.length}</small></h3>
+        <div style="display:flex;gap:6px;align-items:center;margin:4px 0 8px;flex-wrap:wrap;"><small style="color:var(--ink-soft)">Trier par</small>
+        <select data-kpi-sort style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;">${SORTS.map(([k, l]) => `<option value="${k}"${k === so.k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <button type="button" class="nl-chip" data-kpi-dir>${so.desc ? '↓ décroissant' : '↑ croissant'}</button></div>` +
+        (its.length ? its.map(c => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.86rem;"><span><b>${escHtml(c.label)}</b> <small style="color:var(--ink-soft)">${escHtml(c.discipline)}</small></span><span style="white-space:nowrap;color:var(--ink-soft)">${c.mastered.length}/${N} validé${c.mastered.length > 1 ? 's' : ''} · ${N - c.mastered.length} non · ${c.nDates} éval.</span></div>`).join('') : '<div class="empty-note">Aucune notion dans cette catégorie.</div>');
+      pan.querySelector('[data-kpi-sort]').addEventListener('change', e => { window.svKpiSort.k = e.target.value; window.svKpiSort.desc = (e.target.value !== 'dom' && e.target.value !== 'alpha'); drawKpi(); });
+      pan.querySelector('[data-kpi-dir]').addEventListener('click', () => { window.svKpiSort.desc = !window.svKpiSort.desc; drawKpi(); });
+    };
     const showKpi = key => {
       window.svKpiOpen = (window.svKpiOpen === key) ? '' : key;
       kp.querySelectorAll('[data-kpi]').forEach(d => d.style.outline = d.dataset.kpi === window.svKpiOpen ? '2px solid ' + BILAN_STATUS.find(x => x.key === d.dataset.kpi).color : '');
       if (!window.svKpiOpen){ pan.style.display = 'none'; return; }
-      const st = BILAN_STATUS.find(x => x.key === key), its = list.filter(c => c.status === key).sort((x, y) => x.discipline.localeCompare(y.discipline) || x.pct - y.pct);
-      pan.style.display = '';
-      pan.innerHTML = `<h3>${escHtml(st.label)} <small>${its.length}</small></h3>` + (its.length ? its.map(c => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.86rem;"><span><b>${escHtml(c.label)}</b> <small style="color:var(--ink-soft)">${escHtml(c.discipline)}</small></span><span style="white-space:nowrap;color:var(--ink-soft)">${c.mastered.length}/${STUDENTS.length} élèves · ${c.nDates} éval.</span></div>`).join('') : '<div class="empty-note">Aucune notion dans cette catégorie.</div>');
+      pan.style.display = ''; drawKpi();
     };
     kp.querySelectorAll('[data-kpi]').forEach(d => { d.addEventListener('click', () => showKpi(d.dataset.kpi)); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); showKpi(d.dataset.kpi); } }); });
     if (window.svKpiOpen){ const k = window.svKpiOpen; window.svKpiOpen = ''; showKpi(k); } }
