@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 16h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 17h35 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2180,10 +2180,10 @@ load();refreshSess();renderWeek();
     </div>
 
     <div id="evalOralMode" style="display:none;">
-      <div class="empty-note" style="margin:6px 0 10px;">Écris la page, puis touche un prénom : ✓ validé → ✗ à revoir → (retouche) efface. La date du jour s'inscrit toute seule.</div>
+      <div class="empty-note" style="margin:6px 0 10px;">Les sons étudiés cette semaine dans la progression sont déjà inscrits (modifiables), puis touche un prénom : ✓ validé → ✗ à revoir → (retouche) efface. La date du jour s'inscrit toute seule.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
         <input type="date" id="oralDate" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;">
-        <input type="text" id="oralPage" placeholder="Page (ex. p 32)" style="padding:10px 12px;border:2px solid var(--gold,#C9A94C);border-radius:10px;width:150px;font-size:1rem;">
+        <input type="text" id="oralPage" placeholder="Sons étudiés (ex. ou, on)" style="padding:10px 12px;border:2px solid var(--gold,#C9A94C);border-radius:10px;width:210px;font-size:1rem;">
       </div>
       <div id="oralGrid"></div>
       <div id="oralBilan"></div>
@@ -3515,8 +3515,9 @@ const EVAL_STORAGE_KEY = 'cahier_de_classe_evals_v1';
 
 // Copie en mémoire des résultats : relue seulement après une écriture (saveEvalStore) — avant, chaque case du livret re-décodait tout le stockage
 let _evCache = null, _evByEl = null;
+const EV_HIDDEN_RE = /^Lecture orale — Période \d$/;   // notes gardées dans le Google Sheet, masquées dans l'appli
 function loadEvalStore(){
-  if (!_evCache){ try{ _evCache = JSON.parse(localStorage.getItem(EVAL_STORAGE_KEY) || '[]'); }catch(e){ _evCache = []; } _evByEl = null; }
+  if (!_evCache){ try{ _evCache = JSON.parse(localStorage.getItem(EVAL_STORAGE_KEY) || '[]'); }catch(e){ _evCache = []; } _evCache = _evCache.filter(r => !EV_HIDDEN_RE.test(r.titre || '')); _evByEl = null; }
   return _evCache.slice();
 }
 function evRecsOf(eleve){   // enregistrements d'un élève (lecture seule)
@@ -3636,7 +3637,7 @@ async function syncEvalFromSheet(){            // renvoie true si quelque chose 
     rows.slice(1).forEach(r => {
       const [dateRaw, discipline, domaine, titre, eleve, score, essai, tsRaw] = r;
       const date = normalizeDateStr(dateRaw);
-      if (!date || !discipline || !titre || !eleve) return;
+      if (!date || !discipline || !titre || !eleve || EV_HIDDEN_RE.test(titre)) return;
       const rec = { date, discipline, domaine: domaine || '', titre, eleve, score: score || '0' };
       if (essai === 'essai') rec.tried = '1';
       const sTs = parseInt(tsRaw, 10) || 0; if (sTs) rec.ts = sTs;
@@ -4479,6 +4480,19 @@ function oralSave(rec){
   debouncedSheetSaveRow(`LectureOrale|${rec.date}|${rec.eleve}|${rec.son}`, 'Lecture orale',
     [rec.date, rec.eleve, rec.son, rec.page || '', rec.res === 'ok' ? 'Validé' : (rec.res === 'revoir' ? 'À revoir' : '')], [0, 1, 2]);
 }
+// Sons de lecture étudiés dans la semaine de la date (sinon la semaine précédente), d'après la Progression
+function oralSonsFor(date){
+  for (const back of [0, 1]){
+    const s = hwPxWeek(date, back, b => hwDisc(b) === 'Lecture' && b.t === 'L').reduce((a, t) => a.concat(splitSounds(t)), []).filter((t, i, a) => a.indexOf(t) === i);
+    if (s.length) return s.join(', ');
+  }
+  return '';
+}
+function oralFillSons(force){
+  const dEl = document.getElementById('oralDate'), pEl = document.getElementById('oralPage'); if (!dEl || !pEl) return;
+  const saved = loadOral().find(r => r.date === dEl.value && r.page);
+  if (saved) pEl.value = saved.page; else if (force || !pEl.value.trim() || pEl.dataset.auto === '1'){ pEl.value = oralSonsFor(dEl.value); pEl.dataset.auto = '1'; }
+}
 function renderOral(){
   const dEl = document.getElementById('oralDate');
   if (!dEl.value) dEl.value = fmtDate(new Date());
@@ -4531,7 +4545,7 @@ function switchEvalMode(mode){
     loadGpt().then(ok => { if (ok) renderMissions(); });
     renderMissions();
   }
-  if (mode === 'oral'){ document.getElementById('oralDate').value = fmtDate(new Date()); renderOral(); }
+  if (mode === 'oral'){ document.getElementById('oralDate').value = fmtDate(new Date()); oralFillSons(true); renderOral(); }
   if (mode === 'domaine'){
     renderEvalDomaineSubjectPicker();
     renderEvalDomaine();
@@ -5053,7 +5067,7 @@ function livretColumns(subjectKey, legacy){
     if (pc.length){
       const mode0 = LIVRET_DOTS_SUBJECTS.has(subjectKey) ? 'dots' : 'count';
       const cols = pc.map(c => Object.assign({ tag: '', mode: mode0 }, c));
-      if (subjectKey === 'Lecture') for (let p = 1; p <= 5; p++) cols.push({ subjectKey, domaine: 'Lecture orale', label: `Période ${p}`, tag: '', titre: `Lecture orale — Période ${p}`, mode: 'count', noPiste: true, group: 'orale' });
+      if (subjectKey === 'Lecture') for (let p = 1; p <= 0; p++) cols.push({ subjectKey, domaine: 'Lecture orale', label: `Période ${p}`, tag: '', titre: `Lecture orale — Période ${p}`, mode: 'count', noPiste: true, group: 'orale' });
       return cols;
     }
   }
@@ -5065,7 +5079,7 @@ function livretColumns(subjectKey, legacy){
   if (subjectKey === 'Lecture' && frMathsSounds().length > 0){
     // Lecture - fichier : uniquement la liste des sons de la progression Français-Maths
     const cols = frMathsSounds().map(x => ({ subjectKey, domaine: 'Lecture', label: x.sound, tag: '', titre: `${x.sound} (écrite)`, mode: 'count', group: 'fichier', srcSheet: 'Français-Maths', srcRow: x.row }));
-    for (let p = 1; p <= 5; p++){
+    for (let p = 1; p <= 0; p++){
       cols.push({ subjectKey, domaine: 'Lecture orale', label: `Période ${p}`, tag: '', titre: `Lecture orale — Période ${p}`, mode: 'count', noPiste: true, group: 'orale' });
     }
     return cols;
@@ -5076,7 +5090,7 @@ function livretColumns(subjectKey, legacy){
     const cols = [];
     // "Lecture - fichier" : d'abord les sons (sous la ligne 28), puis les autres lignes
     sons.concat(autres).forEach(r => cols.push(mk(r, { titre: `${clean(r.title)} (écrite)`, group: 'fichier' })));
-    for (let p = 1; p <= 5; p++){
+    for (let p = 1; p <= 0; p++){
       cols.push({ subjectKey, domaine: 'Lecture orale', label: `Période ${p}`, tag: '', titre: `Lecture orale — Période ${p}`, mode: 'count', noPiste: true, group: 'orale' });
     }
     return cols;
@@ -10562,8 +10576,8 @@ function planOnOpen(){
   document.getElementById('evalModeDomaine').addEventListener('click', () => switchEvalMode('domaine'));
   document.getElementById('evalModeOral').addEventListener('click', () => switchEvalMode('oral'));
   document.getElementById('evalModeMissions').addEventListener('click', () => switchEvalMode('missions'));
-  document.getElementById('oralDate').addEventListener('change', renderOral);
-  document.getElementById('oralPage').addEventListener('change', () => { const d = document.getElementById('oralDate').value, pg = document.getElementById('oralPage').value.trim(); loadOral().filter(r => r.date === d).forEach(r => oralSave(Object.assign({}, r, { page: pg }))); renderOral(); });
+  document.getElementById('oralDate').addEventListener('change', () => { oralFillSons(true); renderOral(); });
+  document.getElementById('oralPage').addEventListener('change', () => { document.getElementById('oralPage').dataset.auto = '0'; const d = document.getElementById('oralDate').value, pg = document.getElementById('oralPage').value.trim(); loadOral().filter(r => r.date === d).forEach(r => oralSave(Object.assign({}, r, { page: pg }))); renderOral(); });
   document.getElementById('copyAnalyse').addEventListener('click', exportAnalyseToSheet);
 
   document.getElementById('prevWeekHw').addEventListener('click', ()=>shiftHwWeek(-1));
