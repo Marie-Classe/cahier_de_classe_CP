@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-23 14h40 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-23 15h20 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -5241,6 +5241,28 @@ function parcoursToggle(eleve, n){
   if (o[n]) delete o[n]; else o[n] = fmtDate(new Date());
   hubPut('parcours', 'parcours', 'Parcours de lecteur', all);
 }
+// Fluence : mots lus en une minute, plusieurs mesures datées par élève (HUB 'fluence' → Google Sheet)
+function fluLoad(){ try{ const h = HUB['fluence']; if (h && h.data && typeof h.data === 'object') return h.data; }catch(e){} return {}; }
+function fluList(eleve){ return (fluLoad()[eleve] || []).slice().sort((a, b) => a.d.localeCompare(b.d)); }
+function fluSet(eleve, val){
+  const all = JSON.parse(JSON.stringify(fluLoad())), today = fmtDate(new Date()), l = all[eleve] = (all[eleve] || []).filter(x => x.d !== today);
+  const v = parseInt(val, 10); if (v > 0) l.push({ d: today, v });
+  if (!l.length) delete all[eleve];
+  hubPut('fluence', 'fluence', 'Fluence (mots par minute)', all);
+}
+const fluDM = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+function fluHistHtml(eleve){
+  const l = fluList(eleve).slice(-6).reverse();
+  return l.length ? l.map((x, i) => `<b>${x.v}</b> <small>(${fluDM(x.d)})</small>` + (i === 0 && l.length > 1 ? (l[0].v > l[1].v ? ' <span style="color:#2E7D32">▲</span>' : l[0].v < l[1].v ? ' <span style="color:#B71C1C">▼</span>' : ' =') : '')).join(' · ') : '<small style="color:var(--ink-soft)">aucune mesure</small>';
+}
+function fluInput(eleve, onSave){
+  const l = fluList(eleve), last = l[l.length - 1], inp = document.createElement('input');
+  inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.max = '300'; inp.placeholder = '–';
+  inp.style.cssText = 'width:76px;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;text-align:center;';
+  if (last && last.d === fmtDate(new Date())) inp.value = last.v;
+  inp.addEventListener('change', () => { fluSet(eleve, inp.value); if (onSave) onSave(); });
+  return inp;
+}
 function parcoursStyle(p, on){
   return on ? `background:${p.bg};color:${p.fg};border:2px solid ${p.bd || p.bg};font-weight:700;` : 'background:#fff;color:#9a9a9a;border:2px dashed #cfc8b8;';
 }
@@ -5249,7 +5271,7 @@ function parcoursSection(student, rerender){
   det.addEventListener('toggle', () => { if (det.open) livretOpen.add('__parcours'); else livretOpen.delete('__parcours'); });
   const done = parcoursDone(student), sum = document.createElement('summary');
   sum.style.cssText = 'cursor:pointer;font-family:Comfortaa,-apple-system,sans-serif;font-weight:600;padding:6px 0;';
-  sum.textContent = `🏅 Parcours de lecteur — ${done.length}/10` + (done.length ? ` · niveau ${Math.max(...done)}` : ''); det.appendChild(sum);
+  sum.textContent = `🏅 Parcours de lecteur — ${done.length}/10` + (done.length ? ` · niveau ${Math.max(...done)}` : '') + (fluList(student).length ? ` · ${fluList(student).slice(-1)[0].v} mots/min` : ''); det.appendChild(sum);
   const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:8px;';
   PARCOURS.forEach(p => {
     const on = done.includes(p.n), b = document.createElement('button'); b.type = 'button';
@@ -5258,7 +5280,12 @@ function parcoursSection(student, rerender){
     b.addEventListener('click', () => { parcoursToggle(student, p.n); rerender(); });
     grid.appendChild(b);
   });
-  det.appendChild(grid); return det;
+  det.appendChild(grid);
+  const fl = document.createElement('div'); fl.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 10px;font-size:.86rem;';
+  const hist = document.createElement('span'); hist.innerHTML = fluHistHtml(student);
+  const lab = document.createElement('b'); lab.textContent = '⏱ Fluence'; fl.appendChild(lab);
+  fl.appendChild(fluInput(student, () => { hist.innerHTML = fluHistHtml(student); })); fl.appendChild(hist);
+  det.appendChild(fl); return det;
 }
 function renderParcoursEval(){
   const box = document.getElementById('evalParcoursMode'); if (!box) return; box.innerHTML = '';
@@ -5267,7 +5294,7 @@ function renderParcoursEval(){
   const wrap = document.createElement('div'); wrap.className = 'scroll-table-box';
   const tb = document.createElement('table'); tb.className = 'missions-table';
   const th = document.createElement('thead'), hr = document.createElement('tr');
-  hr.innerHTML = '<th>Élève</th>' + PARCOURS.map(p => `<th title="${escHtml(p.t)}" style="background:${p.bg};color:${p.fg};min-width:46px;">${p.n}<div style="font-size:.55rem;font-weight:400;line-height:1.1;">${escHtml(p.t)}</div></th>`).join('') + '<th>Niveau</th>';
+  hr.innerHTML = '<th>Élève</th>' + PARCOURS.map(p => `<th title="${escHtml(p.t)}" style="background:${p.bg};color:${p.fg};min-width:46px;">${p.n}<div style="font-size:.55rem;font-weight:400;line-height:1.1;">${escHtml(p.t)}</div></th>`).join('') + '<th>Niveau</th><th>⏱ Fluence<div style="font-size:.55rem;font-weight:400;">mots/min</div></th>';
   th.appendChild(hr); tb.appendChild(th);
   const body = document.createElement('tbody');
   STUDENTS.forEach(n => {
@@ -5280,7 +5307,11 @@ function renderParcoursEval(){
       b.addEventListener('click', () => { parcoursToggle(n, p.n); paint(); refresh(); });
       paint(); td.appendChild(b); td.style.textAlign = 'center'; tr.appendChild(td);
     });
-    refresh(); tr.appendChild(lvl); body.appendChild(tr);
+    refresh(); tr.appendChild(lvl);
+    const tdf = document.createElement('td'), cap = document.createElement('div'); cap.style.cssText = 'font-size:.6rem;color:var(--ink-soft);text-align:center;';
+    const capUp = () => { const l = fluList(n), last = l[l.length - 1]; cap.textContent = last ? fluDM(last.d) + (l.length > 1 ? (last.v > l[l.length - 2].v ? ' ▲' : last.v < l[l.length - 2].v ? ' ▼' : ' =') : '') : ''; };
+    const inp = fluInput(n, capUp); const lastF = fluList(n).slice(-1)[0]; if (lastF && !inp.value) inp.value = lastF.v;
+    capUp(); tdf.appendChild(inp); tdf.appendChild(cap); tr.appendChild(tdf); body.appendChild(tr);
   });
   tb.appendChild(body); wrap.appendChild(tb); box.appendChild(wrap);
 }
