@@ -1579,7 +1579,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-22 19h05 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-23 14h40 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2176,6 +2176,7 @@ load();refreshSess();renderWeek();
       <button id="evalModeDate" class="eval-mode-btn eval-mode-active" style="flex:1;">Par date</button>
       <button id="evalModeDomaine" class="eval-mode-btn" style="flex:1;">Par domaine (livret)</button>
       <button id="evalModeOral" class="eval-mode-btn" style="flex:1;">🎤 Lecture orale</button>
+      <button id="evalModeParcours" class="eval-mode-btn" style="flex:1;">🏅 Parcours de lecteur</button>
       <button id="evalModeMissions" class="eval-mode-btn" style="flex:1;">🎯 Missions</button>
     </div>
 
@@ -2201,6 +2202,8 @@ load();refreshSess();renderWeek();
       <div class="actions">
       </div>
     </div>
+
+    <div id="evalParcoursMode" style="display:none;"></div>
 
     <div id="evalMissionsMode" style="display:none;">
     <details id="missionsSkillDetails" style="margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:white;">
@@ -4365,7 +4368,7 @@ function renderEvalDomaine(){
   // Graphie / Dictée : même saisie − / + que les autres rubriques (ou ronds, au choix)
   const isDotsSubj = LIVRET_DOTS_SUBJECTS.has(key);
   const dotsPref = (() => { try{ return localStorage.getItem('cahier_de_classe_evdom_dots') === '1'; }catch(e){ return false; } })();
-  if (isDotsSubj && !dotsPref) columns = columns.map(c => Object.assign({}, c, { mode: 'count' }));
+  if (isDotsSubj) columns = columns.map(c => Object.assign({}, c, { mode: dotsPref ? 'dots' : 'count' }));
   // Ordre personnalisé des colonnes (par rubrique + domaine)
   const ORD_KEY = 'cahier_de_classe_evdom_order_v1', ordId = key + '|' + domaine;
   let ords = evOrdLoad(ORD_KEY, 'evalorderdom');
@@ -4545,6 +4548,9 @@ function switchEvalMode(mode){
   document.getElementById('evalDomaineMode').style.display = mode === 'domaine' ? 'block' : 'none';
   document.getElementById('evalModeOral').classList.toggle('eval-mode-active', mode === 'oral');
   document.getElementById('evalOralMode').style.display = mode === 'oral' ? 'block' : 'none';
+  document.getElementById('evalModeParcours').classList.toggle('eval-mode-active', mode === 'parcours');
+  document.getElementById('evalParcoursMode').style.display = mode === 'parcours' ? 'block' : 'none';
+  if (mode === 'parcours') renderParcoursEval();
   document.getElementById('evalModeMissions').classList.toggle('eval-mode-active', mode === 'missions');
   document.getElementById('evalMissionsMode').style.display = mode === 'missions' ? 'block' : 'none';
   if (mode === 'missions'){
@@ -5087,7 +5093,7 @@ function livretColumnsBase(subjectKey, legacy){
   if (!legacy){
     const pc = pxLivretCols(subjectKey);
     if (pc.length){
-      const mode0 = LIVRET_DOTS_SUBJECTS.has(subjectKey) ? 'dots' : 'count';
+      const mode0 = 'count';
       const cols = pc.map(c => Object.assign({ tag: '', mode: mode0 }, c));
       if (subjectKey === 'Lecture') for (let p = 1; p <= 0; p++) cols.push({ subjectKey, domaine: 'Lecture orale', label: `Période ${p}`, tag: '', titre: `Lecture orale — Période ${p}`, mode: 'count', noPiste: true, group: 'orale' });
       return cols;
@@ -5096,7 +5102,7 @@ function livretColumnsBase(subjectKey, legacy){
   const sheet = SUBJECT_DATA[subjectKey];
   const rows = (sheet ? sheet.rows : []).filter(r => !isExcludedTitle(subjectKey, r.title));
   const clean = t => /^\d{4}-\d{2}-\d{2}/.test(t) ? t.replace(' 00:00:00', '') : t;
-  const mode = LIVRET_DOTS_SUBJECTS.has(subjectKey) ? 'dots' : 'count';
+  const mode = 'count';
   const mk = (r, over) => Object.assign({ subjectKey, domaine: r.domain || '', label: clean(r.title), tag: '', titre: clean(r.title), mode }, over || {});
   if (subjectKey === 'Lecture' && frMathsSounds().length > 0){
     // Lecture - fichier : uniquement la liste des sons de la progression Français-Maths
@@ -5211,6 +5217,73 @@ function buildLivretCell(col, student, rerender){
   }
   return cell;
 }
+
+// ---------- Parcours de lecteur : 10 niveaux validés élève par élève (stocké dans le HUB → Google Sheet) ----------
+const PARCOURS = [
+  { n: 1, t: 'Je lis', bg: '#FFFFFF', fg: '#333', bd: '#9a9a9a' },
+  { n: 2, t: 'Des syllabes', bg: '#FFE45C', fg: '#333' },
+  { n: 3, t: 'Des petits mots', bg: '#FF9800', fg: '#fff' },
+  { n: 4, t: 'Des mots en entier', bg: '#43A047', fg: '#fff' },
+  { n: 5, t: 'De petites phrases', bg: '#1E88E5', fg: '#fff' },
+  { n: 6, t: 'Un paragraphe', bg: '#8E24AA', fg: '#fff' },
+  { n: 7, t: 'Des liaisons en respectant la ponctuation', bg: '#795548', fg: '#fff' },
+  { n: 8, t: 'Un paragraphe avec liaisons', bg: '#E53935', fg: '#fff' },
+  { n: 9, t: 'Un texte avec rapidité et liaisons', bg: '#212121', fg: '#fff' },
+  { n: 10, t: 'Un texte avec rapidité et expression', bg: '#D4AF37', fg: '#222' }
+];
+function parcoursLoad(){
+  try{ const h = HUB['parcours']; if (h && h.data && typeof h.data === 'object') return h.data; }catch(e){}
+  return {};
+}
+function parcoursDone(eleve){ const o = parcoursLoad()[eleve] || {}; return PARCOURS.filter(p => o[p.n]).map(p => p.n); }
+function parcoursToggle(eleve, n){
+  const all = JSON.parse(JSON.stringify(parcoursLoad())); const o = all[eleve] = all[eleve] || {};
+  if (o[n]) delete o[n]; else o[n] = fmtDate(new Date());
+  hubPut('parcours', 'parcours', 'Parcours de lecteur', all);
+}
+function parcoursStyle(p, on){
+  return on ? `background:${p.bg};color:${p.fg};border:2px solid ${p.bd || p.bg};font-weight:700;` : 'background:#fff;color:#9a9a9a;border:2px dashed #cfc8b8;';
+}
+function parcoursSection(student, rerender){
+  const det = document.createElement('details'); det.open = livretOpen.has('__parcours');
+  det.addEventListener('toggle', () => { if (det.open) livretOpen.add('__parcours'); else livretOpen.delete('__parcours'); });
+  const done = parcoursDone(student), sum = document.createElement('summary');
+  sum.style.cssText = 'cursor:pointer;font-family:Comfortaa,-apple-system,sans-serif;font-weight:600;padding:6px 0;';
+  sum.textContent = `🏅 Parcours de lecteur — ${done.length}/10` + (done.length ? ` · niveau ${Math.max(...done)}` : ''); det.appendChild(sum);
+  const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:8px;';
+  PARCOURS.forEach(p => {
+    const on = done.includes(p.n), b = document.createElement('button'); b.type = 'button';
+    b.style.cssText = parcoursStyle(p, on) + 'border-radius:12px;padding:8px 6px;font-size:.78rem;cursor:pointer;text-align:center;';
+    b.innerHTML = `<div style="font-size:1rem;">${on ? '✓ ' : ''}${p.n}</div>${escHtml(p.t)}`;
+    b.addEventListener('click', () => { parcoursToggle(student, p.n); rerender(); });
+    grid.appendChild(b);
+  });
+  det.appendChild(grid); return det;
+}
+function renderParcoursEval(){
+  const box = document.getElementById('evalParcoursMode'); if (!box) return; box.innerHTML = '';
+  const note = document.createElement('div'); note.className = 'empty-note'; note.style.margin = '6px 0 10px';
+  note.textContent = 'Touche une case pour valider un niveau (elle se colore) ; retouche pour l\'enlever.'; box.appendChild(note);
+  const wrap = document.createElement('div'); wrap.className = 'scroll-table-box';
+  const tb = document.createElement('table'); tb.className = 'missions-table';
+  const th = document.createElement('thead'), hr = document.createElement('tr');
+  hr.innerHTML = '<th>Élève</th>' + PARCOURS.map(p => `<th title="${escHtml(p.t)}" style="background:${p.bg};color:${p.fg};min-width:46px;">${p.n}<div style="font-size:.55rem;font-weight:400;line-height:1.1;">${escHtml(p.t)}</div></th>`).join('') + '<th>Niveau</th>';
+  th.appendChild(hr); tb.appendChild(th);
+  const body = document.createElement('tbody');
+  STUDENTS.forEach(n => {
+    const tr = document.createElement('tr'), td0 = document.createElement('td'); td0.textContent = n; td0.style.fontWeight = '600'; tr.appendChild(td0);
+    const lvl = document.createElement('td'); lvl.style.textAlign = 'center';
+    const refresh = () => { const d = parcoursDone(n); lvl.textContent = d.length ? Math.max(...d) + ' · ' + d.length + '/10' : '–'; };
+    PARCOURS.forEach(p => {
+      const td = document.createElement('td'), b = document.createElement('button'); b.type = 'button';
+      const paint = () => { const on = parcoursDone(n).includes(p.n); b.style.cssText = parcoursStyle(p, on) + 'width:38px;height:34px;border-radius:8px;cursor:pointer;'; b.textContent = on ? '✓' : ''; };
+      b.addEventListener('click', () => { parcoursToggle(n, p.n); paint(); refresh(); });
+      paint(); td.appendChild(b); td.style.textAlign = 'center'; tr.appendChild(td);
+    });
+    refresh(); tr.appendChild(lvl); body.appendChild(tr);
+  });
+  tb.appendChild(body); wrap.appendChild(tb); box.appendChild(wrap);
+}
 function buildLivretSection(student, disciplineFilter, domaineFilter){
   const wrap = document.createElement('div');
   wrap.className = 'discipline-group';
@@ -5220,9 +5293,10 @@ function buildLivretSection(student, disciplineFilter, domaineFilter){
   const intro = document.createElement('div');
   intro.className = 'empty-note';
   intro.style.margin = '0 0 6px';
-  intro.textContent = `Graphie et Dictée : touche les ronds (5 = acquis ; retouche le dernier pour l'enlever). Autres rubriques : − / + jusqu'à 20 (rouge 1 · orange 2 · jaune 3 · vert clair 4 · vert 5 · vert foncé 6-8 · bleu clair 9-12 · bleu 13+).`;
+  intro.textContent = `− / + jusqu'à 20 pour toutes les rubriques (rouge 1 · orange 2 · jaune 3 · vert clair 4 · vert 5 = acquis · vert foncé 6-8 · bleu clair 9-12 · bleu 13+).`;
   wrap.appendChild(intro);
   const rerender = () => renderSuivi();
+  if (!disciplineFilter || disciplineFilter === 'Lecture') wrap.appendChild(parcoursSection(student, rerender));
   EVAL_SUBJECTS.forEach(subj => {
     if (subj === 'Problèmes') return; // les problèmes sont déjà dans Maths
     if (disciplineFilter && disciplineFilter !== subj) return;
@@ -5252,11 +5326,17 @@ function buildLivretSection(student, disciplineFilter, domaineFilter){
       } else {
         const byDom = {};
         sec.cols.forEach(c => { const d = c.domaine || '(sans domaine)'; (byDom[d] = byDom[d] || []).push(c); });
+        // Comme le calcul mental : toutes les cases dans une même grille ; un sous-titre seulement pour un domaine qui en contient plusieurs
+        let grid = null;
         Object.keys(byDom).forEach(d => {
-          const lab = document.createElement('div'); lab.className = 'livret-subttl'; lab.textContent = d; det.appendChild(lab);
-          const grid = document.createElement('div'); grid.className = 'livret-grid';
+          const merge = subj === 'Graphie' || subj === 'Dictée';
+          const many = !merge || (byDom[d].length > 1 && Object.keys(byDom).length > 1);
+          if (many || !grid){
+            if (many){ const lab = document.createElement('div'); lab.className = 'livret-subttl'; lab.textContent = d; det.appendChild(lab); }
+            grid = document.createElement('div'); grid.className = 'livret-grid'; det.appendChild(grid);
+          }
           byDom[d].forEach(c => grid.appendChild(buildLivretCell(c, student, rerender)));
-          det.appendChild(grid);
+          if (many) grid = null;
         });
       }
       wrap.appendChild(det);
@@ -10624,6 +10704,7 @@ function planOnOpen(){
   document.getElementById('evalModeDomaine').addEventListener('click', () => switchEvalMode('domaine'));
   document.getElementById('evalModeOral').addEventListener('click', () => switchEvalMode('oral'));
   document.getElementById('evalModeMissions').addEventListener('click', () => switchEvalMode('missions'));
+  document.getElementById('evalModeParcours').addEventListener('click', () => switchEvalMode('parcours'));
   document.getElementById('oralDate').addEventListener('change', () => { oralFillSons(true); renderOral(); });
   document.getElementById('oralSon').addEventListener('change', renderOral);
   document.getElementById('copyAnalyse').addEventListener('click', exportAnalyseToSheet);
