@@ -1605,7 +1605,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-24 16h10 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-24 18h30 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2570,10 +2570,22 @@ function pxEvalCols(item){
   const parts = disc === 'Graphie' ? splitSounds(name) : [name];
   return parts.map(t => ({ subjectKey: disc, domaine: dom, label: t, titre: t, code: item.code || '' }));
 }
+// Lecture : leçon donnée la semaine N → évaluée à l'oral chaque jour de la semaine N+1 ; à l'écrit par la dictée du même groupe de sons
+function pxSoundTokens(txt){ return String(txt || '').toLowerCase().replace(/[\[\]]/g, ' ').split(/[^\p{L}]+/u).filter(t => t && !/^(son|sons|dictee|dictée|de|des|du|mots?|syllabes?|phrases?)$/.test(t)); }
+function pxReadingEvalsForDate(dateStr){
+  let titles = []; try{ titles = hwPxWeek(dateStr, 1, b => hwDisc(b) === 'Lecture' && b.t === 'L'); }catch(e){}
+  const T = new Set(); titles.forEach(t => pxSoundTokens(t).forEach(x => T.add(x)));
+  if (!T.size) return [];
+  const need = Math.min(2, T.size), hit = txt => pxSoundTokens(txt).filter(x => T.has(x)).length >= need;
+  const out = [];
+  livretColumns('Lecture').filter(c => c.group === 'orale' && hit(c.label)).forEach(c => out.push(c));
+  livretColumns('Dictée').filter(c => hit(c.domaine && !/^dict[ée]e$/i.test(c.domaine) ? c.domaine : c.label)).forEach(c => out.push(c));
+  return out;
+}
 function pxEvalsForDate(dateStr){
   const w = pxPeek(); if (!w || !w.pxDay) return [];
   const out = [];
-  w.pxDay(dateStr).filter(b => b.t === 'V').forEach(b => pxEvalCols({ dom: b.dom, prog: b.prog, n: b.n, code: b.code }).forEach(c => out.push(c)));
+  w.pxDay(dateStr).filter(b => b.t === 'V').forEach(b => pxEvalCols({ dom: b.dom, prog: b.prog, n: b.n, code: b.code }).filter(c => c.group !== 'fichier').forEach(c => out.push(c)));
   return out;
 }
 function pxLivretCols(subjectKey){
@@ -3543,7 +3555,7 @@ const EVAL_STORAGE_KEY = 'cahier_de_classe_evals_v1';
 
 // Copie en mémoire des résultats : relue seulement après une écriture (saveEvalStore) — avant, chaque case du livret re-décodait tout le stockage
 let _evCache = null, _evByEl = null;
-const EV_HIDDEN_RE = /^Lecture orale — Période \d$/;   // notes gardées dans le Google Sheet, masquées dans l'appli
+const EV_HIDDEN_RE = /^(Lecture orale — Période \d|.+ \(écrite\))$/;   // notes gardées dans le Google Sheet, masquées dans l'appli
 function loadEvalStore(){
   if (!_evCache){ try{ _evCache = JSON.parse(localStorage.getItem(EVAL_STORAGE_KEY) || '[]'); }catch(e){ _evCache = []; } _evCache = _evCache.filter(r => !EV_HIDDEN_RE.test(r.titre || '')); _evByEl = null; }
   return _evCache.slice();
@@ -4022,6 +4034,7 @@ function renderEvaluations(dateStr){
   const pushCol = col => { const k = col.subjectKey + '||' + col.titre; if (!seenCols.has(k)){ seenCols.add(k); columns.push(col); } };
   // Source unique : la Progression de l'appli (évaluations prévues ce jour-là)
   pxEvalsForDate(dateStr).forEach(pushCol);
+  try{ pxReadingEvalsForDate(dateStr).forEach(pushCol); }catch(e){}   // lecture orale + dictée de la semaine suivant la leçon
 
   // Ordre personnalisé des colonnes (par jour) : touche un titre → la colonne passe en premier ; ◀ ▶ pour la déplacer
   const colKey = c => c.subjectKey + '||' + c.titre;
@@ -4510,9 +4523,9 @@ function oralSave(rec){
   debouncedSheetSaveRow(`LectureOrale|${rec.date}|${rec.eleve}|${rec.son}`, 'Lecture orale',
     [rec.date, rec.eleve, rec.son, rec.page || '', rec.res === 'ok' ? 'Validé' : (rec.res === 'revoir' ? 'À revoir' : '')], [0, 1, 2]);
 }
-// Sons de lecture étudiés dans la semaine de la date (sinon la semaine précédente), d'après la Progression
+// Sons de lecture de la semaine précédente (sinon de la semaine en cours), d'après la Progression
 function oralSonsFor(date){
-  for (const back of [0, 1]){
+  for (const back of [1, 0]){   // on évalue la lecture de la semaine précédente
     const s = hwPxWeek(date, back, b => hwDisc(b) === 'Lecture' && b.t === 'L').reduce((a, t) => a.concat(splitSounds(t)), []).filter((t, i, a) => a.indexOf(t) === i);
     if (s.length) return s.join(', ');
   }
@@ -5113,6 +5126,7 @@ function livretColumns(subjectKey, legacy){
     if (!labels.length) labels = cols.filter(c => c.group === 'fichier').map(c => c.label);
     labels.forEach(l => cols.push({ subjectKey, domaine: 'Lecture orale', label: l, tag: 'orale', titre: l + ' (orale)', mode: 'count', noPiste: true, group: 'orale' }));
   }
+  if (subjectKey === 'Lecture') return cols.filter(c => c.group !== 'fichier');   // plus d'évaluation écrite de la lecture : c'est la dictée
   return cols;
 }
 function livretColumnsBase(subjectKey, legacy){
@@ -6248,7 +6262,8 @@ function sendLivretToSheet(names){
   names.forEach(name => livretRowsFor(name, base, label).forEach(r => debouncedSheetSaveRow(`Livret|${label}|${r[1]}|${r[3]}|${r[4]}`, 'Livret scolaire', r, [0, 1, 3, 4], 1500)));
 }
 let livretStudent = null;
-function renderLivretScolaire(container){
+function renderLivretScolaire(container, forStudent){
+  if (forStudent && STUDENTS.includes(forStudent)) livretStudent = forStudent;
   if (!livretStudent || !STUDENTS.includes(livretStudent)) livretStudent = STUDENTS[0];
   const base = computeLivretBase();
   const name = livretStudent;
@@ -6258,12 +6273,11 @@ function renderLivretScolaire(container){
   const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-family:Comfortaa,-apple-system,sans-serif;font-size:0.85rem;';
   const mkBtn = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:1px solid var(--ink);background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;'; b.addEventListener('click', fn); return b; };
   const go = d => { const i = STUDENTS.indexOf(name); livretStudent = STUDENTS[(i + d + STUDENTS.length) % STUDENTS.length]; renderSuivi(); };
-  bar.appendChild(mkBtn('←', () => go(-1)));
+  if (!forStudent) bar.appendChild(mkBtn('←', () => go(-1)));
   const sel = document.createElement('select'); sel.className = 'suivi-select'; sel.style.minWidth = '150px';
   STUDENTS.forEach(n => { const op = document.createElement('option'); op.value = n; op.textContent = n; if (n === name) op.selected = true; sel.appendChild(op); });
   sel.addEventListener('change', () => { livretStudent = sel.value; renderSuivi(); });
-  bar.appendChild(sel);
-  bar.appendChild(mkBtn('→', () => go(1)));
+  if (!forStudent){ bar.appendChild(sel); bar.appendChild(mkBtn('→', () => go(1))); }
   bar.appendChild(mkBtn('📋 Copier le tableau', () => { const { html, text } = livretBuildHtml(name, base); copyRichHtml(html, text, 'Tableau copié — colle-le dans ton document ou le LSU.'); }));
   bar.appendChild(mkBtn('↺ Recalculer', () => { st.levels = {}; st.comments = {}; o.elements = {}; saveLivret(o); renderSuivi(); }));
   const per = document.createElement('label'); per.style.cssText = 'display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--ink-soft);flex-wrap:wrap;';
@@ -6461,7 +6475,11 @@ function renderSuivi(){
     const rdvH3 = rdvBlock.querySelector('h3'); if (rdvH3) rdvH3.remove();
     const rdvCount = loadRdvStore().filter(r => r.eleve === student).length;
     { const nA = loadAppreciations().filter(a => a.eleve === student && !a.deleted).length;
-      F.apprec = (makeSuiviFold('apprec', '📘 Livret scolaire', nA ? `${nA} appréciation${nA > 1 ? 's' : ''}` : 'aucune appréciation', buildAppreciationPanel(student))); }
+      const body = document.createElement('div'), lsHost = document.createElement('div'), aprTitle = document.createElement('div');
+      aprTitle.className = 'cdp-t'; aprTitle.textContent = '📝 Appréciations'; body.appendChild(lsHost); body.appendChild(aprTitle); body.appendChild(buildAppreciationPanel(student));
+      F.apprec = makeSuiviFold('apprec', '📘 Livret scolaire', `tableau + ${nA ? nA + ' appréciation' + (nA > 1 ? 's' : '') : 'appréciations'}`, body);
+      const fill = () => { if (lsHost.dataset.ok) return; lsHost.dataset.ok = '1'; try{ renderLivretScolaire(lsHost, student); }catch(e){ lsHost.textContent = 'Livret indisponible : ' + e.message; } };
+      if (F.apprec.open) fill(); else F.apprec.addEventListener('toggle', () => { if (F.apprec.open) fill(); }); }
     F.rdv = (makeSuiviFold('rdv', '📅 Rendez-vous parents', rdvCount ? `${rdvCount} rendez-vous` : 'aucun', rdvBlock));
 
     // ---- Missions (lecture seule ici ; modifiable dans l'onglet Missions) ----
