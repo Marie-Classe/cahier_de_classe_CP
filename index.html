@@ -468,6 +468,30 @@
   .suivi-fold > .fold-body{ padding:0 14px 12px; }
   .livret-cell{ width:78px; min-height:54px; border:1px solid var(--ink-soft); border-radius:8px; background:white; padding:4px 3px 5px; text-align:center; font-family:Comfortaa,-apple-system,sans-serif; font-size:0.66rem; line-height:1.15; display:flex; flex-direction:column; justify-content:space-between; gap:4px; }
   .livret-cell.ok{ background:#FFE3B0; border-color:var(--evaluation); }
+  .livret-cell0{ background:#f4f2ee !important; border-color:#e3dfd6 !important; color:#aaa; opacity:.75; }
+  .lvm-bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .lvm-bar select{ padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:.85rem; }
+  .lvm-box{ overflow:auto; max-height:75vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  table.lvm{ border-collapse:separate; border-spacing:0; font-size:.68rem; }
+  table.lvm th, table.lvm td{ border-bottom:1px solid #eee7d8; border-right:1px solid #f1ebdd; }
+  table.lvm thead th{ position:sticky; top:0; background:#fbf8f1; z-index:2; }
+  table.lvm th.lvm-s{ height:82px; width:26px; min-width:26px; padding:2px 0; cursor:pointer; }
+  table.lvm th.lvm-s span{ writing-mode:vertical-rl; transform:rotate(180deg); display:inline-block; font-weight:600; font-size:.66rem; }
+  table.lvm .lvm-l{ position:sticky; left:0; background:#fff; z-index:1; min-width:120px; max-width:150px; padding:3px 6px; text-align:left; font-size:.7rem; }
+  table.lvm thead th.lvm-l{ z-index:3; background:#fbf8f1; }
+  table.lvm td.lvm-l[data-t]{ cursor:pointer; }
+  table.lvm td.lvm-c{ width:26px; height:24px; text-align:center; font-weight:700; background:#faf8f3; border:1px solid #fff; }
+  table.lvm .lvm-dom{ background:#efe7d6; font-weight:700; padding:3px 8px; font-size:.7rem; position:sticky; left:0; }
+  table.lvm .lvm-n{ padding:0 6px; color:var(--ink-soft); white-space:nowrap; }
+  table.lvm .lvm-foot td{ font-weight:700; background:#fbf8f1; position:sticky; bottom:0; }
+  .cdp-t{ font-weight:700; font-size:.84rem; margin:10px 0 4px; }
+  .cdp-t small{ font-weight:400; color:var(--ink-soft); }
+  .cdp-box{ background:#faf6ec; border-radius:8px; padding:8px 10px; font-size:.85rem; }
+  .cdp-none{ color:var(--ink-soft); }
+  .cdp-row{ display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-top:1px solid var(--line); font-size:.84rem; }
+  .cdp-seuil{ font-weight:400; font-size:.8rem; margin-left:6px; }
+  .cdp-seuil input{ width:48px; padding:3px 5px; border:1px solid var(--line); border-radius:6px; text-align:center; }
+  .cdp textarea{ width:100%; min-height:70px; border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; }
   .livret-cell .t{ word-break:break-word; }
   .livret-dots{ display:flex; justify-content:center; gap:3px; }
   .livret-dot{ width:15px; height:15px; border-radius:50%; border:1.5px solid var(--ink-soft); background:white; padding:0; cursor:pointer; }
@@ -1400,7 +1424,9 @@
   .nl-title{ font-weight:700; font-size:1rem; }
   .nl-body{ font-size:0.9rem; line-height:1.4; min-height:60px; }
   .nl-foot{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-  .nl-dots{ display:flex; gap:4px; } .nl-dots i{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.25); cursor:pointer; display:inline-block; }
+  .nl-dots{ display:flex; gap:4px; flex-wrap:wrap; }
+  .nl-tjet{ background:#FFE3E3; border-color:#E0A0A0; color:#8E1B1B; white-space:nowrap; }
+  .nl-tmove{ width:100%; margin-top:6px; padding:5px 6px; border:1px solid rgba(0,0,0,.15); border-radius:8px; background:rgba(255,255,255,.7); font:inherit; font-size:.78rem; } .nl-dots i{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.25); cursor:pointer; display:inline-block; }
   .nl-card .nl-cat{ width:90px; font-size:0.75rem; border-bottom:1px dashed rgba(0,0,0,.25); }
   .nl-ib{ border:1px solid var(--line); background:rgba(255,255,255,.7); border-radius:8px; padding:3px 7px; font-size:0.78rem; cursor:pointer; }
   .nl-ib:disabled{ opacity:.35; } .nl-ib-on{ background:#DDF3E4; border-color:#7CB98D; }
@@ -1579,7 +1605,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-23 15h20 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-24 16h10 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -5185,6 +5211,11 @@ function buildLivretCountCell(col, student, rerender){
   return cell;
 }
 function buildLivretCell(col, student, rerender){
+  const cell = buildLivretCell0(col, student, rerender);
+  if (!evalTotalFor(col.subjectKey, col.titre, student)) cell.classList.add('livret-cell0');
+  return cell;
+}
+function buildLivretCell0(col, student, rerender){
   if (col.mode === 'count') return buildLivretCountCell(col, student, rerender);
   const total = evalTotalFor(col.subjectKey, col.titre, student);
   const cell = document.createElement('div');
@@ -5326,6 +5357,12 @@ function buildLivretSection(student, disciplineFilter, domaineFilter){
   intro.style.margin = '0 0 6px';
   intro.textContent = `− / + jusqu'à 20 pour toutes les rubriques (rouge 1 · orange 2 · jaune 3 · vert clair 4 · vert 5 = acquis · vert foncé 6-8 · bleu clair 9-12 · bleu 13+).`;
   wrap.appendChild(intro);
+  const sortOn = (() => { try{ return localStorage.getItem('cahier_de_classe_livret_sort') !== '0'; }catch(e){ return true; } })();
+  { const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'nl-chip'; tg.style.margin = '0 0 8px';
+    tg.textContent = sortOn ? '↕ Tri : les plus réussies d\'abord (touche pour l\'ordre de la progression)' : '↕ Tri : ordre de la progression (touche pour trier par réussite)';
+    tg.addEventListener('click', () => { try{ localStorage.setItem('cahier_de_classe_livret_sort', sortOn ? '0' : '1'); }catch(e){} renderSuivi(); }); wrap.appendChild(tg); }
+  const tot = c => evalTotalFor(c.subjectKey, c.titre, student);
+  const byScore = arr => sortOn ? arr.map((c, i) => ({ c, i, t: tot(c) })).sort((x, y) => (y.t - x.t) || (x.i - y.i)).map(o => o.c) : arr;
   const rerender = () => renderSuivi();
   if (!disciplineFilter || disciplineFilter === 'Lecture') wrap.appendChild(parcoursSection(student, rerender));
   EVAL_SUBJECTS.forEach(subj => {
@@ -5352,7 +5389,7 @@ function buildLivretSection(student, disciplineFilter, domaineFilter){
       det.appendChild(sum);
       if (sec.flat){
         const grid = document.createElement('div'); grid.className = 'livret-grid';
-        sec.cols.forEach(c => grid.appendChild(buildLivretCell(c, student, rerender)));
+        byScore(sec.cols).forEach(c => grid.appendChild(buildLivretCell(c, student, rerender)));
         det.appendChild(grid);
       } else {
         const byDom = {};
@@ -5366,7 +5403,7 @@ function buildLivretSection(student, disciplineFilter, domaineFilter){
             if (many){ const lab = document.createElement('div'); lab.className = 'livret-subttl'; lab.textContent = d; det.appendChild(lab); }
             grid = document.createElement('div'); grid.className = 'livret-grid'; det.appendChild(grid);
           }
-          byDom[d].forEach(c => grid.appendChild(buildLivretCell(c, student, rerender)));
+          byScore(byDom[d]).forEach(c => grid.appendChild(buildLivretCell(c, student, rerender)));
           if (many) grid = null;
         });
       }
@@ -6419,14 +6456,13 @@ function renderSuivi(){
 
   if (showExtras){
     container.appendChild(buildProfilCard(student));
+    const F = {};
     const rdvBlock = buildRdvSection(student);
     const rdvH3 = rdvBlock.querySelector('h3'); if (rdvH3) rdvH3.remove();
     const rdvCount = loadRdvStore().filter(r => r.eleve === student).length;
-    { const acq = buildStudentAcquis(student);
-      container.appendChild(makeSuiviFold('acquis', '🎯 Acquis par sous-domaine', acq.total ? `${acq.mastered}/${acq.total} maîtrisées` : 'aucune évaluation', acq.el)); }
     { const nA = loadAppreciations().filter(a => a.eleve === student && !a.deleted).length;
-      container.appendChild(makeSuiviFold('apprec', '📝 Appréciations', nA ? `${nA} enregistrée${nA > 1 ? 's' : ''}` : 'aucune', buildAppreciationPanel(student))); }
-    container.appendChild(makeSuiviFold('rdv', '📅 Rendez-vous parents', rdvCount ? `${rdvCount} rendez-vous` : 'aucun', rdvBlock));
+      F.apprec = (makeSuiviFold('apprec', '📘 Livret scolaire', nA ? `${nA} appréciation${nA > 1 ? 's' : ''}` : 'aucune appréciation', buildAppreciationPanel(student))); }
+    F.rdv = (makeSuiviFold('rdv', '📅 Rendez-vous parents', rdvCount ? `${rdvCount} rendez-vous` : 'aucun', rdvBlock));
 
     // ---- Missions (lecture seule ici ; modifiable dans l'onglet Missions) ----
     const missionsForStudent = MISSIONS_SKILLS.map(s => Object.assign({ cat: s.cat, label: s.label }, getMissionRecord(student, s.label)));
@@ -6442,7 +6478,7 @@ function renderSuivi(){
       innerM.appendChild(line);
     });
     if (detailM.length === 0){ const e = document.createElement('div'); e.className = 'empty-note'; e.textContent = 'Aucune validation pour le moment.'; innerM.appendChild(e); }
-    container.appendChild(makeSuiviFold('missions', 'Missions', `⭐ ${acquisCount} compétence${acquisCount>1?'s':''} acquise${acquisCount>1?'s':''} sur ${MISSIONS_SKILLS.length}`, innerM));
+    F.missions = (makeSuiviFold('missions', 'Missions', `⭐ ${acquisCount} compétence${acquisCount>1?'s':''} acquise${acquisCount>1?'s':''} sur ${MISSIONS_SKILLS.length}`, innerM));
 
     // ---- Comportement (lecture seule ici ; modifiable dans l'onglet Comportement) ----
     if (comportStore.length > 0){
@@ -6461,7 +6497,7 @@ function renderSuivi(){
       comportStore.slice(0, 10).forEach(r => {
         innerC.appendChild(buildComportHistoryRow(r, student, false));
       });
-      container.appendChild(makeSuiviFold('comport', 'Comportement', `⭐ ${starsEarned} étoile${starsEarned>1?'s':''} sur ${comportStore.length} jour${comportStore.length>1?'s':''}`, innerC));
+      F.comport = (makeSuiviFold('comport', 'Comportement', `⭐ ${starsEarned} étoile${starsEarned>1?'s':''} sur ${comportStore.length} jour${comportStore.length>1?'s':''}`, innerC));
     }
 
     // ---- Observations (+ ajout direct) ----
@@ -6493,10 +6529,16 @@ function renderSuivi(){
       line.textContent = `${o.date} — ${o.texte}`;
       inner.appendChild(line);
     });
-    container.appendChild(makeSuiviFold('obs', 'Observations', `${obsStore.length} observation${obsStore.length > 1 ? 's' : ''}`, inner));
+    F.obs = (makeSuiviFold('obs', 'Observations', `${obsStore.length} observation${obsStore.length > 1 ? 's' : ''}`, inner));
+    { const cdp = buildCoupDePouce(student);
+      F.cdp = makeSuiviFold('cdp', '🤝 Coup de pouce', [cdp.info.aide, cdp.info.n ? cdp.info.n + ' notion' + (cdp.info.n > 1 ? 's' : '') + ' à reprendre' : ''].filter(Boolean).join(' · ') || 'rien à signaler', cdp.el); }
+    ['obs', 'comport', 'missions', 'rdv', 'cdp', 'apprec'].forEach(k => { if (F[k]) container.appendChild(F[k]); });
   }
 
-  container.appendChild(buildLivretSection(student, disciplineFilter, domaineFilter));
+  { const ls = buildLivretSection(student, disciplineFilter, domaineFilter), h3 = ls.querySelector('h3'); if (h3) h3.remove();
+    const nAcq = (() => { let n = 0; try{ EVAL_SUBJECTS.forEach(sj => { if (sj === 'Problèmes') return; livretColumns(sj).forEach(c => { if (!c.noPiste && evalTotalFor(c.subjectKey, c.titre, student) >= BILAN_SEUIL) n++; }); }); }catch(e){} return n; })();
+    if (disciplineFilter || domaineFilter) container.appendChild(ls); else container.appendChild(makeSuiviFold('livretR', '🏅 Livret de réussites', `${nAcq} validée${nAcq > 1 ? 's' : ''}`, ls));
+    if (showExtras) container.appendChild(buildSyncBlock(student)); }
 
   if (store.length === 0 && !showExtras){
     const note = document.createElement('div');
@@ -6516,6 +6558,7 @@ function renderSuivi(){
     byDiscipline[r.discipline][dom].push(r);
   });
 
+  const histBox = document.createElement('div');
   Object.keys(byDiscipline).sort().forEach(discipline => {
     const group = document.createElement('div');
     group.className = 'discipline-group';
@@ -6600,8 +6643,9 @@ function renderSuivi(){
       group.appendChild(block);
     });
 
-    container.appendChild(group);
+    histBox.appendChild(group);
   });
+  container.appendChild(makeSuiviFold('hist', '🗂 Historique détaillé des évaluations', `${store.length} saisie${store.length > 1 ? 's' : ''}`, histBox));
 }
 
 // ---------- Connexion au backend (Google Sheets via Vercel) ----------
@@ -9201,7 +9245,9 @@ function rerenderAfterProgressionRefresh(){
 const NL_KEY = 'cahier_de_classe_noteslistes_v1';
 const NL_TAB = 'Notes et listes';
 const NL_EVENT_URL = 'https://cahier-de-classe-cp.vercel.app/api/event';
-const NL_COLORS = ['#FFF6BF', '#FFDADA', '#D9F2E1', '#D8E9FF', '#EBDDF8', '#FFFFFF'];
+const NL_COLORS = ['#FFFFFF', '#EBD9C8', '#FFDADA', '#FFE0BF', '#FFF6BF', '#EDF2CF', '#D9F2E1', '#C3E6CB', '#D8E9FF', '#EBDDF8', '#FADCEB'];
+const NL_COLOR_NAMES = ['blanc', 'marron', 'rouge', 'orange', 'jaune', 'vert clair', 'vert', 'vert foncé', 'bleu', 'violet', 'rose'];
+const NL_DEFAULT = '#FFF6BF';   // couleur des anciennes notes sans couleur choisie
 let NL = []; try{ NL = JSON.parse(localStorage.getItem(NL_KEY) || '[]') || []; }catch(e){ NL = []; }
 const NL_KINDS = [['wishlist', '🎁 Wishlist'], ['todo', '✅ To-do'], ['backlog', '📥 Backlog'], ['idee', '💡 Idée']];
 let nlKindFilter = '', nlColorFilter = '', nlSort = 'recent', nlSearch = '';
@@ -9217,7 +9263,7 @@ function nlTouch(it){ it.ts = new Date().toISOString(); nlSave(); nlToSheet(it);
 function nlGet(id){ return NL.find(i => i.id === id); }
 function nlAlive(type){ return NL.filter(i => !i.deleted && i.type === type); }
 function nlNew(type, title, extra){
-  const it = Object.assign({ id: nlUid(), type, title: title || '', body: '', items: [], cat: '', color: type === 'note' ? NL_COLORS[0] : '', status: type === 'task' ? 'todo' : '', due: '', time: '', end: '', evId: '', ts: '' }, extra || {});
+  const it = Object.assign({ id: nlUid(), type, title: title || '', body: '', items: [], cat: '', color: type === 'note' ? NL_DEFAULT : '', status: type === 'task' ? 'todo' : '', due: '', time: '', end: '', evId: '', ts: '' }, extra || {});
   NL.push(it); nlTouch(it); return it;
 }
 async function nlSyncFromSheet(){
@@ -9256,9 +9302,10 @@ function nlTodoNorm(n){   // le texte déjà écrit devient des cases
 function nlTodoHtml(n){
   nlTodoNorm(n);
   const it = n.items, nd = it.filter(i => i.done).length;
-  return `<div class="nl-tdl">${it.map((i, k) => `<div class="nl-tdi${i.done ? ' done' : ''}" data-k="${k}"><input type="checkbox" class="nl-tchk"${i.done ? ' checked' : ''}><textarea class="nl-ti" rows="1" placeholder="…">${escHtml(i.t || '')}</textarea><button class="nl-ib nl-tdel" title="Supprimer la ligne">×</button></div>`).join('')}
+  return `<div class="nl-tdl">${it.map((i, k) => `<div class="nl-tdi${i.done ? ' done' : ''}" data-k="${k}"><input type="checkbox" class="nl-tchk"${i.done ? ' checked' : ''}><textarea class="nl-ti" rows="1" placeholder="…">${escHtml(i.t || '')}</textarea>${i.done ? '<button class="nl-ib nl-tdel nl-tjet" title="Jeter cet élément">🗑 Jeter</button>' : '<button class="nl-ib nl-tdel" title="Supprimer la ligne">×</button>'}</div>`).join('')}
     <div class="nl-tdi nl-tnew"><span class="nl-tplus">＋</span><textarea class="nl-ti nl-tadd" rows="1" placeholder="Ajouter (retour à la ligne = nouvelle case)"></textarea></div>
-    ${it.length ? `<div class="nl-tcnt">${nd}/${it.length} fait${nd > 1 ? 's' : ''}${nd ? ' · <a href="#" class="nl-trm">retirer les faits</a>' : ''}</div>` : ''}</div>`;
+    ${it.length ? `<div class="nl-tcnt">${nd}/${it.length} coché${nd > 1 ? 's' : ''}${nd ? ' · <a href="#" class="nl-trm">🗑 jeter les cochés</a>' : ''}</div>` : ''}
+    ${nd ? `<select class="nl-tmove"><option value="">➡ Déplacer ${nd > 1 ? 'les ' + nd + ' cochés' : 'le coché'} vers…</option>${NL_KINDS.map(([k, l]) => `<option value="new:${k}">➕ Nouvelle liste ${l}</option>`).join('')}${nlAlive('note').filter(x => x.id !== n.id).map(x => `<option value="${x.id}">${escHtml(x.title || 'Sans titre')} · ${NL_COLOR_NAMES[Math.max(0, NL_COLORS.indexOf(x.color || NL_DEFAULT))]}${x.kind ? ' · ' + (NL_KINDS.find(z => z[0] === x.kind) || [0, x.kind])[1] : ''}</option>`).join('')}</select>` : ''}</div>`;
 }
 function nlTodoFocus(id, k){ const c = document.querySelector(`#nlNoteGrid .nl-card[data-id="${id}"]`); if (!c) return; const t = k == null ? c.querySelector('.nl-tadd') : c.querySelectorAll('.nl-tdi:not(.nl-tnew) .nl-ti')[k]; if (t){ t.focus(); try{ t.setSelectionRange(t.value.length, t.value.length); }catch(e){} } }
 function nlRenderNotes(){
@@ -9267,10 +9314,10 @@ function nlRenderNotes(){
   const cats = Array.from(new Set(notes.map(n => n.cat).filter(Boolean))).sort();
   const q = nlSearch.trim().toLowerCase();
   const kindIdx = k => { const i = NL_KINDS.findIndex(x => x[0] === k); return i < 0 ? 99 : i; };
-  let list = notes.filter(n => (!nlNoteFilter || n.cat === nlNoteFilter) && (!nlKindFilter || (nlKindFilter === '_none' ? !n.kind : n.kind === nlKindFilter)) && (!nlColorFilter || (n.color || NL_COLORS[0]) === nlColorFilter) && (!q || ((n.title || '') + ' ' + (n.body || '') + ' ' + (n.cat || '')).toLowerCase().includes(q)));
+  let list = notes.filter(n => (!nlNoteFilter || n.cat === nlNoteFilter) && (!nlKindFilter || (nlKindFilter === '_none' ? !n.kind : n.kind === nlKindFilter)) && (!nlColorFilter || (n.color || NL_DEFAULT) === nlColorFilter) && (!q || ((n.title || '') + ' ' + (n.body || '') + ' ' + (n.cat || '')).toLowerCase().includes(q)));
   const byRecent = (a, b) => (b.ts || '').localeCompare(a.ts || '');
   const cmp = { recent: byRecent, ancien: (a, b) => byRecent(b, a), titre: (a, b) => (a.title || '').localeCompare(b.title || '', 'fr') || byRecent(a, b),
-    couleur: (a, b) => NL_COLORS.indexOf(a.color || NL_COLORS[0]) - NL_COLORS.indexOf(b.color || NL_COLORS[0]) || byRecent(a, b),
+    couleur: (a, b) => NL_COLORS.indexOf(a.color || NL_DEFAULT) - NL_COLORS.indexOf(b.color || NL_DEFAULT) || byRecent(a, b),
     type: (a, b) => kindIdx(a.kind) - kindIdx(b.kind) || byRecent(a, b) }[nlSort] || byRecent;
   list = list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || cmp(a, b));
   const cnt = k => notes.filter(n => k === '' ? true : k === '_none' ? !n.kind : n.kind === k).length;
@@ -9280,21 +9327,19 @@ function nlRenderNotes(){
     <div class="nl-chips" style="align-items:center;">
       <input type="search" id="nlNoteSearch" placeholder="🔍 Chercher" value="${escHtml(nlSearch)}" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;width:120px;">
       <select id="nlNoteSort" style="padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;">${[['recent', 'Plus récentes'], ['ancien', 'Plus anciennes'], ['titre', 'Titre A→Z'], ['couleur', 'Par couleur'], ['type', 'Par type']].map(([v, l]) => `<option value="${v}"${nlSort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <span class="nl-dots"><i data-cfilter="" title="Toutes les couleurs" style="background:conic-gradient(#FFF6BF,#FFDADA,#D9F2E1,#D8E9FF,#EBDDF8,#FFF6BF);${!nlColorFilter ? 'outline:2px solid var(--ink);' : ''}"></i>${NL_COLORS.map(c => `<i data-cfilter="${c}" style="background:${c};${c === nlColorFilter ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
+      <span class="nl-dots"><i data-cfilter="" title="Toutes les couleurs" style="background:conic-gradient(${NL_COLORS.join(',')},${NL_COLORS[0]});${!nlColorFilter ? 'outline:2px solid var(--ink);' : ''}"></i>${NL_COLORS.map(c => `<i data-cfilter="${c}" style="background:${c};${c === nlColorFilter ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
     </div>
-    ${cats.length ? `<div class="nl-chips">${['', ...cats].map(c => `<button class="nl-chip${nlNoteFilter === c ? ' on' : ''}" data-cat="${escHtml(c)}">${c ? '# ' + escHtml(c) : 'Toutes catégories'}</button>`).join('')}</div>` : ''}
     <datalist id="nlCatList">${cats.map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
     <div class="nl-grid" id="nlNoteGrid"></div>`;
   const grid = box.querySelector('#nlNoteGrid');
   if (!list.length) grid.innerHTML = '<div class="empty-note">Aucune note : écris un titre ci-dessus puis « + ».</div>';
   list.forEach(n => {
-    const card = nlEl(`<div class="nl-card" data-id="${n.id}" style="background:${escHtml(n.color || NL_COLORS[0])}">
+    const card = nlEl(`<div class="nl-card" data-id="${n.id}" style="background:${escHtml(n.color || NL_DEFAULT)}">
       <div style="display:flex;gap:4px;align-items:center;"><input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre" style="flex:1;min-width:0;"><button class="nl-ib${n.pin ? ' nl-ib-on' : ''}" data-act="pin" title="Épingler en haut">📌</button></div>
       <select class="nl-kind" style="margin:4px 0;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:rgba(255,255,255,.6);font:inherit;font-size:0.78rem;"><option value="">— type —</option>${NL_KINDS.map(([k, l]) => `<option value="${k}"${n.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      ${n.kind === 'todo' ? nlTodoHtml(n) : `<textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>`}
+      ${n.kind ? nlTodoHtml(n) : `<textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>`}
       <div class="nl-foot">
         <span class="nl-dots">${NL_COLORS.map(c => `<i data-color="${c}" style="background:${c};${c === n.color ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
-        <input class="nl-cat" list="nlCatList" type="text" value="${escHtml(n.cat || '')}" placeholder="catégorie">
         ${nlEvBadge(n)}
         <button class="nl-ib" data-act="del" title="Supprimer">🗑</button>
       </div></div>`);
@@ -9335,9 +9380,18 @@ function nlRenderNotes(){
   });
   grid.addEventListener('change', e => {
     if (e.target.classList.contains('nl-cat')) nlRenderNotes();
+    if (e.target.classList.contains('nl-tmove')){
+      const c = e.target.closest('.nl-card'), it = c && nlGet(c.dataset.id), v = e.target.value; if (!it || !v) return;
+      const moved = it.items.filter(i => i.done).map(i => ({ t: i.t, q: i.q || '', done: false }));
+      let dest;
+      if (v.indexOf('new:') === 0) dest = nlNew('note', '', { kind: v.slice(4), color: it.color || NL_DEFAULT });
+      else { dest = nlGet(v); if (!dest) return; if (!dest.kind) dest.kind = 'todo'; nlTodoNorm(dest); }
+      dest.items = (dest.items || []).concat(moved); it.items = it.items.filter(i => !i.done);
+      nlTouch(it); nlTouch(dest); showToast(`${moved.length} élément${moved.length > 1 ? 's' : ''} déplacé${moved.length > 1 ? 's' : ''}`); nlRenderNotes(); return;
+    }
     if (e.target.classList.contains('nl-kind')){ const c = e.target.closest('.nl-card'), it = c && nlGet(c.dataset.id); if (it){
       const was = it.kind; it.kind = e.target.value;
-      if (was === 'todo' && it.kind !== 'todo'){ it.body = [it.body || '', ...(it.items || []).map(i => (i.done ? '✓ ' : '') + i.t)].filter(Boolean).join('\n'); it.items = []; }
+      if (was && !it.kind){ it.body = [it.body || '', ...(it.items || []).map(i => (i.done ? '✓ ' : '') + i.t)].filter(Boolean).join('\n'); it.items = []; }
       nlTouch(it); nlRenderNotes(); } }
   });
   grid.addEventListener('change', e => {
@@ -9496,6 +9550,11 @@ function nlRenderCourses(){
 }
 
 // ---------- Événement Google Agenda ----------
+function nlNoteText(it){   // contenu d'une note (liste cochable ou texte), précédé du type
+  const k = NL_KINDS.find(x => x[0] === it.kind), head = it.type === 'note' ? (k ? k[1] : '📝 Note') : '';
+  const items = (it.items || []).map(i => (i.done ? '☑ ' : '☐ ') + (i.t || '')).join('\n');
+  return [head, items, (it.body || '').trim()].filter(Boolean).join('\n');
+}
 function nlOpenEvent(id){
   const it = nlGet(id); if (!it) return; nlEventFor = id;
   const dlg = document.getElementById('nlEventDlg');
@@ -9503,7 +9562,7 @@ function nlOpenEvent(id){
   document.getElementById('nlEvDate').value = it.due || fmtDate(new Date());
   document.getElementById('nlEvStart').value = it.time || '';
   document.getElementById('nlEvEnd').value = it.end || '';
-  document.getElementById('nlEvDesc').value = it.type === 'list' ? nlListText(it) : (it.body || '');
+  document.getElementById('nlEvDesc').value = it.type === 'list' ? nlListText(it) : nlNoteText(it);
   document.getElementById('nlEvRemove').style.display = it.evId ? '' : 'none';
   document.getElementById('nlEvGo').textContent = it.evId ? 'Mettre à jour dans Google Agenda' : 'Ajouter à Google Agenda';
   dlg.style.display = 'flex';
@@ -10059,14 +10118,14 @@ async function clBdayImport(){
 // ---------- Listes à colonnes ----------
 const CL_TPL = {
   vide: { name: 'Nouvelle liste', cols: [{ id: 'c1', e: '', n: 'Colonne 1' }] },
-  infos: { name: 'Infos et santé', cols: [['🍴', 'Cantine'], ['🚌', 'Car'], ['🕑', 'Garderie'], ['🥗', 'PAI / régime'], ['📷', 'Droit à l\'image'], ['🕶️', 'Lunettes'], ['👂', 'Audition'], ['🗣️', 'Orthophonie'], ['✍️', 'Gaucher']].map((x, i) => ({ id: 'c' + (i + 1), e: x[0], n: x[1] })) },
+  infos: { name: 'Infos', cols: [['🍴', 'Cantine'], ['🚌', 'Car'], ['🕑', 'Garderie'], ['🥗', 'PAI / régime'], ['📷', 'Droit à l\'image'], ['🕶️', 'Lunettes'], ['👂', 'Audition'], ['🗣️', 'Orthophonie'], ['✍️', 'Gaucher']].map((x, i) => ({ id: 'c' + (i + 1), e: x[0], n: x[1] })) },
   autor: { name: 'Autorisations / documents', cols: [['📝', 'Fiche renseignements'], ['💶', 'Argent sortie'], ['✅', 'Autorisation sortie'], ['📚', 'Livret signé']].map((x, i) => ({ id: 'c' + (i + 1), e: x[0], n: x[1] })) }
 };
 function clCurList(){ const ls = hubOf('liste'); if (!ls.length) return null; return ls.find(l => l.id === CL.listId) || ls[0]; }
 function clHtmlListes(){
   const ls = hubOf('liste'), cur = clCurList();
   let h = `<div class="cl-bar"><b>☑️ Listes d'élèves</b><span class="cl-sp"></span></div><div class="cl-chips">${ls.map(l => `<button class="cl-pill${cur && l.id === cur.id ? ' on' : ''}" data-cl-a="pick" data-id="${l.id}">${escHtml(l.name)}</button>`).join('')}
-    <button class="cl-pill add" data-cl-a="newlist" data-tpl="infos">＋ Infos et santé</button><button class="cl-pill add" data-cl-a="newlist" data-tpl="autor">＋ Autorisations</button><button class="cl-pill add" data-cl-a="newlist" data-tpl="vide">＋ Liste vide</button></div>`;
+    <button class="cl-pill add" data-cl-a="newlist" data-tpl="infos">＋ Infos</button><button class="cl-pill add" data-cl-a="newlist" data-tpl="autor">＋ Autorisations</button><button class="cl-pill add" data-cl-a="newlist" data-tpl="vide">＋ Liste vide</button></div>`;
   if (!cur) return h + '<div class="cl-empty">Crée une liste pour suivre des infos par élève (cantine, PAI, lunettes, documents rendus…). Touche une case pour cocher : ● fait, ◐ à relancer.</div>';
   const d = cur.data, studs = hubStudents(), ed = CL.edCol && d.cols.find(c => c.id === CL.edCol);
   h += `<div class="cl-bar"><input class="cl-title" type="text" data-lname="${cur.id}" value="${escHtml(cur.name)}"><span class="cl-sp"></span><button class="nl-chip" data-cl-a="addcol">＋ Colonne</button><button class="nl-chip" data-cl-a="print">🖨 Imprimer</button><button class="nl-chip warn" data-cl-a="dellist">${CL.askDel === cur.id ? 'Confirmer ?' : '🗑'}</button></div>`;
@@ -10217,6 +10276,8 @@ function renderSuiviHome(container){
   const sum = document.createElement('summary'); sum.innerHTML = '📊 Détail du bilan par matière <small>touche pour déplier</small>'; det.appendChild(sum);
   const body = document.createElement('div'); body.className = 'sv-ovb'; renderBilanClasse(body); det.appendChild(body);
   container.appendChild(det);
+  { if (!window._lvOpenInit){ window._lvOpenInit = 1; suiviFoldOpen.add('lvclasse'); }
+    container.appendChild(makeSuiviFold('lvclasse', '📘 Livret de réussites', 'classe entière ou un élève', buildClasseLivret())); }
   const prof = pfData(), lists = hubOf('liste'), today = fmtDate(new Date()), bdToday = clBdaysOn(today);
   const tiles = document.createElement('div'); tiles.className = 'sv-tiles';
   const nAide = STUDENTS.filter(n => Object.keys((prof[n] || {}).aide || {}).length).length;
@@ -10263,18 +10324,105 @@ function pfSyncStudents(names){
   showToast(names.length > 1 ? 'Toute la classe envoyée vers « Synthèse élève »' : 'Synthèse envoyée vers « Synthèse élève »');
 }
 
+
+// ---------- Coup de pouce (ex-« besoin d'aide ») ----------
+const CDP_SEUIL_KEY = 'cahier_de_classe_cdp_seuil';
+function cdpSeuil(){ const n = parseInt(localStorage.getItem(CDP_SEUIL_KEY), 10); return n > 0 ? n : 4; }
+function buildCoupDePouce(student){
+  const wrap = document.createElement('div'); wrap.className = 'cdp';
+  const info = { n: 0, aide: '' };
+  const draw = () => {
+    const rec = pfGet(student), seuil = cdpSeuil(), N = BILAN_SEUIL;
+    const rv = loadRdvStore().filter(r => r.eleve === student && (r.compteRendu || r.actions)).sort((x, y) => y.date.localeCompare(x.date))[0];
+    let list = []; try{ list = computeBilanClasse().filter(c => c.nDates >= seuil && (c.totals[student] || 0) < N); }catch(e){}
+    list.sort((x, y) => y.nDates - x.nDates || x.discipline.localeCompare(y.discipline, 'fr'));
+    info.n = list.length; info.aide = PF_DOMS.filter(d => rec.aide[d[0]]).map(d => d[0]).join(', ');
+    wrap.innerHTML =
+      `<div class="cdp-t">Domaines à soutenir</div><div class="pf-aide">${PF_DOMS.map(d => `<button class="pf-d${rec.aide[d[0]] ? ' on' : ''}" data-cdp="aide" data-d="${d[0]}" style="--dc:${d[2]}"><span></span>${d[0]}</button>`).join('')}</div>` +
+      `<div class="cdp-t">Conclusions du dernier rendez-vous parents${rv ? ` <small>${escHtml(new Date(rv.date + 'T12:00:00').toLocaleDateString('fr-FR'))}</small>` : ''}</div>` +
+      (rv ? `<div class="cdp-box">${rv.compteRendu ? escHtml(rv.compteRendu).replace(/\n/g, '<br>') : ''}${rv.actions ? `<div style="margin-top:6px;"><b>Actions :</b><br>${escHtml(rv.actions).replace(/\n/g, '<br>')}</div>` : ''}</div>` : '<div class="cdp-box cdp-none">Aucun rendez-vous avec conclusions.</div>') +
+      `<div class="cdp-t">Évaluations proposées et non validées <label class="cdp-seuil">déjà <input type="number" min="1" max="20" value="${seuil}" data-cdp="seuil"> fois ou plus</label></div>` +
+      (list.length ? list.map(c => `<div class="cdp-row"><span><b>${escHtml(c.label)}</b> <small>${escHtml(c.discipline)}</small></span><span>${c.nDates} éval. · ${(c.totals[student] || 0)}/${N}</span></div>`).join('') : '<div class="cdp-box cdp-none">Aucune notion dans ce cas pour le moment.</div>') +
+      `<div class="cdp-t">Actions à mettre en place</div><textarea data-cdp="act" placeholder="Saisissez ici…">${escHtml(rec.act || '')}</textarea>`;
+  };
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest('[data-cdp="aide"]'); if (!b) return;
+    const r = pfGet(student), a = Object.assign({}, r.aide); if (a[b.dataset.d]) delete a[b.dataset.d]; else a[b.dataset.d] = 1;
+    pfSet(student, Object.assign({}, r, { aide: a })); draw();
+  });
+  wrap.addEventListener('change', e => { if (e.target.dataset.cdp === 'seuil'){ try{ localStorage.setItem(CDP_SEUIL_KEY, String(Math.max(1, parseInt(e.target.value, 10) || 4))); }catch(x){} draw(); } });
+  wrap.addEventListener('input', e => { const t = e.target; if (t.dataset.cdp === 'act'){ clearTimeout(t._pt); t._pt = setTimeout(() => { const r = pfGet(student); r.act = t.value; pfSet(student, r); }, 600); } });
+  draw();
+  return { el: wrap, info };
+}
+function buildSyncBlock(student){
+  const d = document.createElement('div'); d.className = 'pf-sync';
+  d.innerHTML = `<button class="pf-syncb" data-pf="sync1">📤 Copier cet élève dans le Google Sheet</button><button class="pf-syncb" data-pf="syncall">📤 Toute la classe</button><div class="pf-hint">Onglet « Synthèse élève » : infos, besoins, observations, validations, comportement — prêt à donner à l'IA pour l'appréciation.</div>`;
+  d.addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; if (b.dataset.pf === 'sync1') pfSyncStudents([student]); else pfSyncStudents(STUDENTS.slice()); });
+  return d;
+}
+
+// ---------- Livret de réussites : vue classe entière (élèves en colonnes, couleur de la validation) ou vue élève ----------
+const LV_VIEW = { view: 'classe', disc: '', stu: '' };
+function buildClasseLivret(){
+  const wrap = document.createElement('div');
+  const discs = EVAL_SUBJECTS.filter(x => x !== 'Problèmes' && (() => { try{ return livretColumns(x).length > 0; }catch(e){ return false; } })());
+  const opts = discs.concat(['Parcours de lecteur']);
+  if (!LV_VIEW.disc || !opts.includes(LV_VIEW.disc)) LV_VIEW.disc = opts[0];
+  if (!LV_VIEW.stu || !STUDENTS.includes(LV_VIEW.stu)) LV_VIEW.stu = STUDENTS[0];
+  const body = document.createElement('div');
+  const bar = document.createElement('div'); bar.className = 'lvm-bar';
+  const draw = () => {
+    bar.innerHTML = `<div class="cl-seg"><button data-lv="classe" class="${LV_VIEW.view === 'classe' ? 'on' : ''}">👥 Classe entière</button><button data-lv="eleve" class="${LV_VIEW.view === 'eleve' ? 'on' : ''}">🧒 Un élève</button></div>` +
+      (LV_VIEW.view === 'classe' ? `<select data-lv-d>${opts.map(o => `<option${o === LV_VIEW.disc ? ' selected' : ''}>${escHtml(o)}</option>`).join('')}</select>` : `<select data-lv-s>${STUDENTS.map(o => `<option${o === LV_VIEW.stu ? ' selected' : ''}>${escHtml(o)}</option>`).join('')}</select>`);
+    body.innerHTML = '';
+    if (LV_VIEW.view === 'eleve'){ body.appendChild(buildLivretSection(LV_VIEW.stu, null, null)); return; }
+    body.appendChild(buildLivretMatrix(LV_VIEW.disc));
+  };
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b){ LV_VIEW.view = b.dataset.lv; draw(); } });
+  bar.addEventListener('change', e => { if (e.target.hasAttribute('data-lv-d')) LV_VIEW.disc = e.target.value; if (e.target.hasAttribute('data-lv-s')) LV_VIEW.stu = e.target.value; draw(); });
+  wrap.appendChild(bar); wrap.appendChild(body); draw();
+  return wrap;
+}
+function buildLivretMatrix(disc){
+  const box = document.createElement('div'); box.className = 'lvm-box';
+  const N = STUDENTS.length;
+  let rows = [];   // { dom:'…' } ou { label, cells:[{v,bg,fg}], title, subjectKey, titre }
+  if (disc === 'Parcours de lecteur'){
+    PARCOURS.forEach(pc => rows.push({ label: pc.n + ' · ' + pc.t, cells: STUDENTS.map(n => { const on = parcoursDone(n).includes(pc.n); return { v: on ? '✓' : '', bg: on ? pc.bg : '', fg: pc.fg, bd: pc.bd, ok: on }; }) }));
+  } else {
+    let last = null;
+    livretColumns(disc).forEach(c => {
+      const d = c.group === 'orale' ? 'Lecture orale' : (c.domaine || ''); if (d !== last){ rows.push({ dom: d }); last = d; }
+      rows.push({ label: c.label + (c.tag ? ' (' + c.tag + ')' : ''), subjectKey: c.subjectKey, titre: c.titre, cells: STUDENTS.map(n => { const t = evalTotalFor(c.subjectKey, c.titre, n), st = counterStyle(t); return { v: t || '', bg: t ? st.bg : '', fg: st.fg, ok: t >= BILAN_SEUIL }; }) });
+    });
+  }
+  const tb = document.createElement('table'); tb.className = 'lvm';
+  let h = '<thead><tr><th class="lvm-l">Notion</th>' + STUDENTS.map(n => `<th class="lvm-s" data-sv-go="${escHtml(n)}"><span>${escHtml(n)}</span></th>`).join('') + '<th class="lvm-s"><span>validés</span></th></tr></thead><tbody>';
+  const tot = new Array(N).fill(0);
+  rows.forEach(r => {
+    if (r.dom !== undefined){ if (r.dom) h += `<tr><td class="lvm-dom" colspan="${N + 2}">${escHtml(r.dom)}</td></tr>`; return; }
+    const nOk = r.cells.filter(c => c.ok).length; r.cells.forEach((c, i) => { if (c.ok) tot[i]++; });
+    h += `<tr><td class="lvm-l" data-t="${escHtml(r.titre || '')}" data-k="${escHtml(r.subjectKey || '')}" data-lab="${escHtml(r.label)}">${escHtml(r.label)}</td>` +
+      r.cells.map(c => `<td class="lvm-c" style="${c.bg ? `background:${c.bg};color:${c.fg};` : ''}${c.bd ? `border-color:${c.bd};` : ''}">${c.v}</td>`).join('') + `<td class="lvm-n">${nOk}/${N}</td></tr>`;
+  });
+  h += `<tr class="lvm-foot"><td class="lvm-l">✓ validées</td>${tot.map(v => `<td class="lvm-c">${v}</td>`).join('')}<td></td></tr></tbody>`;
+  tb.innerHTML = h;
+  tb.addEventListener('click', e => { const td = e.target.closest('td.lvm-l[data-t]'); if (td && td.dataset.t) openCompetenceTimeline(td.dataset.k, td.dataset.t, td.dataset.lab); });
+  box.appendChild(tb);
+  const leg = document.createElement('div'); leg.className = 'empty-note'; leg.style.marginTop = '6px';
+  leg.textContent = 'Couleur = nombre de validations (rouge 1 · orange 2 · jaune 3 · vert clair 4 · vert 5 = acquis · vert foncé 6-8 · bleu 9 et plus). Touche un prénom pour ouvrir sa fiche, une notion pour sa fiche détaillée.';
+  box.appendChild(leg);
+  return box;
+}
+
 function buildProfilCard(student){
   const rec = pfGet(student), lists = hubOf('liste'), bd = clBdayData()[student] || '';
   const card = document.createElement('div'); card.className = 'pf-card';
   const born = bd ? new Date(bd + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  let h = `<div class="pf-head"><div class="pf-name">${escHtml(student)}</div><label class="pf-born">Né(e) le <input type="date" id="pfBorn" value="${bd}"><span>${escHtml(born) || 'Touche pour saisir'}</span></label></div>`;
+  let h = '';
   h += `<div class="pf-obsrow"><span>Observer :</span><button class="obs-ic" data-ob="sadd" data-n="${escHtml(student)}" aria-label="Note">＋</button><button class="obs-ic" data-ob="sphoto" data-n="${escHtml(student)}" aria-label="Photo">📷</button><button class="obs-ic" data-ob="saudio" data-n="${escHtml(student)}" aria-label="Enregistrer">🎤</button></div>`;
-  h += `<details class="pf-fold pf-info"${pfOpenSet.has('f-info') ? ' open' : ''} data-k="f-info"><summary>🩺 Infos et santé <em>${lists.map(l => l.data.cols.filter(c => ((l.data.marks[student] || {})[c.id] || 0)).map(c => escHtml(c.e || '•')).join('')).join('')}</em></summary><div class="pf-sec">${lists.length ? lists.map(l => `<div class="pf-list">${lists.length > 1 ? `<small>${escHtml(l.name)}</small>` : ''}${(() => { const mk = (c, v) => `<button class="pf-i v${v}" data-pf="info" data-l="${l.id}" data-c="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span><i></i></button>`; const vv = c => ((l.data.marks[student] || {})[c.id]) || 0; const act = l.data.cols.filter(c => vv(c)); return `<div class="pf-ic pf-compact">${act.length ? act.map(c => mk(c, vv(c))).join('') : '<span class="pf-none">Rien à signaler</span>'}</div><details class="pf-more"${pfOpenSet.has('i' + l.id) ? ' open' : ''} data-k="i${l.id}"><summary>Voir / modifier tout (${l.data.cols.length})</summary><div class="pf-ic">${l.data.cols.map(c => mk(c, vv(c))).join('')}</div></details>`; })()}</div>`).join('') : '<div class="cl-empty">Crée une liste « Infos et santé » dans l\'onglet Classe pour la voir ici.</div>'}<div class="pf-hint">Touche une icône : vert = oui, orange = à surveiller.</div></div></details>`;
-  const fold = (k, title, summ, inner) => `<details class="pf-fold"${pfOpenSet.has(k) ? ' open' : ''} data-k="${k}"><summary>${title}${summ ? ` <em>${escHtml(summ)}</em>` : ''}</summary>${inner}</details>`;
-  const aideAct = PF_DOMS.filter(d => rec.aide[d[0]]).map(d => d[0]).join(', ');
-  h += fold('f-aide', '🆘 Besoin d\'aide', aideAct, `<div class="pf-aide">${PF_DOMS.map(d => `<button class="pf-d${rec.aide[d[0]] ? ' on' : ''}" data-pf="aide" data-d="${d[0]}" style="--dc:${d[2]}"><span></span>${d[0]}</button>`).join('')}</div>`);
-  [['obs', '🧱 Obstacles'], ['app', '💪 Appuis'], ['act', '💡 Actions à mettre en place']].forEach(([k, t]) => { const v = rec[k] || ''; h += fold('f-' + k, t, v ? v.replace(/\s+/g, ' ').slice(0, 46) + (v.length > 46 ? '…' : '') : '', `<textarea data-pf="txt" data-k="${k}" placeholder="Saisissez ici…">${escHtml(v)}</textarea>`); });
-  h += `<div class="pf-sync"><button class="pf-syncb" data-pf="sync1">📤 Copier cet élève dans le Google Sheet</button><button class="pf-syncb" data-pf="syncall">📤 Toute la classe</button><div class="pf-hint">Onglet « Synthèse élève » : infos, besoins, obstacles, appuis, actions, observations, validations, comportement — prêt à donner à l'IA pour l'appréciation.</div></div>`;
+  h += `<details class="pf-fold pf-info"${pfOpenSet.has('f-info') ? ' open' : ''} data-k="f-info"><summary>ℹ️ Infos <em>${lists.map(l => l.data.cols.filter(c => ((l.data.marks[student] || {})[c.id] || 0)).map(c => escHtml(c.e || '•')).join('')).join('')}</em></summary><div class="pf-sec">${lists.length ? lists.map(l => `<div class="pf-list">${lists.length > 1 ? `<small>${escHtml(l.name)}</small>` : ''}${(() => { const mk = (c, v) => `<button class="pf-i v${v}" data-pf="info" data-l="${l.id}" data-c="${c.id}"><span class="e">${escHtml(c.e || '•')}</span><span class="t">${escHtml(c.n)}</span><i></i></button>`; const vv = c => ((l.data.marks[student] || {})[c.id]) || 0; const act = l.data.cols.filter(c => vv(c)); return `<div class="pf-ic pf-compact">${act.length ? act.map(c => mk(c, vv(c))).join('') : '<span class="pf-none">Rien à signaler</span>'}</div><details class="pf-more"${pfOpenSet.has('i' + l.id) ? ' open' : ''} data-k="i${l.id}"><summary>Voir / modifier tout (${l.data.cols.length})</summary><div class="pf-ic">${l.data.cols.map(c => mk(c, vv(c))).join('')}</div></details>`; })()}</div>`).join('') : '<div class="cl-empty">Crée une liste « Infos » dans l\'onglet Classe pour la voir ici.</div>'}<div class="pf-hint">Touche une icône : vert = oui, orange = à surveiller.</div></div></details>`;
   card.innerHTML = h;
   card.addEventListener('click', e => {
     const b = e.target.closest('[data-pf]'); if (!b) return;
