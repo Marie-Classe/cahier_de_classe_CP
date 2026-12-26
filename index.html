@@ -468,6 +468,32 @@
   .suivi-fold > .fold-body{ padding:0 14px 12px; }
   .livret-cell{ width:78px; min-height:54px; border:1px solid var(--ink-soft); border-radius:8px; background:white; padding:4px 3px 5px; text-align:center; font-family:Comfortaa,-apple-system,sans-serif; font-size:0.66rem; line-height:1.15; display:flex; flex-direction:column; justify-content:space-between; gap:4px; }
   .livret-cell.ok{ background:#FFE3B0; border-color:var(--evaluation); }
+  .at-bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .at-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin-bottom:12px; }
+  .at-card{ border-radius:16px; padding:12px; border:2px solid; background:#fff; }
+  .at-mission{ border-color:#E0A060; background:#FFF4E5; } .at-maitresse{ border-color:#7DA8D8; background:#EAF3FF; } .at-autonomie{ border-color:#8CC59A; background:#EBF8EE; }
+  .at-h{ display:flex; gap:10px; align-items:center; margin-bottom:8px; } .at-h b{ display:block; font-size:1rem; } .at-h small{ color:var(--ink-soft); }
+  .at-ico{ font-size:2.2rem; line-height:1; } .at-g{ margin-left:auto; font-weight:800; font-size:1.05rem; background:#fff; border-radius:12px; padding:4px 10px; }
+  .at-mem{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; } .at-mem span{ background:rgba(255,255,255,.85); border-radius:10px; padding:2px 8px; font-size:.82rem; } .at-mem em{ font-size:.78rem; color:var(--ink-soft); }
+  .at-c{ font-size:.95rem; margin-bottom:6px; } .at-c em{ color:var(--ink-soft); font-size:.82rem; } .at-l ul{ margin:4px 0 0 18px; padding:0; font-size:.9rem; }
+  .at-card textarea{ width:100%; min-height:64px; border:1px solid rgba(0,0,0,.18); border-radius:8px; padding:6px; font:inherit; font-size:.88rem; margin-bottom:4px; } .at-lbl{ font-size:.75rem; font-weight:700; }
+  .at-tab{ border-collapse:collapse; width:100%; font-size:.85rem; margin-bottom:10px; } .at-tab th, .at-tab td{ border:1px solid var(--line); padding:6px 8px; text-align:center; background:#fff; } .at-tab tr.cur td, .at-tab tr.cur th{ background:#FFF3DE; font-weight:700; }
+  .at-sel{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; } .at-sel label{ font-size:.82rem; display:flex; gap:4px; align-items:center; } .at-sel select{ padding:5px; border:1px solid var(--line); border-radius:8px; }
+  #orgAteliers:fullscreen{ background:#FBF7EF; padding:16px; overflow:auto; }
+  .cl-elist{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:10px; background:#fff; } .cl-elist.src{ background:#FBF7EF; } .cl-src{ font-size:.75rem; color:var(--ink-soft); } 
+  #pyHost{ position:fixed; inset:0; z-index:9600; background:#FBF7EF; overflow:auto; padding:12px 14px 40px; box-sizing:border-box; } #pyHost.hide{ display:none; } #pyHost .jp-bar{ display:flex; gap:8px; margin-bottom:10px; } #pyHost .jp-bar button{ border:1px solid #E4DCC9; background:#FFF3DE; border-radius:12px; padding:10px 14px; font:inherit; }
+  .py-wrap{ background:#fff; padding:10px; } .py-t{ font-weight:800; font-size:1.15rem; text-align:center; margin-bottom:10px; } .py-r{ display:flex; align-items:center; gap:8px; margin:3px 0; } .py-l{ width:92px; font-size:.78rem; font-weight:700; text-align:right; } .py-l small{ display:block; font-weight:400; color:#777; }
+  .py-b{ flex:1; display:flex; justify-content:center; } .py-bar{ background:#F6D9A8; border:1px solid #D9A960; border-radius:8px; padding:4px 6px; display:flex; flex-wrap:wrap; gap:4px; justify-content:center; } .py-bar span{ font-size:.74rem; background:rgba(255,255,255,.7); border-radius:6px; padding:1px 6px; } .py-n{ width:22px; font-weight:800; } .py-f{ text-align:center; font-size:.78rem; color:#777; margin-top:8px; }
+  @media print{ body.py-printing > *:not(#pyHost){ display:none !important; } body.py-printing #pyHost{ position:static; padding:0; overflow:visible; background:#fff; } body.py-printing .jp-bar{ display:none; } @page{ margin:10mm; } }
+  .nl-fold{ display:flex; gap:6px; align-items:center; cursor:pointer; min-height:28px; } .nl-ft{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nl-chev{ font-size:.8rem; }
+  .nl-sort{ display:inline-flex; gap:2px; align-items:center; font-size:.68rem; color:var(--ink-soft); } .nl-det{ margin-top:6px; } .nl-card.nl-folded{ padding-top:8px; padding-bottom:8px; }
+  .md-add{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; } .md-add input, .md-add select, .ms-b input[type=text], .ms-b select{ padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.85rem; }
+  .md-note textarea, .ms-b textarea{ width:100%; min-height:54px; border:1px solid var(--line); border-radius:8px; padding:6px; font:inherit; font-size:.85rem; box-sizing:border-box; } .md-note.md-ok{ opacity:.6; } .md-row{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; } .md-img{ max-width:100%; border-radius:8px; margin:4px 0; }
+  .ms-m{ border:1px solid var(--line); border-radius:10px; margin:5px 0; background:#fff; } .ms-h{ padding:8px 10px; cursor:pointer; } .ms-b{ padding:0 10px 10px; } .ms-b label{ display:block; font-size:.72rem; font-weight:700; margin-top:6px; } .ms-dates{ margin-top:8px; font-size:.85rem; } .ms-comps{ display:flex; flex-wrap:wrap; gap:4px; margin:4px 0; }
+  .en-since{ font-size:.85rem; margin:4px 0; }
+  #msHost{ position:fixed; inset:0; z-index:9600; background:#FBF7EF; overflow:auto; padding:12px; box-sizing:border-box; } #msHost.hide{ display:none; } #msHost .jp-bar{ display:flex; gap:8px; margin-bottom:10px; } #msHost .jp-bar button{ border:1px solid #E4DCC9; background:#FFF3DE; border-radius:12px; padding:10px 14px; font:inherit; }
+  .ms-sheet{ background:#fff; padding:24px; border-radius:12px; } .ms-sheet h1{ font-size:2rem; margin:6px 0; } .ms-st{ font-size:1.1rem; color:#8D6E63; font-weight:800; } .ms-sc{ font-size:1.3rem; margin:14px 0; } .ms-sheet li{ list-style:none; font-size:1.15rem; margin:6px 0; }
+  @media print{ body.ms-printing > *:not(#msHost){ display:none !important; } body.ms-printing #msHost{ position:static; padding:0; background:#fff; } body.ms-printing .jp-bar{ display:none; } }
   .livret-cell0{ background:#f4f2ee !important; border-color:#e3dfd6 !important; color:#aaa; opacity:.75; }
   .lvm-bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
   .lvm-bar select{ padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:.85rem; }
@@ -1557,7 +1583,7 @@
   .cl-teams{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; } .cl-team{ background:#fff; border:2.5px solid var(--tc); border-radius:20px; padding:8px; min-height:110px; transition:background .15s, transform .15s; } .cl-team.cl-over,.cl-pool.cl-over{ background:#FFF3D6; transform:scale(1.02); }
   .cl-th{ display:flex; align-items:center; gap:4px; } .cl-tn{ flex:1; min-width:0; border:0; background:var(--tc); color:#fff; font:700 .78rem Comfortaa,-apple-system,sans-serif; border-radius:999px; padding:5px 10px; } .cl-tn::placeholder{ color:#fff; } .cl-cnt{ font:.8rem Comfortaa,-apple-system,sans-serif; color:#888; } .cl-x{ border:0; background:transparent; color:#bbb; cursor:pointer; }
   .cl-ph2{ color:#bbb; font:.78rem Comfortaa,-apple-system,sans-serif; text-align:center; padding:18px 4px; }
-  @media print{ body.cl-printing > *:not(#app-root):not(main){ } body.cl-printing .tab-bar, body.cl-printing nav, body.cl-printing header, body.cl-printing .cl-seg, body.cl-printing .cl-bar, body.cl-printing .cl-chips, body.cl-printing .cl-ed{ display:none !important; } body.cl-printing .panel:not(#classe){ display:none !important; } body.cl-printing .cl-tw{ max-height:none; box-shadow:none; } }
+  @media print{ body.cl-printing > *:not(#app-root):not(main){ } body.cl-printing .tab-bar, body.cl-printing nav, body.cl-printing header, body.cl-printing .cl-seg, body.cl-printing .cl-bar, body.cl-printing .cl-chips, body.cl-printing .cl-ed{ display:none !important; } body.cl-printing .panel:not(#classe):not(#devoirs){ display:none !important; } body.cl-printing .cl-tw{ max-height:none; box-shadow:none; } }
 
   .pf-card{ background:#fff; border-radius:22px; box-shadow:0 2px 14px rgba(0,0,0,.1); padding:16px 16px 6px; margin:8px 0 16px; font-family:Comfortaa,-apple-system,sans-serif; }
   .pf-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
@@ -1605,7 +1631,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-24 18h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-26 23h50 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -1620,7 +1646,7 @@
   </button>
   <button class="tab-btn" data-tab="devoirs">
     <svg viewBox="0 0 24 24"><path d="M14 3l4 4-9.5 9.5L4 18l1.5-4.5L14 3z"/><path d="M12.5 4.5l4 4"/></svg>
-    <span>Prépa</span>
+    <span>Orga</span>
   </button>
   <button class="tab-btn" data-tab="classe">
     <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4"/></svg>
@@ -1636,7 +1662,7 @@
   </button>
   <button class="tab-btn" data-tab="apc">
     <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4.3 4.3 0 0 1 7-3.3A4.3 4.3 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v4M10 11h4"/></svg>
-    <span>Entraîn.</span>
+    <span>Modalités</span>
   </button>
   <button class="tab-btn" data-tab="evaluations">
     <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M15 3.5v4h4"/><path d="M8.5 13.5l2 2 4-4.5"/></svg>
@@ -2070,7 +2096,7 @@ load();refreshSess();renderWeek();
 
   <!-- CAHIER JOURNAL -->
   <section id="journal" class="panel active">
-    <div class="cl-seg" id="agSeg"><button data-ag="journal" class="on">📒 Journal</button><button data-ag="cal">📅 Calendrier</button><button data-ag="edt">🕐 EDT</button><button data-ag="anniv">🎂 Anniv.</button></div>
+    <div class="cl-seg" id="agSeg"><button data-ag="journal" class="on">📒 Journal</button><button data-ag="cal">📅 Calendrier</button><button data-ag="edt">🕐 EDT</button><button data-ag="devoirs">📝 Devoirs</button></div>
     <div id="agJournal">
     <div class="datebar">
       <button class="navbtn" id="prevDay">←</button>
@@ -2105,6 +2131,20 @@ load();refreshSess();renderWeek();
     <div class="empty-note" style="margin-top:10px;">✅ Le Cahier journal s'envoie tout seul dans l'onglet « Cahier-journal » du Sheet quand tu coches « fait ».</div>
   </div>
     <div id="agView" style="display:none;"></div>
+    <div id="agDevoirs" style="display:none;">
+    <div id="devoirsView">
+    <div class="datebar">
+      <button class="navbtn" id="prevWeekHw">←</button>
+      <span id="hwWeekLabel" style="font-family:Comfortaa,-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
+      <button class="navbtn" id="nextWeekHw">→</button>
+    </div>
+    <div id="hwContent"></div>
+    <div class="actions">
+      <button class="primary" id="copyHwDoc">📋 Copier la semaine pour le porte-vues (Google Doc)</button>
+      <button id="copyHw">Copier pour coller dans le Google Sheet</button>
+    </div>
+  </div>
+    </div>
     <div id="agEdt" style="display:none;">
     <div class="datebar edt-mobile-only">
       <select id="edtWeekday" class="suivi-select">
@@ -2134,33 +2174,21 @@ load();refreshSess();renderWeek();
 
   <!-- DEVOIRS -->
   <section id="devoirs" class="panel">
-    <div class="comport-subtabs">
-      <button class="nl-subtab-btn active" data-dsub="prog">🧭 Progression</button>
-      <button class="nl-subtab-btn" data-dsub="devoirs">📝 Devoirs</button>
-    </div>
-    <div id="progView">
-    <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
-    <iframe id="pxFrame" title="Progression expansée" allowfullscreen allow="fullscreen" style="width:100%;height:calc(100vh - 250px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
-    </div>
-    <div id="devoirsView" style="display:none;">
-    <div class="datebar">
-      <button class="navbtn" id="prevWeekHw">←</button>
-      <span id="hwWeekLabel" style="font-family:Comfortaa,-apple-system,sans-serif; font-size:0.9rem; color:var(--ink-soft); flex:1; text-align:center;"></span>
-      <button class="navbtn" id="nextWeekHw">→</button>
-    </div>
-    <div id="hwContent"></div>
-    <div class="actions">
-      <button class="primary" id="copyHwDoc">📋 Copier la semaine pour le porte-vues (Google Doc)</button>
-      <button id="copyHw">Copier pour coller dans le Google Sheet</button>
-    </div>
-  </div>
+    <div class="cl-seg" id="orgSeg"><button data-og="ateliers" class="on">🔄 Ateliers</button><button data-og="team">👥 Équipes</button><button data-og="plan">🪑 Plan de classe</button></div>
+    <div id="orgAteliers"></div>
+    <div id="orgTeam" style="display:none;"></div>
+    <div id="appelPlanView" style="display:none;"></div>
   </section>
 
   <!-- TEMPS -->
   <section id="classe" class="panel">
-    <div class="cl-seg" id="clSeg"><button data-cl="liste" class="on">☑️ Listes à cocher</button><button data-cl="team">👥 Équipes</button><button data-cl="plan">🪑 Plan de classe</button><button data-cl="modalite">🧩 Par modalité</button></div>
+    <div class="cl-seg" id="clSeg"><button data-cl="eleves">🧒 Élèves</button><button data-cl="anniv">🎂 Anniv.</button><button data-cl="liste" class="on">ℹ️ Infos</button><button data-cl="prog">🧭 Progression</button><button data-cl="modalite">🧩 Par modalité</button></div>
     <div id="clView"></div>
-    <div id="appelPlanView" style="display:none;"></div>
+    <div id="progView" style="display:none;">
+    <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
+    <iframe id="pxFrame" title="Progression expansée" allowfullscreen allow="fullscreen" style="width:100%;height:calc(100vh - 250px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
+    </div>
+
     <div id="obsModaliteMode" style="display:none;">
       <p class="empty-note" style="margin-bottom:10px;">Coche les critères qui s'appliquent à chaque élève pour cette modalité. Ajoute ou retire des critères librement.</p>
       <div class="datebar">
@@ -2269,10 +2297,11 @@ load();refreshSess();renderWeek();
   <!-- APC -->
   <section id="apc" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-      <div style="font-family:Comfortaa,-apple-system,sans-serif;"><strong style="font-size:1.05rem;">Entraînement</strong> <span id="autoCount" style="color:var(--ink-soft);"></span><div style="font-size:0.72rem; color:var(--ink-soft);">Un travail, un camarade, à vous de jouer.</div></div>
+      <div style="font-family:Comfortaa,-apple-system,sans-serif;"><strong style="font-size:1.05rem;">Modalités</strong> <span id="autoCount" style="color:var(--ink-soft);"></span><div style="font-size:0.72rem; color:var(--ink-soft);">Un travail, un camarade, à vous de jouer.</div></div>
       <button class="navbtn" id="autoProject" style="width:auto; padding:6px 12px;">⛶ Projeter</button>
     </div>
-    <div class="auto-subtabs" id="autoSubtabs">
+    <div class="cl-seg" id="modSeg"><button data-mod="entr" class="on">🎓 Entraînement</button><button data-mod="auto">🧩 Autonomie</button><button data-mod="valid">✅ Validation</button><button data-mod="mission">🎯 Mission</button></div>
+    <div class="auto-subtabs" id="autoSubtabs" style="display:none;">
       <button data-v="entraide" class="on">Entraide</button><button data-v="binomes">Binômes</button><button data-v="eleve">Par élève</button><button data-v="ateliers">Ateliers</button>
     </div>
     <div id="autonomieContent"></div>
@@ -2323,7 +2352,11 @@ load();refreshSess();renderWeek();
   <section id="listes" class="panel">
     <div class="comport-subtabs">
       <button class="nl-subtab-btn active" data-lsub="notes">📝 Notes</button>
-      <button class="nl-subtab-btn" data-lsub="todo">✅ À faire</button>
+      <button class="nl-subtab-btn" data-lsub="k-todo">✅ To-do</button>
+      <button class="nl-subtab-btn" data-lsub="k-wishlist">🎁 Wishlist</button>
+      <button class="nl-subtab-btn" data-lsub="k-backlog">📥 Backlog</button>
+      <button class="nl-subtab-btn" data-lsub="k-idee">💡 Idées</button>
+      <button class="nl-subtab-btn" data-lsub="todo">✓ Tâches</button>
       <button class="nl-subtab-btn" data-lsub="courses">🛒 Listes</button>
     </div>
     <div id="nlNotesView"></div>
@@ -2525,7 +2558,7 @@ function pxPeek(){
     pxFrameBound = true;
     fr.addEventListener('load', () => { const di = document.getElementById('journalDate'), j = document.getElementById('journal');
       if (di && di.value && j && j.classList.contains('active')) renderJournalCore(di.value);
-      if (devoirsSub === 'devoirs' && document.getElementById('devoirs').classList.contains('active')){ try{ renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); }catch(e){} }
+      if (agSub === 'devoirs' && document.getElementById('journal').classList.contains('active')){ try{ renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); }catch(e){} }
       const ev = document.getElementById('evaluations');
       if (ev && ev.classList.contains('active')){ try{ const ed = document.getElementById('evalDate'); if (ed && ed.value) renderEvaluations(ed.value); if (document.getElementById('evalDomaineMode').style.display !== 'none') renderEvalDomaine(); }catch(e){} } });
   }
@@ -8372,7 +8405,139 @@ const EN_BRIQUES = 7, EN_CHAP = 3; // tuteur : ≥ 7 validations dans ≥ 3 noti
 const EN_GKEY = 'cahier_de_classe_entraide_groupes_v1';
 const EN_COL = { Lecture: '#4682B4', Graphie: '#BA55D3', Maths: '#E8833A', EDL: '#2E9E8F', Dictée: '#C2491D', 'Calcul mental': '#5B6ABF', Problèmes: '#8D6E63' };
 let enFold = { bin: true, notion: false };
-let enDom = 'Tous', enPer = 7, enStud = '', enSec = 'reprendre', enMode = 'tuteur', enSize = 4, enSeed = 1;
+let enSince = '', modSub = 'entr', enDom = 'Tous', enPer = 7, enStud = '', enSec = 'tableau', enMode = 'tuteur', enSize = 4, enSeed = 1;
+
+function computeEntraide(){
+  const store = loadEvalStore().filter(r => STUDENTS.includes(r.eleve));
+  const today = fmtDate(new Date());
+  let from = ''; if (enSince) from = enSince; else if (enPer){ const d = new Date(); d.setDate(d.getDate() - enPer); from = fmtDate(d); }
+  const notions = {}, tot = {};
+  store.forEach(r => {
+    const n = parseInt(r.score, 10) || 0, k = r.discipline + '||' + r.titre;
+    tot[k] = tot[k] || {}; tot[k][r.eleve] = (tot[k][r.eleve] || 0) + n;
+    if (r.date > today || (from && r.date < from)) return;
+    if (!n && !r.tried) return;
+    const o = notions[k] = notions[k] || { disc: r.discipline, titre: r.titre, domaine: r.domaine || '', last: '', tried: new Set() };
+    if (r.date > o.last) o.last = r.date;
+    if (r.tried && !n) o.tried.add(r.eleve);
+  });
+  const reprendre = Object.entries(notions).map(([k, o]) => {
+    const zero = STUDENTS.filter(s => !((tot[k] || {})[s] > 0) && !o.tried.has(s));
+    const tried = STUDENTS.filter(s => !((tot[k] || {})[s] > 0) && o.tried.has(s));
+    return Object.assign({}, o, { key: k, zero, tried });
+  }).filter(o => o.zero.length || o.tried.length).sort((a, b) => b.last.localeCompare(a.last));
+  const tut = {};
+  Object.entries(tot).forEach(([k, byS]) => { const disc = k.split('||')[0]; Object.entries(byS).forEach(([s, n]) => { if (n >= EN_BRIQUES){ tut[disc] = tut[disc] || {}; tut[disc][s] = (tut[disc][s] || 0) + 1; } }); });
+  const tutors = {};
+  Object.entries(tut).forEach(([d, m]) => { const l = Object.entries(m).filter(([, c]) => c >= EN_CHAP).sort((a, b) => b[1] - a[1]); if (l.length) tutors[d] = l; });
+  return { reprendre, tutors };
+}
+
+
+// ---------- Modalités : Tutorats (notes) ----------
+function tutLoad(){ const h = HUB['tutorats']; return (h && Array.isArray(h.data) && h.data) || []; }
+function tutSave(l){ hubPut('tutorats', 'tutorats', 'Tutorats', l); }
+const MEDIA_PFX = 'cahier_media_';   // photos / enregistrements : gardés sur cet appareil
+function mediaGet(id){ try{ return localStorage.getItem(MEDIA_PFX + id) || ''; }catch(e){ return ''; } }
+function mediaSet(id, v){ try{ localStorage.setItem(MEDIA_PFX + id, v); return true; }catch(e){ showToast('Stockage plein : média non gardé'); return false; } }
+function mediaHtml(id){ const m = id && mediaGet(id); if (!m) return ''; return m.startsWith('data:audio') ? `<audio controls src="${m}"></audio>` : `<img class="md-img" src="${m}" alt="">`; }
+function mediaFromFile(file, id, done){
+  if (!file) return;
+  if (file.type.startsWith('image/')){ const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); mediaSet(id, c.toDataURL('image/jpeg', 0.6)); done(); }; im.src = r.result; }; r.readAsDataURL(file); }
+  else { const r = new FileReader(); r.onload = () => { mediaSet(id, r.result); done(); }; r.readAsDataURL(file); }
+}
+function renderTutorats(){
+  const l = tutLoad().slice().sort((a, b) => (a.ok - b.ok) || (b.d || '').localeCompare(a.d || ''));
+  const opt = v => `<option value="">—</option>` + STUDENTS.map(n => `<option${n === v ? ' selected' : ''}>${escHtml(n)}</option>`).join('');
+  return `<h4 class="en-h">📝 Tutorats faits, en attente de validation</h4>
+  <div class="md-add"><select id="tuT">${opt('')}</select> ➜ <select id="tuE">${opt('')}</select><input id="tuN" type="text" placeholder="Notion"><button class="nl-chip" data-md="tuadd">＋ Ajouter</button></div>
+  <div class="en-grid">${l.map(t => `<div class="en-card md-note${t.ok ? ' md-ok' : ''}" data-tid="${t.id}"><h3>${escHtml(t.n || 'Notion ?')}</h3><div class="en-dom">${escHtml((t.t || '?').split(' ')[0])} (tuteur) ➜ ${escHtml((t.e || '?').split(' ')[0])} · ${(t.d || '').slice(5).split('-').reverse().join('/')}</div>${mediaHtml(t.id)}
+    <textarea data-tut-c placeholder="Remarque…">${escHtml(t.c || '')}</textarea><div class="md-row"><label class="nl-chip">📷/🎤 <input type="file" accept="image/*,audio/*" hidden data-md-file></label><button class="nl-chip" data-md="tuok">${t.ok ? '↩ À valider' : '✓ Validé'}</button><button class="nl-chip" data-md="tudel">🗑</button></div></div>`).join('') || '<div class="empty-note">Aucun tutorat noté.</div>'}</div>`;
+}
+
+// ---------- Modalités : Mission ----------
+let msSec = 'groupes', msSize = 4, msSeed = 1, msOpen = '';
+function msLoad(k){ const h = HUB[k]; return (h && Array.isArray(h.data) && h.data) || []; }
+function msComps(){ const m = {}; loadEvalStore().forEach(r => { if (r.titre) m[r.discipline + ' — ' + r.titre] = 1; }); return Object.keys(m).sort(); }
+function msLevelSpeed(){ const lv = enLevels('Tous'), fl = {}; STUDENTS.forEach(n => { const l = fluList(n); fl[n] = l.length ? l[l.length - 1].v : 0; });
+  const mf = Math.max(1, ...Object.values(fl)); const o = {}; STUDENTS.forEach(n => o[n] = lv[n] + fl[n] / mf * 5); return o; }
+function msBuild(k, seed){
+  const sc = msLevelSpeed(), rnd = enRng(seed * 131 + 7), jit = {}; STUDENTS.forEach(n => jit[n] = sc[n] + rnd() * 1.5);
+  const o = STUDENTS.slice().sort((a, b) => jit[b] - jit[a]), g = Math.max(1, Math.round(o.length / k)), groups = Array.from({ length: g }, () => []);
+  o.forEach((n, i) => groups[Math.min(g - 1, Math.floor(i / (o.length / g)))].push(n)); return groups;
+}
+function renderMission(box){
+  const secs = [['groupes', '👥 Groupes'], ['liste', '📋 Missions'], ['notes', '🗒 Notes libres']];
+  let h = `<div class="en-seg">${secs.map(([k, t]) => `<button class="en-sg${msSec === k ? ' on' : ''}" data-ms="sec" data-v="${k}">${t}</button>`).join('')}</div>`;
+  if (msSec === 'groupes'){
+    const prop = msBuild(msSize, msSeed), sc = msLevelSpeed(), saved = msLoad('missiongroupes').slice().reverse();
+    h += `<h4 class="en-h">👥 Groupes homogènes <small>niveau + rapidité (fluence)</small></h4><div class="en-mode">${[2, 3, 4, 5, 6].map(k => `<button class="en-chip${msSize === k ? ' on' : ''}" data-ms="size" data-v="${k}">de ${k}</button>`).join('')}<span class="en-sp"></span><button class="en-chip" data-ms="shuffle">🔀 Autre</button><button class="en-chip keep" data-ms="keep">✓ Garder</button></div>
+      <div class="en-grid en-gr">${prop.map((g, i) => `<div class="en-card" style="--c:#8D6E63"><h3>Groupe ${i + 1}</h3><div class="en-pills">${g.map(n => `<span class="en-pill grp">${escHtml(n.split(' ')[0])}</span>`).join('')}</div></div>`).join('')}</div>
+      <h4 class="en-h">Listes gardées</h4>${saved.map(x => `<details class="en-fold"><summary>${(x.d || '').split('-').reverse().join('/')} · ${x.g.length} groupes <button class="nl-chip" data-ms="gdel" data-id="${x.id}">🗑</button></summary>${x.g.map((g, i) => `<div><b>G${i + 1}</b> ${g.map(n => escHtml(n.split(' ')[0])).join(', ')}</div>`).join('')}</details>`).join('') || '<div class="empty-note">Aucune liste gardée.</div>'}`;
+  } else if (msSec === 'liste'){
+    const l = msLoad('missions'), comps = msComps();
+    h += `<h4 class="en-h">📋 Missions possibles</h4><div class="md-add"><input id="msProg" type="text" placeholder="Progression / période"><input id="msDom" type="text" placeholder="Domaine" list="msDomL"><input id="msTit" type="text" placeholder="Titre de la mission"><button class="nl-chip" data-ms="add">＋ Ajouter</button></div><datalist id="msDomL">${['Lecture', 'Maths', 'Graphie', 'EDL', 'Dictée', 'Calcul mental', 'Problèmes', 'Questionner le monde'].map(d => `<option>${d}</option>`).join('')}</datalist>`;
+    const groups = {}; l.forEach(m => { const k = (m.prog || 'Sans progression') + ' › ' + (m.dom || 'Sans domaine'); (groups[k] = groups[k] || []).push(m); });
+    h += Object.keys(groups).sort().map(k => `<div class="en-notion"><div class="en-nt"><b>${escHtml(k)}</b></div>${groups[k].map(m => { const op = msOpen === m.id; return `<div class="ms-m${op ? ' open' : ''}" data-mid="${m.id}"><div class="ms-h" data-ms="tog" data-id="${m.id}">${op ? '▾' : '▸'} <b>${escHtml(m.t)}</b> <small>${(m.done || []).length ? '✓ ' + m.done.slice(-1)[0].split('-').reverse().join('/') : ''}</small></div>
+      ${op ? `<div class="ms-b"><label>Consigne</label><textarea data-ms-f="c" placeholder="Consigne de la mission…">${escHtml(m.c || '')}</textarea>
+      <label>Compétences / critères de validation</label><div class="ms-comps">${(m.comps || []).map((c, i) => `<span class="en-pill tut">${escHtml(c)} <button class="nl-ib" data-ms="cdel" data-i="${i}">✕</button></span>`).join('')}</div>
+      <select data-ms-f="addcomp"><option value="">＋ ajouter une compétence (liste des évaluations)…</option>${comps.filter(c => !(m.comps || []).includes(c)).map(c => `<option>${escHtml(c)}</option>`).join('')}</select><input type="text" data-ms-f="addfree" placeholder="ou écrire un critère puis Entrée">
+      <div class="ms-dates"><b>Fait le :</b> ${(m.done || []).map(d => `<span class="en-pill">${d.split('-').reverse().join('/')}</span>`).join('') || '<em>jamais</em>'} <button class="nl-chip" data-ms="done">✓ Fait aujourd'hui</button> <input type="date" data-ms-f="doneDate"></div>
+      <div class="md-row"><button class="nl-chip" data-ms="print">🖨 Afficher / imprimer</button><button class="nl-chip" data-ms="del">🗑 Supprimer</button></div></div>` : ''}</div>`; }).join('')}</div>`).join('') || '<div class="empty-note">Aucune mission : ajoute-en une ci-dessus.</div>';
+  } else {
+    const l = msLoad('missionnotes').slice().reverse();
+    h += `<h4 class="en-h">🗒 Notes libres</h4><div class="md-add"><input id="mnT" type="text" placeholder="Nouvelle note…"><label class="nl-chip">📷/🎤<input type="file" accept="image/*,audio/*" hidden id="mnF"></label><button class="nl-chip" data-ms="nadd">＋</button></div><div class="en-grid">${l.map(n => `<div class="en-card md-note" data-nid="${n.id}"><h3>${escHtml(n.t)}</h3><div class="en-dom">${(n.d || '').split('-').reverse().join('/')}</div>${mediaHtml(n.id)}<textarea data-mn-c placeholder="Détails…">${escHtml(n.c || '')}</textarea><div class="md-row"><label class="nl-chip">📷/🎤<input type="file" accept="image/*,audio/*" hidden data-mn-file></label><button class="nl-chip" data-ms="ndel">🗑</button></div></div>`).join('') || '<div class="empty-note">Aucune note.</div>'}</div>`;
+  }
+  box.innerHTML = h;
+}
+function msPrint(m){
+  let hd = document.getElementById('msHost'); if (!hd){ hd = document.createElement('div'); hd.id = 'msHost'; document.body.appendChild(hd);
+    hd.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (!b) return; if (b.dataset.mp === 'x') hd.classList.add('hide'); else { document.body.classList.add('ms-printing'); setTimeout(() => { try{ window.print(); }catch(x){} setTimeout(() => document.body.classList.remove('ms-printing'), 500); }, 60); } }); }
+  hd.innerHTML = `<div class="jp-bar"><button data-mp="p">🖨 Imprimer</button><button data-mp="x">✕ Fermer</button></div><div class="ms-sheet"><div class="ms-st">🎯 Mission</div><h1>${escHtml(m.t)}</h1><div class="ms-sd">${escHtml(m.dom || '')} ${m.prog ? '· ' + escHtml(m.prog) : ''}</div><div class="ms-sc">${escHtml(m.c || '').replace(/\n/g, '<br>') || '…'}</div>${(m.comps || []).length ? `<h3>Je réussis si…</h3><ul>${m.comps.map(c => `<li>☐ ${escHtml(c)}</li>`).join('')}</ul>` : ''}</div>`;
+  hd.classList.remove('hide');
+}
+(function modInit(){
+  document.querySelectorAll('#modSeg button').forEach(b => b.addEventListener('click', () => { modSub = b.dataset.mod; renderAutonomie(); }));
+  const box = () => document.getElementById('autonomieContent');
+  const msSave = (k, l) => hubPut(k, k, k === 'missions' ? 'Missions' : k === 'missiongroupes' ? 'Groupes de mission' : 'Notes mission', l);
+  const uid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), today = () => fmtDate(new Date());
+  document.addEventListener('click', e => {
+    const bx = box(); if (!bx || !bx.contains(e.target)) return; const t = e.target;
+    const md = t.closest('[data-md]');
+    if (md){ const l = tutLoad().slice(), id = (t.closest('[data-tid]') || {}).dataset && t.closest('[data-tid]').dataset.tid, it = l.find(x => x.id === id);
+      if (md.dataset.md === 'tuadd'){ const T = bx.querySelector('#tuT').value, E = bx.querySelector('#tuE').value, N = bx.querySelector('#tuN').value.trim(); if (!T || !E){ showToast('Choisis le tuteur et le tutoré'); return; } l.push({ id: uid(), t: T, e: E, n: N, d: today(), ok: false, c: '' }); tutSave(l); }
+      else if (it && md.dataset.md === 'tuok'){ it.ok = !it.ok; tutSave(l); }
+      else if (it && md.dataset.md === 'tudel'){ tutSave(l.filter(x => x !== it)); }
+      return renderAutonomie(); }
+    const ms = t.closest('[data-ms]'); if (!ms) return; const a = ms.dataset.ms;
+    if (a === 'sec'){ msSec = ms.dataset.v; return renderAutonomie(); }
+    if (a === 'size'){ msSize = +ms.dataset.v; msSeed++; return renderAutonomie(); }
+    if (a === 'shuffle'){ msSeed++; return renderAutonomie(); }
+    if (a === 'keep'){ const l = msLoad('missiongroupes').slice(); l.push({ id: uid(), d: today(), g: msBuild(msSize, msSeed) }); msSave('missiongroupes', l.slice(-12)); msSeed++; showToast('Liste gardée'); return renderAutonomie(); }
+    if (a === 'gdel'){ e.preventDefault(); msSave('missiongroupes', msLoad('missiongroupes').filter(x => x.id !== ms.dataset.id)); return renderAutonomie(); }
+    const l = msLoad('missions').slice(), mid = (t.closest('[data-mid]') || { dataset: {} }).dataset.mid, m = l.find(x => x.id === mid);
+    if (a === 'add'){ const T = bx.querySelector('#msTit').value.trim(); if (!T) return; l.push({ id: uid(), t: T, prog: bx.querySelector('#msProg').value.trim(), dom: bx.querySelector('#msDom').value.trim(), c: '', comps: [], done: [] }); msSave('missions', l); msOpen = l[l.length - 1].id; }
+    else if (a === 'tog'){ msOpen = msOpen === ms.dataset.id ? '' : ms.dataset.id; }
+    else if (m && a === 'done'){ m.done = (m.done || []).concat(today()); msSave('missions', l); }
+    else if (m && a === 'cdel'){ m.comps.splice(+ms.dataset.i, 1); msSave('missions', l); }
+    else if (m && a === 'del'){ msSave('missions', l.filter(x => x !== m)); msOpen = ''; }
+    else if (m && a === 'print'){ return msPrint(m); }
+    else if (a === 'nadd'){ const T = bx.querySelector('#mnT').value.trim(), f = bx.querySelector('#mnF').files[0]; if (!T && !f) return; const n = msLoad('missionnotes').slice(), id = uid(); n.push({ id, t: T || 'Note', d: today(), c: '' }); msSave('missionnotes', n); if (f) return mediaFromFile(f, id, renderAutonomie); }
+    else if (a === 'ndel'){ const id = t.closest('[data-nid]').dataset.nid; msSave('missionnotes', msLoad('missionnotes').filter(x => x.id !== id)); try{ localStorage.removeItem(MEDIA_PFX + id); }catch(x){} }
+    renderAutonomie();
+  });
+  document.addEventListener('change', e => {
+    const bx = box(); if (!bx || !bx.contains(e.target)) return; const t = e.target;
+    const tn = t.closest('[data-tid]'), nn = t.closest('[data-nid]'), mm = t.closest('[data-mid]');
+    if (tn && t.hasAttribute('data-md-file')){ return mediaFromFile(t.files[0], tn.dataset.tid, renderAutonomie); }
+    if (tn && t.hasAttribute('data-tut-c')){ const l = tutLoad().slice(), it = l.find(x => x.id === tn.dataset.tid); if (it){ it.c = t.value; tutSave(l); } return; }
+    if (nn && t.hasAttribute('data-mn-file')){ return mediaFromFile(t.files[0], nn.dataset.nid, renderAutonomie); }
+    if (nn && t.hasAttribute('data-mn-c')){ const l = msLoad('missionnotes').slice(), it = l.find(x => x.id === nn.dataset.nid); if (it){ it.c = t.value; hubPut('missionnotes', 'missionnotes', 'Notes mission', l); } return; }
+    if (mm && t.dataset.msF){ const l = msLoad('missions').slice(), m = l.find(x => x.id === mm.dataset.mid); if (!m) return; const f = t.dataset.msF;
+      if (f === 'c') m.c = t.value; else if (f === 'addcomp' && t.value) m.comps = (m.comps || []).concat(t.value); else if (f === 'addfree' && t.value.trim() && !(m.comps || []).includes(t.value.trim())) m.comps = (m.comps || []).concat(t.value.trim()); else if (f === 'doneDate' && t.value) m.done = (m.done || []).concat(t.value).sort(); else return;
+      hubPut('missions', 'missions', 'Missions', l); if (f !== 'c') renderAutonomie(); }
+  });
+})();
 
 // ---------- Propositions de binômes et de groupes hétérogènes ----------
 const EN_HKEY = 'cahier_de_classe_entrainement_hist_v1';
@@ -8423,12 +8588,24 @@ function renderEntraide(content){
   const ngroups = new Set(P.units.filter(u => u.comp && okD(u.comp.discipline) && okS([u.a, u.b].filter(Boolean))).map(u => u.comp.label)).size;
   const nel = (enStud ? [enStud] : STUDENTS).filter(n => (P.plan[n] || []).some(p => okD(p.comp.discipline)) || rl0.some(o => o.zero.includes(n) || o.tried.includes(n))).length;
   const ntut = Object.keys(tutors).filter(okD).reduce((n, d) => n + tutors[d].length, 0);
-  let h = `<div class="en-seg">${[['reprendre', '🔁', 'À reprendre', rl0.length], ['binomes', '🧩', 'Binômes', ngroups], ['groupes', '👥', 'Groupes', ''], ['eleves', '🎯', 'Par élève', nel], ['tuteurs', '🌟', 'Tuteurs', ntut]].map(([k, ic, t, n]) => `<button class="en-sg${enSec === k ? ' on' : ''}" data-en="sec" data-v="${k}"><span>${ic}</span>${t}${n !== '' ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`;
+  const MODSEC = { entr: ['tableau', 'groupes', 'eleves'], auto: ['binomes', 'tuteurs', 'tutorats'], valid: ['reprendre'] };
+  const secs = MODSEC[modSub] || MODSEC.entr; if (!secs.includes(enSec)) enSec = secs[0];
+  const tabl = rl0.filter(o => o.zero.length || o.tried.length);
+  let h = secs.length > 1 ? `<div class="en-seg">${[['tableau', '🪑', 'Au tableau', tabl.length], ['groupes', '👥', 'Groupes', ''], ['eleves', '🎯', 'Par élève', nel], ['binomes', '🧩', 'Binômes', ngroups], ['tuteurs', '🌟', 'Tuteurs', ntut], ['tutorats', '📝', 'Tutorats', tutLoad().filter(t => !t.ok).length], ['reprendre', '🔁', 'Non validés', rl0.length]].filter(x => secs.includes(x[0])).map(([k, ic, t, n]) => `<button class="en-sg${enSec === k ? ' on' : ''}" data-en="sec" data-v="${k}"><span>${ic}</span>${t}${n !== '' ? `<b>${n}</b>` : ''}</button>`).join('')}</div>` : '';
   h += `<div class="en-bar">${['Tous'].concat(doms).map(d => `<button class="en-chip${d === enDom ? ' on' : ''}" data-en="dom" data-d="${escHtml(d)}">${escHtml(d)}</button>`).join('')}<select class="en-sel" id="enStud"><option value="">Tous les élèves</option>${STUDENTS.map(n => `<option value="${escHtml(n)}"${n === enStud ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}</select></div>`;
+  if (enSec === 'tutorats') h = h.replace(/<div class="en-bar">[\s\S]*$/, '');
+  // --- 0. Au tableau (leçon / modelage)
+  if (enSec === 'tableau'){
+    h += `<h4 class="en-h">🪑 Au tableau — leçon / modelage <span class="en-per">${[[7, '7 j'], [15, '15 j']].map(([v, t]) => `<button class="en-chip sm${enPer === v && !enSince ? ' on' : ''}" data-en="per" data-v="${v}">${t}</button>`).join('')}</span></h4><div class="en-hint">Enfants qui ne valident pas le test de positionnement (0 validation) ou ont essayé sans réussir : ils viennent au tableau.</div>`;
+    if (!tabl.length) h += '<div class="empty-note">Personne à appeler au tableau sur cette période. 🎉</div>';
+    h += '<div class="en-grid">' + tabl.map(o => { const pl = (arr, c) => arr.map(n => `<span class="en-pill ${c}${n === enStud ? ' me' : ''}">${fn(n)}</span>`).join('');
+      return `<div class="en-card" style="--c:${col(o.disc)}"><h3>${escHtml(o.titre)}</h3><div class="en-dom">${escHtml(o.disc)}</div>${o.zero.length ? `<div class="en-row"><span class="en-badge l">Leçon</span>${pl(o.zero, 'zero')}</div>` : ''}${o.tried.length ? `<div class="en-row"><span class="en-badge m">Modelage</span>${pl(o.tried, 'tried')}</div>` : ''}</div>`; }).join('') + '</div>';
+  }
+  if (enSec === 'tutorats') h += renderTutorats();
   // --- 1. À reprendre
   const rl = reprendre.filter(o => okD(o.disc) && okS(o.zero.concat(o.tried)));
   if (enSec === 'reprendre'){
-  h += `<h4 class="en-h">🔁 À reprendre avec moi <span class="en-per">${[[7, '7 j'], [15, '15 j'], [0, 'Tout']].map(([v, t]) => `<button class="en-chip sm${enPer === v ? ' on' : ''}" data-en="per" data-v="${v}">${t}</button>`).join('')}</span></h4>`;
+  h += `<div class="en-since">Depuis le <input type="date" id="enSince" value="${enSince}"> ${enSince ? '<button class="en-chip sm" data-en="since0">✕ effacer</button>' : ''}</div><h4 class="en-h">🔁 Items non validés <span class="en-per">${[[7, '7 j'], [15, '15 j'], [0, 'Tout']].map(([v, t]) => `<button class="en-chip sm${enPer === v && !enSince ? ' on' : ''}" data-en="per" data-v="${v}">${t}</button>`).join('')}</span></h4>`;
   if (!rl.length) h += '<div class="empty-note">Rien à reprendre sur cette période. 🎉</div>';
   h += '<div class="en-grid">' + rl.map(o => {
     const tl = (tutors[o.disc] || []).map(([n]) => n).filter(n => !o.zero.includes(n) && !o.tried.includes(n)).slice(0, 5);
@@ -8455,7 +8632,7 @@ function renderEntraide(content){
   const who = (enStud ? [enStud] : STUDENTS).filter(n => (P.plan[n] || []).some(p => okD(p.comp.discipline)) || rl.some(o => o.zero.includes(n) || o.tried.includes(n)));
   if (enSec === 'groupes'){
   const lv = enLevels(enDom), prop = enBuild(enSize, lv, enSeed);
-  h += `<h4 class="en-h">👥 Groupes hétérogènes <small>${enDom === 'Tous' ? 'tous domaines' : escHtml(enDom)}</small></h4><div class="en-mode">${[3, 4, 5].map(k => `<button class="en-chip${enSize === k ? ' on' : ''}" data-en="size" data-v="${k}">Groupes de ${k}</button>`).join('')}<span class="en-sp"></span><button class="en-chip" data-en="shuffle">🔀 Autre proposition</button><button class="en-chip keep" data-en="keepg">✓ Garder</button></div><div class="en-grid en-gr">${prop.map((g, i) => `<div class="en-card" style="--c:${['#4682B4', '#E8833A', '#2E9E8F', '#BA55D3', '#C2491D', '#5B6ABF', '#8D6E63', '#7CB342'][i % 8]}"><h3>Groupe ${i + 1} <small class="en-tg">niveau ${g.reduce((a, n) => a + lv[n], 0)}</small></h3><div class="en-pills">${g.map(n => `<span class="en-pill grp">${fn(n)}<small>${lv[n]}</small></span>`).join('')}</div></div>`).join('')}</div><div class="en-hint">Chaque groupe mélange des niveaux (répartition « en serpentin ») et évite les groupes déjà gardés.</div>`;
+  h += `<h4 class="en-h">👥 Groupes hétérogènes <small>${enDom === 'Tous' ? 'tous domaines' : escHtml(enDom)}</small></h4><div class="en-mode">${[2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="en-chip${enSize === k ? ' on' : ''}" data-en="size" data-v="${k}">Groupes de ${k}</button>`).join('')}<span class="en-sp"></span><button class="en-chip" data-en="shuffle">🔀 Autre proposition</button><button class="en-chip keep" data-en="keepg">✓ Garder</button></div><div class="en-grid en-gr">${prop.map((g, i) => `<div class="en-card" style="--c:${['#4682B4', '#E8833A', '#2E9E8F', '#BA55D3', '#C2491D', '#5B6ABF', '#8D6E63', '#7CB342'][i % 8]}"><h3>Groupe ${i + 1} <small class="en-tg">niveau ${g.reduce((a, n) => a + lv[n], 0)}</small></h3><div class="en-pills">${g.map(n => `<span class="en-pill grp">${fn(n)}<small>${lv[n]}</small></span>`).join('')}</div></div>`).join('')}</div><div class="en-hint">Chaque groupe mélange des niveaux (répartition « en serpentin ») et évite les groupes déjà gardés.</div>`;
   }
   if (enSec === 'eleves'){
   h += `<h4 class="en-h">🎯 Pistes de travail par élève</h4>`;
@@ -8472,6 +8649,7 @@ function renderEntraide(content){
   if (enSec === 'tuteurs') h += `<div class="en-tut-all"><h4 class="en-h">🌟 Tuteurs possibles <small>(≥ ${EN_BRIQUES} validations dans ≥ ${EN_CHAP} notions d'un domaine)</small></h4><div class="en-strip">${tdoms.length ? tdoms.map(d => `<div class="en-sc" style="--c:${col(d)}"><b>${escHtml(d)}</b><div>${tutors[d].map(([s, c]) => `<span class="en-pill tut">${fn(s)} <small>${c}</small></span>`).join('')}</div></div>`).join('') : '<span class="en-none">Pas encore de tuteur.</span>'}</div></div>`;
   content.innerHTML = h;
   content.querySelectorAll('details.en-fold').forEach(d => d.addEventListener('toggle', () => { enFold[d.dataset.f] = d.open; }));
+  const sd = content.querySelector('#enSince'); if (sd) sd.addEventListener('change', () => { enSince = sd.value; renderAutonomie(); });
   const sel = content.querySelector('#enStud'); if (sel) sel.addEventListener('change', () => { enStud = sel.value; renderAutonomie(); });
 }
 document.addEventListener('click', e => {
@@ -8483,7 +8661,8 @@ document.addEventListener('click', e => {
   else if (b.dataset.en === 'shuffle') enSeed++;
   else if (b.dataset.en === 'keep'){ enKeep(enMode, enBuild(enMode, enLevels(enDom), enSeed)); enSeed++; }
   else if (b.dataset.en === 'keepg'){ enKeep(enSize, enBuild(enSize, enLevels(enDom), enSeed)); enSeed++; }
-  else if (b.dataset.en === 'per') enPer = parseInt(b.dataset.v, 10) || 0;
+  else if (b.dataset.en === 'per'){ enPer = parseInt(b.dataset.v, 10) || 0; enSince = ''; }
+  else if (b.dataset.en === 'since0') enSince = '';
   renderAutonomie();
 });
 
@@ -8494,6 +8673,9 @@ function renderAutonomie(){
   content.innerHTML = ''; detail.innerHTML = '';
   document.getElementById('autoCount').textContent = `· ${STUDENTS.length} élèves`;
   document.querySelectorAll('#autoSubtabs button').forEach(b => b.classList.toggle('on', b.dataset.v === autoView));
+  document.getElementById('autoSubtabs').style.display = 'none';
+  document.querySelectorAll('#modSeg button').forEach(b => b.classList.toggle('on', b.dataset.mod === modSub));
+  if (modSub === 'mission'){ renderMission(content); return; }
   if (autoView === 'entraide'){ renderEntraide(content); return; }
   const { comps, plan, units } = computeAutonomiePlan();
   if (comps.length === 0){
@@ -8761,7 +8943,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       refreshProgressionData().then(ok => { if (ok) renderJournal(document.getElementById('journalDate').value); });
       if (agSub !== 'journal') agSwitch(agSub);
     }
-    if (btn.dataset.tab === 'devoirs') devoirsSubRefresh();
+    if (btn.dataset.tab === 'devoirs'){ clEnsureInit(); orgRender(); }
     if (btn.dataset.tab === 'temps') ttOnOpen();
     if (btn.dataset.tab === 'classe') clOnOpen();
     if (btn.dataset.tab === 'evaluations'){
@@ -9268,7 +9450,8 @@ const NL_COLOR_NAMES = ['blanc', 'marron', 'rouge', 'orange', 'jaune', 'vert cla
 const NL_DEFAULT = '#FFF6BF';   // couleur des anciennes notes sans couleur choisie
 let NL = []; try{ NL = JSON.parse(localStorage.getItem(NL_KEY) || '[]') || []; }catch(e){ NL = []; }
 const NL_KINDS = [['wishlist', '🎁 Wishlist'], ['todo', '✅ To-do'], ['backlog', '📥 Backlog'], ['idee', '💡 Idée']];
-let nlKindFilter = '', nlColorFilter = '', nlSort = 'recent', nlSearch = '';
+let nlOpenSet = new Set();
+let nlKindFilter = '_none', nlColorFilter = '', nlSort = 'recent', nlSearch = '';
 let nlSub = 'notes', nlNoteFilter = '', nlTodoMode = 'liste', nlEventFor = null;
 
 function nlSave(){ try{ localStorage.setItem(NL_KEY, JSON.stringify(NL)); }catch(e){} }
@@ -9340,8 +9523,7 @@ function nlRenderNotes(){
   list = list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || cmp(a, b));
   const cnt = k => notes.filter(n => k === '' ? true : k === '_none' ? !n.kind : n.kind === k).length;
   box.innerHTML = `
-    <div class="nl-addbar"><input type="text" id="nlNoteTitle" placeholder="Nouvelle note (ex. Wishlist matériel, Idée sortie…)"><button class="navbtn" id="nlNoteAdd">+</button></div>
-    <div class="nl-chips">${[['', 'Tout'], ...NL_KINDS, ['_none', 'Sans type']].map(([k, l]) => `<button class="nl-chip${nlKindFilter === k ? ' on' : ''}" data-kind="${k}">${l} <small>${cnt(k)}</small></button>`).join('')}</div>
+    <div class="nl-addbar"><input type="text" id="nlNoteTitle" placeholder="${nlKindFilter && nlKindFilter !== '_none' ? 'Nouvel élément…' : 'Nouvelle note (ex. Wishlist matériel, Idée sortie…)'}"><button class="navbtn" id="nlNoteAdd">+</button></div>
     <div class="nl-chips" style="align-items:center;">
       <input type="search" id="nlNoteSearch" placeholder="🔍 Chercher" value="${escHtml(nlSearch)}" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;width:120px;">
       <select id="nlNoteSort" style="padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;">${[['recent', 'Plus récentes'], ['ancien', 'Plus anciennes'], ['titre', 'Titre A→Z'], ['couleur', 'Par couleur'], ['type', 'Par type']].map(([v, l]) => `<option value="${v}"${nlSort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
@@ -9352,7 +9534,11 @@ function nlRenderNotes(){
   const grid = box.querySelector('#nlNoteGrid');
   if (!list.length) grid.innerHTML = '<div class="empty-note">Aucune note : écris un titre ci-dessus puis « + ».</div>';
   list.forEach(n => {
-    const card = nlEl(`<div class="nl-card" data-id="${n.id}" style="background:${escHtml(n.color || NL_DEFAULT)}">
+    const open = nlOpenSet.has(n.id), its = n.items || [], doneN = its.filter(i => i.done).length;
+    const sortBtns = (!n.kind) ? `<span class="nl-sort">Classer : ${NL_KINDS.map(([k, l]) => `<button class="nl-ib" data-act="sort" data-k="${k}" title="Envoyer vers ${l.replace(/^\S+ /, '')}">${l.split(' ')[0]}</button>`).join('')}</span>` : '';
+    const card = nlEl(`<div class="nl-card${open ? '' : ' nl-folded'}" data-id="${n.id}" style="background:${escHtml(n.color || NL_DEFAULT)}">
+      <div class="nl-fold" data-act="fold"><span class="nl-chev">${open ? '▾' : '▸'}</span><b class="nl-ft">${escHtml(n.title || '(sans titre)')}</b>${its.length ? `<small>${doneN}/${its.length}</small>` : ''}${n.pin ? '📌' : ''}${sortBtns}</div>
+      <div class="nl-det" style="display:${open ? 'block' : 'none'}">
       <div style="display:flex;gap:4px;align-items:center;"><input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre" style="flex:1;min-width:0;"><button class="nl-ib${n.pin ? ' nl-ib-on' : ''}" data-act="pin" title="Épingler en haut">📌</button></div>
       <select class="nl-kind" style="margin:4px 0;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:rgba(255,255,255,.6);font:inherit;font-size:0.78rem;"><option value="">— type —</option>${NL_KINDS.map(([k, l]) => `<option value="${k}"${n.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       ${n.kind ? nlTodoHtml(n) : `<textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>`}
@@ -9360,12 +9546,12 @@ function nlRenderNotes(){
         <span class="nl-dots">${NL_COLORS.map(c => `<i data-color="${c}" style="background:${c};${c === n.color ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
         ${nlEvBadge(n)}
         <button class="nl-ib" data-act="del" title="Supprimer">🗑</button>
-      </div></div>`);
+      </div></div></div>`);
     grid.appendChild(card);
     if (card.querySelector('.nl-body')) nlAutoGrow(card.querySelector('.nl-body'));
     card.querySelectorAll('.nl-ti').forEach(nlAutoGrow);
   });
-  box.querySelector('#nlNoteAdd').onclick = () => { const i = box.querySelector('#nlNoteTitle'); nlNew('note', i.value.trim(), Object.assign(nlNoteFilter ? { cat: nlNoteFilter } : {}, nlKindFilter && nlKindFilter !== '_none' ? { kind: nlKindFilter } : {}, nlColorFilter ? { color: nlColorFilter } : {})); nlRenderNotes(); };
+  box.querySelector('#nlNoteAdd').onclick = () => { const i = box.querySelector('#nlNoteTitle'); { const nn = nlNew('note', i.value.trim(), Object.assign(nlNoteFilter ? { cat: nlNoteFilter } : {}, nlKindFilter && nlKindFilter !== '_none' ? { kind: nlKindFilter } : {}, nlColorFilter ? { color: nlColorFilter } : {})); nlOpenSet.add(nn.id); } nlRenderNotes(); };
   box.querySelector('#nlNoteTitle').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#nlNoteAdd').click(); });
   box.querySelectorAll('.nl-chip[data-cat]').forEach(b => b.onclick = () => { nlNoteFilter = b.dataset.cat; nlRenderNotes(); });
   box.querySelectorAll('.nl-chip[data-kind]').forEach(b => b.onclick = () => { nlKindFilter = b.dataset.kind; nlRenderNotes(); });
@@ -9421,6 +9607,8 @@ function nlRenderNotes(){
     if (e.target.classList && e.target.classList.contains('nl-tadd') && e.target.value.trim()){ const card = e.target.closest('.nl-card'), it = card && nlGet(card.dataset.id); if (it){ it.items.push({ t: e.target.value.trim(), q: '', done: false }); nlTouch(it); nlRenderNotes(); } } }, true);
   grid.addEventListener('click', e => {
     const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
+    const fb = e.target.closest('[data-act="sort"]'); if (fb){ it.kind = fb.dataset.k; nlTouch(it); nlRenderNotes(); return; }
+    if (e.target.closest('.nl-fold')){ if (nlOpenSet.has(it.id)) nlOpenSet.delete(it.id); else nlOpenSet.add(it.id); nlRenderNotes(); return; }
     const tdel = e.target.closest('.nl-tdel'); if (tdel){ it.items.splice(+tdel.closest('.nl-tdi').dataset.k, 1); nlTouch(it); nlRenderNotes(); return; }
     if (e.target.closest('.nl-trm')){ e.preventDefault(); it.items = it.items.filter(i => !i.done); nlTouch(it); nlRenderNotes(); return; }
     const dot = e.target.closest('[data-color]'); if (dot){ it.color = dot.dataset.color; nlTouch(it); nlRenderNotes(); return; }
@@ -9612,31 +9800,23 @@ async function nlEventRemove(){
 }
 
 function nlRenderCurrent(){
-  if (nlSub === 'notes') nlRenderNotes();
+  if (nlSub === 'notes' || nlSub.startsWith('k-')) nlRenderNotes();
   else if (nlSub === 'todo') nlRenderTodo();
   else if (nlSub === 'courses') nlRenderCourses();
 }
 function nlSwitchSub(sub){
   nlSub = sub;
+  if (sub === 'notes') nlKindFilter = '_none'; else if (sub.startsWith('k-')) nlKindFilter = sub.slice(2);
   document.querySelectorAll('[data-lsub]').forEach(b => b.classList.toggle('active', b.dataset.lsub === sub));
-  document.getElementById('nlNotesView').style.display = sub === 'notes' ? '' : 'none';
+  document.getElementById('nlNotesView').style.display = (sub === 'notes' || sub.startsWith('k-')) ? '' : 'none';
   document.getElementById('nlTodoView').style.display = sub === 'todo' ? '' : 'none';
   document.getElementById('nlCoursesView').style.display = sub === 'courses' ? '' : 'none';
   document.getElementById('listesGrilleView').style.display = sub === 'grilles' ? '' : 'none';
   if (sub === 'grilles'){ populateListeSelect(); renderListeContent(); }
   else nlRenderCurrent();
 }
-let devoirsSub = 'prog';
-function devoirsSubRefresh(){
-  document.querySelectorAll('[data-dsub]').forEach(b => b.classList.toggle('active', b.dataset.dsub === devoirsSub));
-  document.getElementById('devoirsView').style.display = devoirsSub === 'devoirs' ? '' : 'none';
-  document.getElementById('progView').style.display = devoirsSub === 'prog' ? '' : 'none';
-  if (devoirsSub === 'prog'){ pxOnOpen(); return; }
-  if (devoirsSub === 'devoirs'){ pxPeek(); renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); return; }
-}
 function initNotesListes(){
   clInit();
-  document.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { devoirsSub = b.dataset.dsub; devoirsSubRefresh(); }));
   ttInit();
   document.querySelectorAll('[data-lsub]').forEach(b => b.addEventListener('click', () => nlSwitchSub(b.dataset.lsub)));
   document.getElementById('nlEvGo').addEventListener('click', nlEventGo);
@@ -9948,7 +10128,7 @@ function ttOnOpen(){ ttRender(); ttSyncFromSheet().then(() => { if (document.get
 const HUB_KEY = 'cahier_classe_hub_v1', HUB_TAB = 'Classe';
 const EVENTS_API_URL = 'https://cahier-de-classe-cp.vercel.app/api/events';
 let HUB = {}; try{ HUB = JSON.parse(localStorage.getItem(HUB_KEY) || '{}') || {}; }catch(e){ HUB = {}; }
-let clSub = 'liste', agSub = 'journal', clSynced = false;
+let clSub = 'liste', agSub = 'journal', clSynced = false, orgSub = 'ateliers';   // Classe s'ouvre sur Infos, Orga sur Ateliers
 const CL = { view: 'year', sy: null, my: null, mm: null, events: [], evErr: '', listId: null, teamId: null, pick: null, edCol: null, askDel: null, sheetDay: null };
 function hubSaveLocal(){ try{ localStorage.setItem(HUB_KEY, JSON.stringify(HUB)); }catch(e){} }
 function hubRowOut(id){ const e = HUB[id]; debouncedSheetSaveRow('HUB|' + id, HUB_TAB, [id, e.type, e.name || '', e.deleted ? '__deleted__' : JSON.stringify(e.data), e.ts], [0]); }
@@ -10011,33 +10191,36 @@ async function clLoadEvents(sy){
 // ---------- rendu général ----------
 function clRender(){
   const ag = document.getElementById('agView');
-  if (ag && (agSub === 'cal' || agSub === 'anniv')){
+  if (ag && agSub === 'cal'){
     const keep = ag.querySelector('.cl-year') ? ag.querySelector('.cl-year').scrollLeft : 0;
-    ag.innerHTML = agSub === 'cal' ? clHtmlCal() : clHtmlAnniv();
+    ag.innerHTML = clHtmlCal();
     const y = ag.querySelector('.cl-year'); if (y){ if (keep) y.scrollLeft = keep; else { const t = y.querySelector('.cl-day.today, .cl-mcol.cur'); if (t) y.scrollLeft = Math.max(0, t.closest('.cl-mcol').offsetLeft - 8); } }
   }
   const box = document.getElementById('clView');
   if (box){
     document.querySelectorAll('#clSeg button').forEach(b => b.classList.toggle('on', b.dataset.cl === clSub));
-    document.getElementById('appelPlanView').style.display = clSub === 'plan' ? '' : 'none';
-    box.style.display = (clSub === 'plan' || clSub === 'modalite') ? 'none' : '';
+    box.style.display = (clSub === 'prog' || clSub === 'modalite') ? 'none' : '';
+    document.getElementById('progView').style.display = clSub === 'prog' ? '' : 'none';
     const om = document.getElementById('obsModaliteMode'); if (om){ om.style.display = clSub === 'modalite' ? 'block' : 'none'; if (clSub === 'modalite') renderObsModaliteList(); }
-    if (clSub === 'liste') box.innerHTML = clHtmlListes(); else if (clSub === 'team') box.innerHTML = clHtmlTeams();
+    if (clSub === 'liste') box.innerHTML = clHtmlListes(); else if (clSub === 'eleves') box.innerHTML = clHtmlEleves(); else if (clSub === 'anniv') box.innerHTML = clHtmlAnniv();
   }
+  if (orgSub === 'team' || orgSub === 'ateliers') orgRefresh();
   clSheetRender();
 }
 function clEnsureInit(){
   if (CL.sy == null){ const t = clToday(); CL.sy = clSchoolYear(t); CL.my = +t.slice(0, 4); CL.mm = +t.slice(5, 7) - 1; clLoadEvents(CL.sy); }
   if (!clSynced){ clSynced = true; hubSync(); }
 }
-function clOnOpen(){ clEnsureInit(); clRender(); if (clSub === 'plan') planOnOpen(); }
+function clOnOpen(){ clEnsureInit(); clRender(); if (clSub === 'prog') pxOnOpen(); }
 function agSwitch(sub){
   agSub = sub;
   document.querySelectorAll('#agSeg button').forEach(b => b.classList.toggle('on', b.dataset.ag === sub));
   document.getElementById('agJournal').style.display = sub === 'journal' ? '' : 'none';
-  document.getElementById('agView').style.display = (sub === 'cal' || sub === 'anniv') ? '' : 'none';
+  document.getElementById('agView').style.display = sub === 'cal' ? '' : 'none';
   document.getElementById('agEdt').style.display = sub === 'edt' ? '' : 'none';
-  if (sub === 'cal' || sub === 'anniv'){ clEnsureInit(); clRender(); }
+  document.getElementById('agDevoirs').style.display = sub === 'devoirs' ? '' : 'none';
+  if (sub === 'devoirs'){ pxPeek(); renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); }
+  if (sub === 'cal'){ clEnsureInit(); clRender(); }
   if (sub === 'edt'){ syncAllEdtFromSheet(true).then(renderEdtAll); renderEdtAll(); }
   if (sub === 'journal') renderJournal(document.getElementById('journalDate').value);
 }
@@ -10118,7 +10301,7 @@ function clHtmlAnniv(){
   const order = [7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6], curM = new Date().getMonth();
   const cards = order.map(m => `<div class="cl-bm${m === curM ? ' cur' : ''}"><h4>${CL_MONTHS[m]}</h4>${(by[m] || []).sort((x, y) => x.d - y.d).map(x => `<div class="cl-br"><span>${x.d}</span><b>${escHtml(x.n)}</b></div>`).join('') || '<small>—</small>'}</div>`).join('');
   const studs = hubStudents();
-  return `<div class="cl-bar"><b>🎂 Anniversaires</b><span class="cl-sp"></span><button class="nl-chip" data-cl-a="bdimport">📥 Importer de mon Google Agenda</button></div>
+  return `<div class="cl-bar"><b>🎂 Anniversaires</b><span class="cl-sp"></span><button class="nl-chip" data-cl-a="pyramid">📊 Pyramide des âges</button><button class="nl-chip" data-cl-a="bdimport">📥 Importer de mon Google Agenda</button></div>
     <div class="cl-bgrid">${cards}</div>
     <details class="plan-box"><summary>✏️ Saisir les dates de naissance (${Object.keys(b).filter(k => b[k]).length}/${studs.length})</summary>
       ${studs.map(n => `<div class="cl-vr"><b style="flex:1">${escHtml(n)}</b><input type="date" data-bd="${escHtml(n)}" value="${b[n] || ''}"></div>`).join('')}
@@ -10131,6 +10314,97 @@ async function clBdayImport(){
   list.forEach(e => { const t = gptNorm(e.title); const s = studs.find(x => new RegExp('\\b' + gptNorm(x).replace(/[^a-z]/g, '') + '\\b').test(t.replace(/[^a-z ]/g, ''))); if (s && !b[s]){ b[s] = e.date; n++; } });
   if (n){ hubPut('bday', 'bday', 'Anniversaires', b); showToast('✓ ' + n + ' anniversaire(s) importé(s)'); clRender(); }
   else showToast(list.length ? 'Aucun prénom d\'élève reconnu dans « ' + list[0].title + ' »' : 'Aucun événement « anniversaire » trouvé dans ton agenda');
+}
+
+
+// ---------- Orga : Ateliers qui tournent / Équipes / Plan de classe ----------
+const AT_POSTS = [
+  { k: 'mission', ico: '🎯', t: 'Mission', sub: 'travail d\'équipe', list: null },
+  { k: 'maitresse', ico: '👩‍🏫', t: 'Atelier avec la maîtresse', sub: '', list: 'Matériel nécessaire' },
+  { k: 'autonomie', ico: '🧩', t: 'Autonomie', sub: '', list: 'Ce qu\'on peut faire' }
+];
+const AT_SEQ = [1, 2, 0];   // rotation 1 : groupe 1 → maîtresse, groupe 2 → autonomie, groupe 3 → mission ; puis chacun passe au poste suivant
+let atEdit = false, atRot = 0;
+function atLoad(){
+  const h = HUB['ateliers'], d = (h && h.data) || {};
+  return { set: d.set || '', groups: d.groups || [0, 1, 2], posts: Object.assign({ mission: { c: '', l: '' }, maitresse: { c: '', l: '' }, autonomie: { c: '', l: '' } }, d.posts || {}) };
+}
+function atSave(d){ hubPut('ateliers', 'ateliers', 'Ateliers', d); }
+function atTeams(d){ const ts = hubOf('equipes'); const set = ts.find(t => t.id === d.set) || ts[0] || null; return { ts, set }; }
+function renderAteliers(){
+  const box = document.getElementById('orgAteliers'); if (!box) return;
+  const d = atLoad(), { ts, set } = atTeams(d), teams = set ? set.data.teams : [];
+  const gName = g => (teams[d.groups[g]] ? teams[d.groups[g]].n : 'Groupe ' + (g + 1));
+  const gMem = g => (teams[d.groups[g]] ? teams[d.groups[g]].m : []);
+  const postOf = (g, r) => AT_SEQ[(g + r) % 3];
+  const cardFor = pi => {
+    const P = AT_POSTS[pi], cfg = d.posts[P.k] || { c: '', l: '' }, g = [0, 1, 2].find(x => postOf(x, atRot) === pi);
+    const items = String(cfg.l || '').split('\n').map(x => x.trim()).filter(Boolean);
+    return `<div class="at-card at-${P.k}"><div class="at-h"><span class="at-ico">${P.ico}</span><div><b>${P.t}</b>${P.sub ? `<small>${P.sub}</small>` : ''}</div><span class="at-g">${escHtml(gName(g))}</span></div>
+      <div class="at-mem">${gMem(g).map(n => `<span>${escHtml(n)}</span>`).join('') || '<em>aucun élève (choisis les équipes ci-dessous)</em>'}</div>
+      ${atEdit ? `<textarea data-at-c="${P.k}" placeholder="Consigne…">${escHtml(cfg.c || '')}</textarea>${P.list ? `<label class="at-lbl">${P.list} (une ligne par élément)</label><textarea data-at-l="${P.k}" placeholder="${P.list}…">${escHtml(cfg.l || '')}</textarea>` : ''}` :
+        `<div class="at-c">${cfg.c ? escHtml(cfg.c).replace(/\n/g, '<br>') : '<em>Consigne à écrire (touche ✏️ Modifier)</em>'}</div>${P.list && items.length ? `<div class="at-l"><b>${P.list}</b><ul>${items.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul></div>` : ''}`}</div>`;
+  };
+  const table = `<table class="at-tab"><thead><tr><th></th>${AT_POSTS.map(P => `<th>${P.ico} ${P.t}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2].map(r => `<tr class="${r === atRot ? 'cur' : ''}" data-at-rot="${r}"><th>Rotation ${r + 1}</th>${AT_POSTS.map((P, pi) => { const g = [0, 1, 2].find(x => postOf(x, r) === pi); return `<td>${escHtml(gName(g))}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  box.innerHTML = `<div class="at-bar"><div class="cl-seg2">${[0, 1, 2].map(r => `<button data-at-rot="${r}" class="${r === atRot ? 'on' : ''}">Rotation ${r + 1}</button>`).join('')}</div>
+      <button class="nl-chip" data-at="next">Rotation suivante ▶</button><button class="nl-chip${atEdit ? ' on' : ''}" data-at="edit">${atEdit ? '✔ Terminer' : '✏️ Modifier les consignes'}</button><button class="nl-chip" data-at="full">⛶ Plein écran</button></div>
+    <div class="at-grid">${[0, 1, 2].map(cardFor).join('')}</div>${table}
+    <details class="plan-box"${set ? '' : ' open'}><summary>👥 Groupes (tirés de Équipes)</summary>
+      ${ts.length ? `<div class="at-sel"><label>Jeu d'équipes <select data-at-set>${ts.map(t => `<option value="${t.id}"${set && t.id === set.id ? ' selected' : ''}>${escHtml(t.name)}</option>`).join('')}</select></label>
+      ${[0, 1, 2].map(g => `<label>Groupe ${g + 1} <select data-at-grp="${g}">${teams.map((t, i) => `<option value="${i}"${d.groups[g] === i ? ' selected' : ''}>${escHtml(t.n)}</option>`).join('')}</select></label>`).join('')}</div>` : '<div class="cl-empty">Crée d\'abord des équipes (bouton 👥 Équipes ci-dessus) ; les élèves de chaque équipe s\'afficheront ici.</div>'}
+    </details>`;
+}
+function orgRefresh(){ if (orgSub === 'ateliers') renderAteliers(); else if (orgSub === 'team'){ const b = document.getElementById('orgTeam'); if (b) b.innerHTML = clHtmlTeams(); } }
+function orgRender(){
+  document.querySelectorAll('#orgSeg button').forEach(b => b.classList.toggle('on', b.dataset.og === orgSub));
+  document.getElementById('orgAteliers').style.display = orgSub === 'ateliers' ? '' : 'none';
+  document.getElementById('orgTeam').style.display = orgSub === 'team' ? '' : 'none';
+  document.getElementById('appelPlanView').style.display = orgSub === 'plan' ? '' : 'none';
+  if (orgSub === 'plan') planOnOpen(); else orgRefresh();
+}
+(function atInit(){
+  const root = () => document.getElementById('orgAteliers');
+  document.addEventListener('click', e => {
+    const box = root(); if (!box || !box.contains(e.target)) return;
+    const r = e.target.closest('[data-at-rot]'); if (r){ atRot = +r.dataset.atRot; return renderAteliers(); }
+    const b = e.target.closest('[data-at]'); if (!b) return;
+    if (b.dataset.at === 'next'){ atRot = (atRot + 1) % 3; return renderAteliers(); }
+    if (b.dataset.at === 'edit'){ atEdit = !atEdit; return renderAteliers(); }
+    if (b.dataset.at === 'full'){ try{ (box.requestFullscreen || box.webkitRequestFullscreen).call(box); }catch(x){} }
+  });
+  document.addEventListener('change', e => {
+    const box = root(); if (!box || !box.contains(e.target)) return; const t = e.target, d = atLoad();
+    if (t.hasAttribute('data-at-set')){ d.set = t.value; d.groups = [0, 1, 2]; atSave(d); renderAteliers(); }
+    else if (t.dataset.atGrp !== undefined){ d.groups[+t.dataset.atGrp] = +t.value; atSave(d); renderAteliers(); }
+    else if (t.dataset.atC || t.dataset.atL){ const k = t.dataset.atC || t.dataset.atL; d.posts[k] = Object.assign({ c: '', l: '' }, d.posts[k]); d.posts[k][t.dataset.atC ? 'c' : 'l'] = t.value; atSave(d); }
+  });
+})();
+
+// ---------- Classe › Élèves : liste source + listes secondaires ----------
+function clHtmlEleves(){
+  const studs = hubStudents(), lists = hubOf('elevelist');
+  const card = l => { const m = new Set(l.data.m || []); return `<div class="cl-elist"><div class="cl-bar"><input class="cl-title" type="text" data-elname="${l.id}" value="${escHtml(l.name)}"><span class="cl-cnt">${m.size}</span><label class="cl-src"><input type="checkbox" data-elsrc="${l.id}"${l.data.src ? ' checked' : ''}> liste source (double niveau)</label><button class="cl-x" data-cl-a="eldel" data-id="${l.id}" title="Supprimer cette liste">🗑</button></div>
+      <div class="cl-chips">${studs.map(n => `<button class="cl-pill${m.has(n) ? ' on' : ''}" data-cl-a="eltog" data-id="${l.id}" data-n="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div></div>`; };
+  return `<div class="cl-bar"><b>🧒 Liste d'élèves</b><span class="cl-sp"></span><button class="nl-chip" data-cl-a="elnew">＋ Nouvelle liste</button></div>
+    <div class="cl-elist src"><div class="cl-bar"><b>Classe</b> <small>liste source · ${studs.length} élèves</small></div><div class="cl-chips">${studs.map(n => `<span class="cl-pill on">${escHtml(n)}</span>`).join('')}</div>
+      <small class="plan-hint">C'est la liste utilisée partout dans l'appli (appel, évaluations, suivi). Les listes ci-dessous sont des sous-groupes ou un autre niveau, à cocher parmi ces prénoms.</small></div>
+    ${lists.map(card).join('') || '<div class="cl-empty">Aucune autre liste. « ＋ Nouvelle liste » pour créer un sous-groupe (ex. lecteurs avancés, CE1…).</div>'}`;
+}
+
+// ---------- Pyramide des âges (imprimable) ----------
+function pyramidHtml(){
+  const b = clBdayData(), today = new Date(), rows = {}; let n = 0;
+  Object.keys(b).forEach(nm => { if (!b[nm] || !STUDENTS.includes(nm)) return; const k = b[nm].slice(0, 7); (rows[k] = rows[k] || []).push(nm); n++; });
+  const keys = Object.keys(rows).sort(), max = Math.max(1, ...keys.map(k => rows[k].length));
+  if (!keys.length) return '<div class="cl-empty">Saisis d\'abord les dates de naissance.</div>';
+  const age = k => { let m = (today.getFullYear() - +k.slice(0, 4)) * 12 + (today.getMonth() + 1 - +k.slice(5, 7)); return Math.floor(m / 12) + ' ans ' + (m % 12) + ' mois'; };
+  return `<div class="py-wrap"><div class="py-t">Pyramide des âges — ${n} élèves</div>` + keys.map(k => `<div class="py-r"><div class="py-l">${CL_MONTHS[+k.slice(5, 7) - 1].slice(0, 4)}. ${k.slice(0, 4)}<small>${age(k)}</small></div><div class="py-b"><div class="py-bar" style="width:${Math.max(18, rows[k].length / max * 100)}%">${rows[k].map(x => `<span>${escHtml(x)}</span>`).join('')}</div></div><div class="py-n">${rows[k].length}</div></div>`).join('') + `<div class="py-f">Plus âgé : ${escHtml(rows[keys[0]][0])} · Plus jeune : ${escHtml(rows[keys[keys.length - 1]].slice(-1)[0])}</div></div>`;
+}
+function pyramidOpen(){
+  let h = document.getElementById('pyHost');
+  if (!h){ h = document.createElement('div'); h.id = 'pyHost'; document.body.appendChild(h);
+    h.addEventListener('click', e => { const b = e.target.closest('[data-py]'); if (!b) return; if (b.dataset.py === 'x') h.classList.add('hide'); else { document.body.classList.add('py-printing'); setTimeout(() => { try{ window.print(); }catch(x){} setTimeout(() => document.body.classList.remove('py-printing'), 500); }, 60); } }); }
+  h.innerHTML = '<div class="jp-bar"><button data-py="p">🖨 Imprimer</button><button data-py="x">✕ Fermer</button></div><div class="jp-prev">' + pyramidHtml() + '</div>'; h.classList.remove('hide');
 }
 
 // ---------- Listes à colonnes ----------
@@ -10180,7 +10454,7 @@ function clTeamMove(name, to){
 }
 let clDrag = null;
 function clPointerDown(e){
-  const ch = e.target.closest('[data-drag]'); if (!ch || clSub !== 'team') return;
+  const ch = e.target.closest('[data-drag]'); if (!ch || orgSub !== 'team') return;
   clDrag = { name: ch.dataset.drag, from: ch.dataset.from, x: e.clientX, y: e.clientY, ghost: null, el: ch, moved: false };
 }
 function clPointerMove(e){
@@ -10205,7 +10479,7 @@ function clPointerEnd(e){
 function clClick(e){
   const dayEl = e.target.closest('[data-cl-day]'); if (dayEl && !e.target.closest('[data-cl-a]')){ return clSheetOpen(dayEl.dataset.clDay); }
   const drop = e.target.closest('[data-drop]');
-  if (drop && CL.pick && clSub === 'team' && !e.target.closest('[data-drag]') && !e.target.closest('input,button')){ return clTeamMove(CL.pick, drop.dataset.drop); }
+  if (drop && CL.pick && orgSub === 'team' && !e.target.closest('[data-drag]') && !e.target.closest('input,button')){ return clTeamMove(CL.pick, drop.dataset.drop); }
   const b = e.target.closest('[data-cl-a]'); if (!b) return; const a = b.dataset.clA, ls = clCurList(), ts = clCurTeamSet();
   if (a === 'sy-' || a === 'sy+'){ CL.sy += a === 'sy+' ? 1 : -1; CL.my = CL.sy; CL.mm = 8; clLoadEvents(CL.sy); return clRender(); }
   if (a === 'vyear'){ CL.view = 'year'; return clRender(); }
@@ -10215,6 +10489,10 @@ function clClick(e){
   if (a === 'vacadd'){ const v = clVacList(CL.sy).slice(); v.push({ n: 'Vacances', from: CL.sy + '-10-01', to: CL.sy + '-10-01' }); hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return clRender(); }
   if (a === 'vacdel'){ const v = clVacList(CL.sy).slice(); v.splice(+b.dataset.i, 1); hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return clRender(); }
   if (a === 'bdimport') return clBdayImport();
+  if (a === 'pyramid') return pyramidOpen();
+  if (a === 'elnew'){ hubPut(hubNewId('elevelist'), 'elevelist', 'Nouvelle liste', { m: [], src: false }); return clRender(); }
+  if (a === 'eldel'){ const l = hubOf('elevelist').find(x => x.id === b.dataset.id); if (l){ if (CL.askDel === l.id){ CL.askDel = null; hubRemove(l.id); } else { CL.askDel = l.id; showToast('Touche encore 🗑 pour supprimer « ' + l.name + ' »'); return; } } return clRender(); }
+  if (a === 'eltog'){ const l = hubOf('elevelist').find(x => x.id === b.dataset.id); if (l){ const m = new Set(l.data.m || []); if (m.has(b.dataset.n)) m.delete(b.dataset.n); else m.add(b.dataset.n); hubPut(l.id, 'elevelist', l.name, Object.assign({}, l.data, { m: Array.from(m) })); } return clRender(); }
   if (a === 'pick'){ CL.listId = b.dataset.id; CL.edCol = null; CL.askDel = null; return clRender(); }
   if (a === 'newlist'){ const tp = CL_TPL[b.dataset.tpl], id = hubNewId('liste'); hubPut(id, 'liste', tp.name, { cols: JSON.parse(JSON.stringify(tp.cols)), marks: {} }); CL.listId = id; return clRender(); }
   if (a === 'mark' && ls){ const n = b.dataset.n, c = b.dataset.c; ls.data.marks[n] = ls.data.marks[n] || {}; const v = ((ls.data.marks[n][c] || 0) + 1) % 3; if (v) ls.data.marks[n][c] = v; else delete ls.data.marks[n][c]; clListSave(ls); b.className = 'cl-mk v' + v; const tdTot = document.querySelectorAll('.cl-tbl tfoot td'); const idx = ls.data.cols.findIndex(x => x.id === c); if (tdTot[idx]) tdTot[idx].innerHTML = '<b>' + hubStudents().filter(s => (ls.data.marks[s] || {})[c] === 1).length + '</b>'; return; }
@@ -10239,15 +10517,18 @@ function clChange(e){
   const t = e.target;
   if (t.dataset.bd !== undefined) { clBdaySet(t.dataset.bd, t.value); return; }
   if (t.dataset.vac){ const v = clVacList(CL.sy).map(x => Object.assign({}, x)), i = +t.dataset.i; v[i][t.dataset.vac] = t.value; hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return; }
+  if (t.dataset.elname){ const l = hubOf('elevelist').find(x => x.id === t.dataset.elname); if (l) hubPut(l.id, 'elevelist', t.value.trim() || 'Liste', l.data); return; }
+  if (t.dataset.elsrc){ const l = hubOf('elevelist').find(x => x.id === t.dataset.elsrc); if (l) hubPut(l.id, 'elevelist', l.name, Object.assign({}, l.data, { src: t.checked })); return; }
   if (t.dataset.lname){ const l = clCurList(); if (l){ l.name = t.value.trim() || 'Liste'; clListSave(l); } return; }
   if (t.dataset.tname){ const l = clCurTeamSet(); if (l){ l.name = t.value.trim() || 'Groupes'; clTeamSave(l); clRender(); } return; }
   if (t.dataset.tm !== undefined){ const l = clCurTeamSet(); if (l){ l.data.teams[+t.dataset.tm].n = t.value.trim() || 'Équipe'; clTeamSave(l); } return; }
 }
 function clInit(){
-  [document.getElementById('clView'), document.getElementById('agView')].forEach(box => { box.addEventListener('click', clClick); box.addEventListener('change', clChange); box.addEventListener('pointerdown', clPointerDown); });
+  [document.getElementById('clView'), document.getElementById('agView'), document.getElementById('orgTeam'), document.getElementById('orgAteliers')].forEach(box => { box.addEventListener('click', clClick); box.addEventListener('change', clChange); box.addEventListener('pointerdown', clPointerDown); });
   window.addEventListener('pointermove', clPointerMove, { passive: false });
   window.addEventListener('pointerup', clPointerEnd); window.addEventListener('pointercancel', clPointerEnd);
-  document.querySelectorAll('#clSeg button').forEach(b => b.addEventListener('click', () => { clSub = b.dataset.cl; CL.askDel = null; clRender(); if (clSub === 'plan') planOnOpen(); }));
+  document.querySelectorAll('#clSeg button').forEach(b => b.addEventListener('click', () => { clSub = b.dataset.cl; CL.askDel = null; clRender(); if (clSub === 'prog') pxOnOpen(); }));
+  document.querySelectorAll('#orgSeg button').forEach(b => b.addEventListener('click', () => { orgSub = b.dataset.og; orgRender(); }));
   document.querySelectorAll('#agSeg button').forEach(b => b.addEventListener('click', () => agSwitch(b.dataset.ag)));
 }
 
@@ -10294,7 +10575,7 @@ function renderSuiviHome(container){
   const sum = document.createElement('summary'); sum.innerHTML = '📊 Détail du bilan par matière <small>touche pour déplier</small>'; det.appendChild(sum);
   const body = document.createElement('div'); body.className = 'sv-ovb'; renderBilanClasse(body); det.appendChild(body);
   container.appendChild(det);
-  { if (!window._lvOpenInit){ window._lvOpenInit = 1; suiviFoldOpen.add('lvclasse'); }
+  { if (!window._lvOpenInit){ window._lvOpenInit = 1; /* replié par défaut */ }
     container.appendChild(makeSuiviFold('lvclasse', '📘 Livret de réussites', 'classe entière ou un élève', buildClasseLivret())); }
   const prof = pfData(), lists = hubOf('liste'), today = fmtDate(new Date()), bdToday = clBdaysOn(today);
   const tiles = document.createElement('div'); tiles.className = 'sv-tiles';
@@ -10919,7 +11200,7 @@ function planOnOpen(){
   document.querySelectorAll('#autoSubtabs button').forEach(b => b.addEventListener('click', () => { autoView = b.dataset.v; renderAutonomie(); }));
   document.getElementById('autoProject').addEventListener('click', () => {
     const titres = { entraide: { reprendre: 'À reprendre avec moi', binomes: 'Binômes d\'entraînement', groupes: 'Groupes hétérogènes', eleves: 'Pistes de travail', tuteurs: 'Tuteurs possibles' }[enSec] || 'Entraînement', binomes: 'Autonomie — Binômes', eleve: 'Autonomie — Par élève', ateliers: 'Autonomie — Ateliers' };
-    projectElement(titres[autoView], [document.getElementById('autonomieContent')]);
+    projectElement((modSub === 'mission' ? 'Mission' : (titres.entraide[enSec] || 'Modalités')), [document.getElementById('autonomieContent')]);
   });
   document.getElementById('comportProject').addEventListener('click', () => {
     projectComportement();
