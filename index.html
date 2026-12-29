@@ -482,9 +482,10 @@
   #orgAteliers:fullscreen{ background:#FBF7EF; padding:16px; overflow:auto; }
   .cl-elist{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:10px; background:#fff; } .cl-elist.src{ background:#FBF7EF; } .cl-src{ font-size:.75rem; color:var(--ink-soft); } 
   #pyHost{ position:fixed; inset:0; z-index:9600; background:#FBF7EF; overflow:auto; padding:12px 14px 40px; box-sizing:border-box; } #pyHost.hide{ display:none; } #pyHost .jp-bar{ display:flex; gap:8px; margin-bottom:10px; } #pyHost .jp-bar button{ border:1px solid #E4DCC9; background:#FFF3DE; border-radius:12px; padding:10px 14px; font:inherit; }
-  .py-wrap{ background:#fff; padding:10px; } .py-t{ font-weight:800; font-size:1.15rem; text-align:center; margin-bottom:10px; } .py-r{ display:flex; align-items:center; gap:8px; margin:3px 0; } .py-l{ width:92px; font-size:.78rem; font-weight:700; text-align:right; } .py-l small{ display:block; font-weight:400; color:#777; }
+  .py-col{ display:flex; align-items:center; gap:6px; font-size:.85rem; background:#fff; border-radius:12px; padding:4px 10px; } .py-col input{ width:34px; height:30px; border:0; padding:0; background:none; }
+  .py-wrap{ background:#fff; padding:10px; } .py-svg{ width:100%; height:auto; display:block; max-height:80vh; } .py-y{ font-size:.8rem; color:#444; } .py-t{ font-weight:800; font-size:1.15rem; text-align:center; margin-bottom:10px; } .py-r{ display:flex; align-items:center; gap:8px; margin:3px 0; } .py-l{ width:92px; font-size:.78rem; font-weight:700; text-align:right; } .py-l small{ display:block; font-weight:400; color:#777; }
   .py-b{ flex:1; display:flex; justify-content:center; } .py-bar{ background:#F6D9A8; border:1px solid #D9A960; border-radius:8px; padding:4px 6px; display:flex; flex-wrap:wrap; gap:4px; justify-content:center; } .py-bar span{ font-size:.74rem; background:rgba(255,255,255,.7); border-radius:6px; padding:1px 6px; } .py-n{ width:22px; font-weight:800; } .py-f{ text-align:center; font-size:.78rem; color:#777; margin-top:8px; }
-  @media print{ body.py-printing > *:not(#pyHost){ display:none !important; } body.py-printing #pyHost{ position:static; padding:0; overflow:visible; background:#fff; } body.py-printing .jp-bar{ display:none; } @page{ margin:10mm; } }
+  @media print{ body.py-printing > *:not(#pyHost){ display:none !important; } body.py-printing #pyHost{ position:static; padding:0; overflow:visible; background:#fff; } body.py-printing #pyHost .jp-bar{ display:none !important; } body.py-printing .py-svg{ max-height:150mm; width:auto; max-width:100%; margin:0 auto; } body.py-printing .py-wrap{ padding:0; } body.py-printing #pyHost, body.py-printing #pyHost .jp-prev{ background:#fff !important; } body.py-printing .py-t{ font-size:16pt; } body.py-printing{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
   .nl-fold{ display:flex; gap:6px; align-items:center; cursor:pointer; min-height:28px; } .nl-ft{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nl-chev{ font-size:.8rem; }
   .nl-sort{ display:inline-flex; gap:2px; align-items:center; font-size:.68rem; color:var(--ink-soft); } .nl-det{ margin-top:6px; } .nl-card.nl-folded{ padding-top:8px; padding-bottom:8px; }
   .md-add{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; } .md-add input, .md-add select, .ms-b input[type=text], .ms-b select{ padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.85rem; }
@@ -494,6 +495,7 @@
   #msHost{ position:fixed; inset:0; z-index:9600; background:#FBF7EF; overflow:auto; padding:12px; box-sizing:border-box; } #msHost.hide{ display:none; } #msHost .jp-bar{ display:flex; gap:8px; margin-bottom:10px; } #msHost .jp-bar button{ border:1px solid #E4DCC9; background:#FFF3DE; border-radius:12px; padding:10px 14px; font:inherit; }
   .ms-sheet{ background:#fff; padding:24px; border-radius:12px; } .ms-sheet h1{ font-size:2rem; margin:6px 0; } .ms-st{ font-size:1.1rem; color:#8D6E63; font-weight:800; } .ms-sc{ font-size:1.3rem; margin:14px 0; } .ms-sheet li{ list-style:none; font-size:1.15rem; margin:6px 0; }
   @media print{ body.ms-printing > *:not(#msHost){ display:none !important; } body.ms-printing #msHost{ position:static; padding:0; background:#fff; } body.ms-printing .jp-bar{ display:none; } }
+  .cl-gen.f{ background:#FFE1EC !important; } .cl-gen.g{ background:#DCEBFF !important; }
   .livret-cell0{ background:#f4f2ee !important; border-color:#e3dfd6 !important; color:#aaa; opacity:.75; }
   .lvm-bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
   .lvm-bar select{ padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:.85rem; }
@@ -1631,7 +1633,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-26 23h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-29 09h25 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -3978,8 +3980,11 @@ async function loadGenres(){
     const resp = await fetch(GPT_API_URL + '?tab=Listbrut&_=' + Date.now(), { cache: 'no-store' });
     const d = await resp.json(); if (!resp.ok) throw new Error(d.error || resp.status);
     const g = parseGenres(d.rows); if (Object.keys(g).length){ GENRES = g; try{ localStorage.setItem(GENRES_KEY, JSON.stringify(g)); }catch(e){} }
+    genresApply();
   }catch(e){ console.warn('Genres :', e); }
 }
+function genresApply(){ try{ const h = HUB['genres']; if (h && h.data && !h.deleted) Object.assign(GENRES, h.data); }catch(e){} }
+function genreSet(name, g){ const cur = Object.assign({}, (HUB['genres'] && HUB['genres'].data) || {}); if (g) cur[name] = g; else delete cur[name]; if (!g) delete GENRES[name]; hubPut('genres', 'genres', 'Filles / garçons', cur); GENRES[name] = g || undefined; if (!g) delete GENRES[name]; try{ localStorage.setItem(GENRES_KEY, JSON.stringify(GENRES)); }catch(e){} }
 function missionsStudentList(){ return (GPT_LIST && GPT_LIST.length) ? GPT_LIST : STUDENTS.map(n => ({ name: n, groupe: '' })); }
 
 function renderMissions(){
@@ -10147,7 +10152,7 @@ async function hubSync(){
     ch = true;
   });
   Object.keys(HUB).forEach(id => { if (!seen.has(id) && HUB[id].ts) hubRowOut(id); });
-  if (ch){ hubSaveLocal(); clRender(); }
+  if (ch){ hubSaveLocal(); genresApply(); clRender(); }
 }
 function hubStudents(){ return missionsStudentList().map(x => x.name).slice().sort((a, b) => a.localeCompare(b, 'fr')); }
 
@@ -10386,25 +10391,49 @@ function clHtmlEleves(){
   const card = l => { const m = new Set(l.data.m || []); return `<div class="cl-elist"><div class="cl-bar"><input class="cl-title" type="text" data-elname="${l.id}" value="${escHtml(l.name)}"><span class="cl-cnt">${m.size}</span><label class="cl-src"><input type="checkbox" data-elsrc="${l.id}"${l.data.src ? ' checked' : ''}> liste source (double niveau)</label><button class="cl-x" data-cl-a="eldel" data-id="${l.id}" title="Supprimer cette liste">🗑</button></div>
       <div class="cl-chips">${studs.map(n => `<button class="cl-pill${m.has(n) ? ' on' : ''}" data-cl-a="eltog" data-id="${l.id}" data-n="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div></div>`; };
   return `<div class="cl-bar"><b>🧒 Liste d'élèves</b><span class="cl-sp"></span><button class="nl-chip" data-cl-a="elnew">＋ Nouvelle liste</button></div>
-    <div class="cl-elist src"><div class="cl-bar"><b>Classe</b> <small>liste source · ${studs.length} élèves</small></div><div class="cl-chips">${studs.map(n => `<span class="cl-pill on">${escHtml(n)}</span>`).join('')}</div>
-      <small class="plan-hint">C'est la liste utilisée partout dans l'appli (appel, évaluations, suivi). Les listes ci-dessous sont des sous-groupes ou un autre niveau, à cocher parmi ces prénoms.</small></div>
+    <div class="cl-elist src"><div class="cl-bar"><b>Classe</b> <small>liste source · ${studs.length} élèves</small></div><div class="cl-chips">${studs.map(n => { const g = GENRES[n]; return `<button class="cl-pill on cl-gen ${g === 'fille' ? 'f' : g === 'garçon' ? 'g' : ''}" data-cl-a="gen" data-n="${escHtml(n)}" title="Touche pour changer : fille / garçon / non précisé">${g === 'fille' ? '👧' : g === 'garçon' ? '👦' : '❔'} ${escHtml(n)}</button>`; }).join('')}</div>
+      <small class="plan-hint">Touche un prénom pour choisir 👧 fille ou 👦 garçon (utilisé pour la pyramide des âges et le plan de classe). C'est la liste utilisée partout dans l'appli (appel, évaluations, suivi). Les listes ci-dessous sont des sous-groupes ou un autre niveau, à cocher parmi ces prénoms.</small></div>
     ${lists.map(card).join('') || '<div class="cl-empty">Aucune autre liste. « ＋ Nouvelle liste » pour créer un sous-groupe (ex. lecteurs avancés, CE1…).</div>'}`;
 }
 
 // ---------- Pyramide des âges (imprimable) ----------
+const PY_COL_KEY = 'cahier_de_classe_pyramide_couleurs';
+function pyCols(){ let c = {}; try{ c = JSON.parse(localStorage.getItem(PY_COL_KEY) || '{}') || {}; }catch(e){} return { g: c.g || '#DCEBFF', f: c.f || '#F3D9A4' }; }
 function pyramidHtml(){
-  const b = clBdayData(), today = new Date(), rows = {}; let n = 0;
-  Object.keys(b).forEach(nm => { if (!b[nm] || !STUDENTS.includes(nm)) return; const k = b[nm].slice(0, 7); (rows[k] = rows[k] || []).push(nm); n++; });
-  const keys = Object.keys(rows).sort(), max = Math.max(1, ...keys.map(k => rows[k].length));
-  if (!keys.length) return '<div class="cl-empty">Saisis d\'abord les dates de naissance.</div>';
-  const age = k => { let m = (today.getFullYear() - +k.slice(0, 4)) * 12 + (today.getMonth() + 1 - +k.slice(5, 7)); return Math.floor(m / 12) + ' ans ' + (m % 12) + ' mois'; };
-  return `<div class="py-wrap"><div class="py-t">Pyramide des âges — ${n} élèves</div>` + keys.map(k => `<div class="py-r"><div class="py-l">${CL_MONTHS[+k.slice(5, 7) - 1].slice(0, 4)}. ${k.slice(0, 4)}<small>${age(k)}</small></div><div class="py-b"><div class="py-bar" style="width:${Math.max(18, rows[k].length / max * 100)}%">${rows[k].map(x => `<span>${escHtml(x)}</span>`).join('')}</div></div><div class="py-n">${rows[k].length}</div></div>`).join('') + `<div class="py-f">Plus âgé : ${escHtml(rows[keys[0]][0])} · Plus jeune : ${escHtml(rows[keys[keys.length - 1]].slice(-1)[0])}</div></div>`;
+  const PC = pyCols();
+  const b = clBdayData(), today = new Date(), rows = {}; let n = 0, nb = 0;
+  const G = (typeof GENRES !== 'undefined' && GENRES) || {};
+  Object.keys(b).forEach(nm => { if (!b[nm] || !STUDENTS.includes(nm)) return; const k = b[nm].slice(0, 7), boy = G[nm] === 'garçon'; (rows[k] = rows[k] || []).push({ n: nm, boy }); n++; if (boy) nb++; });
+  if (!n) return '<div class="cl-empty">Saisis d\'abord les dates de naissance.</div>';
+  // axe horizontal : tous les mois entre le plus âgé et le plus jeune (mois vides compris)
+  const ks = Object.keys(rows).sort(); let y = +ks[0].slice(0, 4), m = +ks[0].slice(5, 7); const months = [], end = ks[ks.length - 1];
+  for (;;){ const k = y + '-' + String(m).padStart(2, '0'); months.push(k); if (k >= end) break; if (++m > 12){ m = 1; y++; } }
+  const max = Math.max(2, ...months.map(k => (rows[k] || []).length));
+  const W = 1000, L = 54, R = 16, T = 14, B = 78, ch = Math.min(56, 400 / max), ph = max * ch, H = T + ph + B, pw = W - L - R, slot = pw / months.length, bw = Math.min(78, slot * 0.8);
+  const MS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const fs = Math.max(8, Math.min(13, bw / 5.2));
+  let svg = `<svg class="py-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif"><defs><pattern id="pyHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${PC.g}"/><line x1="0" y1="0" x2="0" y2="7" stroke="#000" stroke-width="2.2"/></pattern></defs>`;
+  for (let v = 0; v <= max; v++){ const yy = T + ph - v * ch; svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${v ? '#ccc' : '#000'}" stroke-width="${v ? 0.8 : 1.5}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="13">${v}</text>`; }
+  svg += `<line x1="${L}" x2="${L}" y1="${T}" y2="${T + ph}" stroke="#000" stroke-width="1.5"/>`;
+  months.forEach((k, i) => {
+    const cx = L + slot * i + slot / 2, list = (rows[k] || []).slice().sort((a, c) => (a.boy - c.boy) || a.n.localeCompare(c.n));
+    list.forEach((c, j) => { const x = cx - bw / 2, yy = T + ph - (j + 1) * ch;
+      svg += `<rect x="${x}" y="${yy}" width="${bw}" height="${ch}" fill="${c.boy ? 'url(#pyHatch)' : PC.f}" stroke="#000" stroke-width="1.2"/>`;
+      const t = c.n.split(' ')[0]; svg += `<text x="${cx}" y="${yy + ch / 2 + fs / 3}" text-anchor="middle" font-size="${fs}" font-weight="700" ${c.boy ? 'paint-order="stroke" stroke="#fff" stroke-width="3.5"' : ''} fill="#000">${escHtml(t)}</text>`; });
+    svg += `<text x="${cx}" y="${T + ph + 18}" text-anchor="middle" font-size="13" font-weight="700">${MS[+k.slice(5, 7) - 1]}</text>`;
+    if (k.slice(5, 7) === '01' || i === 0) svg += `<text x="${cx}" y="${T + ph + 34}" text-anchor="middle" font-size="13">${k.slice(0, 4)}</text>`;
+    else svg += `<text x="${cx}" y="${T + ph + 34}" text-anchor="middle" font-size="11" fill="#777">${k.slice(2, 4)}</text>`;
+  });
+  svg += `<g transform="translate(${L},${H - 24})"><rect width="26" height="16" fill="url(#pyHatch)" stroke="#000" stroke-width="1.2"/><text x="34" y="13" font-size="14">Garçons (${nb})</text><rect x="170" width="26" height="16" fill="${PC.f}" stroke="#000" stroke-width="1.2"/><text x="204" y="13" font-size="14">Filles (${n - nb})</text></g></svg>`;
+  return `<div class="py-wrap"><div class="py-t">Pyramide des âges — ${n} élèves, par mois de naissance</div><div class="py-y">Nombre d'élèves</div>${svg}</div>`;
 }
 function pyramidOpen(){
   let h = document.getElementById('pyHost');
   if (!h){ h = document.createElement('div'); h.id = 'pyHost'; document.body.appendChild(h);
-    h.addEventListener('click', e => { const b = e.target.closest('[data-py]'); if (!b) return; if (b.dataset.py === 'x') h.classList.add('hide'); else { document.body.classList.add('py-printing'); setTimeout(() => { try{ window.print(); }catch(x){} setTimeout(() => document.body.classList.remove('py-printing'), 500); }, 60); } }); }
-  h.innerHTML = '<div class="jp-bar"><button data-py="p">🖨 Imprimer</button><button data-py="x">✕ Fermer</button></div><div class="jp-prev">' + pyramidHtml() + '</div>'; h.classList.remove('hide');
+    h.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.pyc; if (!k) return; const c = pyCols(); c[k] = e.target.value; try{ localStorage.setItem(PY_COL_KEY, JSON.stringify(c)); }catch(x){} h.querySelector('.jp-prev').innerHTML = pyramidHtml(); });
+    h.addEventListener('click', e => { const b = e.target.closest('[data-py]'); if (!b) return; if (b.dataset.py === 'x') h.classList.add('hide'); else { document.body.classList.add('py-printing'); const st = document.createElement('style'); st.textContent = '@page{ size: A4 landscape; margin: 8mm; }'; document.head.appendChild(st); setTimeout(() => { try{ window.print(); }catch(x){} setTimeout(() => { document.body.classList.remove('py-printing'); st.remove(); }, 800); }, 60); } }); }
+  const C = pyCols();
+  h.innerHTML = '<div class="jp-bar"><button data-py="p">🖨 Imprimer</button><button data-py="x">✕ Fermer</button><label class="py-col">👦 Garçons <input type="color" data-pyc="g" value="' + C.g + '"></label><label class="py-col">👧 Filles <input type="color" data-pyc="f" value="' + C.f + '"></label></div><div class="jp-prev">' + pyramidHtml() + '</div>'; h.classList.remove('hide');
 }
 
 // ---------- Listes à colonnes ----------
@@ -10490,6 +10519,7 @@ function clClick(e){
   if (a === 'vacdel'){ const v = clVacList(CL.sy).slice(); v.splice(+b.dataset.i, 1); hubPut('vac:' + CL.sy, 'vac', 'Vacances ' + CL.sy, v); return clRender(); }
   if (a === 'bdimport') return clBdayImport();
   if (a === 'pyramid') return pyramidOpen();
+  if (a === 'gen'){ const n = b.dataset.n, g = GENRES[n]; genreSet(n, g === 'fille' ? 'garçon' : g === 'garçon' ? '' : 'fille'); return clRender(); }
   if (a === 'elnew'){ hubPut(hubNewId('elevelist'), 'elevelist', 'Nouvelle liste', { m: [], src: false }); return clRender(); }
   if (a === 'eldel'){ const l = hubOf('elevelist').find(x => x.id === b.dataset.id); if (l){ if (CL.askDel === l.id){ CL.askDel = null; hubRemove(l.id); } else { CL.askDel = l.id; showToast('Touche encore 🗑 pour supprimer « ' + l.name + ' »'); return; } } return clRender(); }
   if (a === 'eltog'){ const l = hubOf('elevelist').find(x => x.id === b.dataset.id); if (l){ const m = new Set(l.data.m || []); if (m.has(b.dataset.n)) m.delete(b.dataset.n); else m.add(b.dataset.n); hubPut(l.id, 'elevelist', l.name, Object.assign({}, l.data, { m: Array.from(m) })); } return clRender(); }
