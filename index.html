@@ -486,6 +486,10 @@
   .py-wrap{ background:#fff; padding:10px; } .py-svg{ width:100%; height:auto; display:block; max-height:80vh; } .py-y{ font-size:.8rem; color:#444; } .py-t{ font-weight:800; font-size:1.15rem; text-align:center; margin-bottom:10px; } .py-r{ display:flex; align-items:center; gap:8px; margin:3px 0; } .py-l{ width:92px; font-size:.78rem; font-weight:700; text-align:right; } .py-l small{ display:block; font-weight:400; color:#777; }
   .py-b{ flex:1; display:flex; justify-content:center; } .py-bar{ background:#F6D9A8; border:1px solid #D9A960; border-radius:8px; padding:4px 6px; display:flex; flex-wrap:wrap; gap:4px; justify-content:center; } .py-bar span{ font-size:.74rem; background:rgba(255,255,255,.7); border-radius:6px; padding:1px 6px; } .py-n{ width:22px; font-weight:800; } .py-f{ text-align:center; font-size:.78rem; color:#777; margin-top:8px; }
   @media print{ body.py-printing > *:not(#pyHost){ display:none !important; } body.py-printing #pyHost{ position:static; padding:0; overflow:visible; background:#fff; } body.py-printing #pyHost .jp-bar{ display:none !important; } body.py-printing .py-svg{ max-height:150mm; width:auto; max-width:100%; margin:0 auto; } body.py-printing .py-wrap{ padding:0; } body.py-printing #pyHost, body.py-printing #pyHost .jp-prev{ background:#fff !important; } body.py-printing .py-t{ font-size:16pt; } body.py-printing{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  #listes .comport-subtabs{ flex-wrap:wrap; gap:6px; overflow:visible; } #listes .comport-subtabs .nl-subtab-btn{ flex:1 1 auto; min-width:0; padding:8px 10px; font-size:.85rem; white-space:nowrap; }
+  .nl-mv{ display:flex; flex-direction:column; } .nl-mv button{ border:0; background:none; font-size:.7rem; line-height:1; padding:2px 4px; cursor:pointer; opacity:.6; } .nl-para{ display:flex; gap:6px; align-items:center; background:rgba(255,255,255,.55); border-radius:8px; padding:5px 8px; margin:3px 0; font-size:.9rem; } .nl-para span{ flex:1; white-space:pre-wrap; }
+  #lkBtn{ position:absolute; top:8px; right:8px; border:0; background:rgba(255,255,255,.8); border-radius:12px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
+  #lkHost{ position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; } .lk-box{ background:#fff; border-radius:16px; padding:18px; width:100%; max-width:340px; } .lk-box h3{ margin:0 0 8px; } .lk-box p{ margin:0 0 10px; font-size:.9rem; color:#555; } .lk-box input[type=password]{ width:100%; padding:10px; border:1px solid #ccc; border-radius:10px; font:inherit; box-sizing:border-box; } .lk-chk{ display:block; font-size:.9rem; margin:4px 0; } .lk-msg{ color:#C62828; font-size:.82rem; min-height:1.1em; margin:4px 0; } .lk-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .lk-row button{ flex:1; padding:10px; border:1px solid #E4DCC9; background:#FFF3DE; border-radius:12px; font:inherit; cursor:pointer; }
   .nl-fold{ display:flex; gap:6px; align-items:center; cursor:pointer; min-height:28px; } .nl-ft{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nl-chev{ font-size:.8rem; }
   .nl-sort{ display:inline-flex; gap:2px; align-items:center; font-size:.68rem; color:var(--ink-soft); } .nl-det{ margin-top:6px; } .nl-card.nl-folded{ padding-top:8px; padding-bottom:8px; }
   .md-add{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; } .md-add input, .md-add select, .ms-b input[type=text], .ms-b select{ padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.85rem; }
@@ -1633,7 +1637,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-29 09h25 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2026-12-31 17h40 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2184,31 +2188,14 @@ load();refreshSess();renderWeek();
 
   <!-- TEMPS -->
   <section id="classe" class="panel">
-    <div class="cl-seg" id="clSeg"><button data-cl="eleves">🧒 Élèves</button><button data-cl="anniv">🎂 Anniv.</button><button data-cl="liste" class="on">ℹ️ Infos</button><button data-cl="prog">🧭 Progression</button><button data-cl="modalite">🧩 Par modalité</button></div>
+    <div class="cl-seg" id="clSeg"><button data-cl="eleves">🧒 Élèves</button><button data-cl="anniv">🎂 Anniv.</button><button data-cl="liste" class="on">ℹ️ Infos</button><button data-cl="prog">🧭 Progression</button></div>
     <div id="clView"></div>
     <div id="progView" style="display:none;">
     <div id="pxStatus" style="font-size:0.72rem;color:var(--ink-soft);margin:0 0 6px 2px;"></div>
     <iframe id="pxFrame" title="Progression expansée" allowfullscreen allow="fullscreen" style="width:100%;height:calc(100vh - 250px);min-height:520px;border:0;border-radius:14px;background:#fff;"></iframe>
     </div>
 
-    <div id="obsModaliteMode" style="display:none;">
-      <p class="empty-note" style="margin-bottom:10px;">Coche les critères qui s'appliquent à chaque élève pour cette modalité. Ajoute ou retire des critères librement.</p>
-      <div class="datebar">
-        <select id="obsModaliteSelect" class="suivi-select">
-          <option value="Général">Vue générale</option>
-          <option value="Leçon">Leçon</option>
-          <option value="Modelage">Modelage</option>
-          <option value="Entraînement">Entraînement</option>
-          <option value="Mission">Mission</option>
-          <option value="Évaluation">Évaluation</option>
-        </select>
-      </div>
-      <div id="obsModaliteList" class="scroll-table-box"></div>
-      <div class="profil-add-col-row">
-        <input type="text" id="obsModaliteNewCritere" placeholder="Ajouter un critère (ex. A besoin d'aide)">
-        <button class="navbtn" id="obsModaliteAddCritere">+</button>
-      </div>
-    </div>
+
   </section>
   <section id="temps" class="panel"><div id="nlTempsView"></div></section>
 
@@ -2321,7 +2308,7 @@ load();refreshSess();renderWeek();
   <section id="comportement" class="panel">
     <div class="comport-subtabs">
       <button class="comport-subtab-btn active" data-sub="jour">Vue du jour</button>
-      <button class="comport-subtab-btn" data-sub="eleve">Vue par élève</button>
+      <button class="comport-subtab-btn" data-sub="modalite">👁️‍🗨️ Par modalité</button>
     </div>
 
     <div id="comportJourView">
@@ -2341,11 +2328,23 @@ load();refreshSess();renderWeek();
       <div id="comportJourContent"></div>
     </div>
 
-    <div id="comportEleveView" style="display:none;">
+    <div id="obsModaliteMode" style="display:none;">
+      <p class="empty-note" style="margin-bottom:10px;">Coche les critères qui s'appliquent à chaque élève pour cette modalité. Ajoute ou retire des critères librement.</p>
       <div class="datebar">
-        <select id="comportStudent" class="suivi-select"></select>
+        <select id="obsModaliteSelect" class="suivi-select">
+          <option value="Général">Vue générale</option>
+          <option value="Leçon">Leçon</option>
+          <option value="Modelage">Modelage</option>
+          <option value="Entraînement">Entraînement</option>
+          <option value="Mission">Mission</option>
+          <option value="Évaluation">Évaluation</option>
+        </select>
       </div>
-      <div id="comportEleveContent"></div>
+      <div id="obsModaliteList" class="scroll-table-box"></div>
+      <div class="profil-add-col-row">
+        <input type="text" id="obsModaliteNewCritere" placeholder="Ajouter un critère (ex. A besoin d'aide)">
+        <button class="navbtn" id="obsModaliteAddCritere">+</button>
+      </div>
     </div>
   </section>
 
@@ -2358,8 +2357,7 @@ load();refreshSess();renderWeek();
       <button class="nl-subtab-btn" data-lsub="k-wishlist">🎁 Wishlist</button>
       <button class="nl-subtab-btn" data-lsub="k-backlog">📥 Backlog</button>
       <button class="nl-subtab-btn" data-lsub="k-idee">💡 Idées</button>
-      <button class="nl-subtab-btn" data-lsub="todo">✓ Tâches</button>
-      <button class="nl-subtab-btn" data-lsub="courses">🛒 Listes</button>
+      <button class="nl-subtab-btn" data-lsub="courses">🛒 Courses</button>
     </div>
     <div id="nlNotesView"></div>
     <div id="nlTodoView" style="display:none;"></div>
@@ -6536,7 +6534,7 @@ function renderSuivi(){
     if (detailM.length === 0){ const e = document.createElement('div'); e.className = 'empty-note'; e.textContent = 'Aucune validation pour le moment.'; innerM.appendChild(e); }
     F.missions = (makeSuiviFold('missions', 'Missions', `⭐ ${acquisCount} compétence${acquisCount>1?'s':''} acquise${acquisCount>1?'s':''} sur ${MISSIONS_SKILLS.length}`, innerM));
 
-    // ---- Comportement (lecture seule ici ; modifiable dans l'onglet Comportement) ----
+    // ---- Comportement (vue complète, modifiable) ----
     if (comportStore.length > 0){
       const innerC = document.createElement('div');
       innerC.className = 'domaine-block';
@@ -6550,9 +6548,8 @@ function renderSuivi(){
         todayLine.textContent = `Aujourd'hui : ${dayStarEarned(todayRec.quarters) ? '⭐ étoile gagnée' : '☆ étoile perdue'}`;
         innerC.appendChild(todayLine);
       }
-      comportStore.slice(0, 10).forEach(r => {
-        innerC.appendChild(buildComportHistoryRow(r, student, false));
-      });
+      const cbox = document.createElement('div'); innerC.appendChild(cbox);
+      buildComportEleveInto(cbox, student, function again(){ buildComportEleveInto(cbox, student, again); });
       F.comport = (makeSuiviFold('comport', 'Comportement', `⭐ ${starsEarned} étoile${starsEarned>1?'s':''} sur ${comportStore.length} jour${comportStore.length>1?'s':''}`, innerC));
     }
 
@@ -8976,7 +8973,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
       syncComportFromSheet().then(() => {
         renderComportJour(document.getElementById('comportDate').value);
         ensureAllStudentsForDate(document.getElementById('comportDate').value);
-        if (document.getElementById('comportEleveView').style.display !== 'none') renderComportEleve();
       });
       renderComportJour(document.getElementById('comportDate').value);
     }
@@ -9240,7 +9236,8 @@ function renderComportJour(dateStr){
 
 function shiftComportDay(delta){
   const cur = document.getElementById('comportDate').value;
-  const next = adjustToSchoolDay(addDays(cur, delta), delta >= 0 ? 1 : -1);
+  let next = adjustToSchoolDay(addDays(cur, delta), delta >= 0 ? 1 : -1), g = 0;
+  while (calOffDay(next) && g++ < 120) next = adjustToSchoolDay(addDays(next, delta >= 0 ? 1 : -1), delta >= 0 ? 1 : -1);   // saute vacances et jours fériés
   renderComportJour(next);
   ensureAllStudentsForDate(next);
 }
@@ -9270,7 +9267,7 @@ function getAllSchoolDaysUpTo(endDateStr){
   let guard = 0;
   while (d <= endDateStr && guard < 400){
     const wd = weekdayNameFr(d);
-    if (['lundi','mardi','jeudi','vendredi'].includes(wd)) days.push(d);
+    if (['lundi','mardi','jeudi','vendredi'].includes(wd) && !calOffDay(d)) days.push(d);
     d = addDays(d, 1);
     guard++;
   }
@@ -9327,10 +9324,8 @@ function buildComportHistoryForStudent(student){
     .sort((a,b) => b.date.localeCompare(a.date));
 }
 
-function renderComportEleve(){
-  populateComportStudentSelect();
-  const student = document.getElementById('comportStudent').value;
-  const container = document.getElementById('comportEleveContent');
+function renderComportEleve(){}
+function buildComportEleveInto(container, student, rerender){
   container.innerHTML = '';
 
   const store = buildComportHistoryForStudent(student);
@@ -9394,15 +9389,15 @@ function renderComportEleve(){
   }
 
   store.forEach(r => {
-    container.appendChild(buildComportHistoryRow(r, student, true, renderComportEleve));
+    container.appendChild(buildComportHistoryRow(r, student, true, rerender));
   });
 }
 
 function switchComportSubtab(sub){
   document.querySelectorAll('.comport-subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
   document.getElementById('comportJourView').style.display = sub === 'jour' ? '' : 'none';
-  document.getElementById('comportEleveView').style.display = sub === 'eleve' ? '' : 'none';
-  if (sub === 'eleve') renderComportEleve();
+  document.getElementById('obsModaliteMode').style.display = sub === 'modalite' ? 'block' : 'none';
+  if (sub === 'modalite') renderObsModaliteList();
 }
 
 // ---------- Init ----------
@@ -9455,7 +9450,7 @@ const NL_COLOR_NAMES = ['blanc', 'marron', 'rouge', 'orange', 'jaune', 'vert cla
 const NL_DEFAULT = '#FFF6BF';   // couleur des anciennes notes sans couleur choisie
 let NL = []; try{ NL = JSON.parse(localStorage.getItem(NL_KEY) || '[]') || []; }catch(e){ NL = []; }
 const NL_KINDS = [['wishlist', '🎁 Wishlist'], ['todo', '✅ To-do'], ['backlog', '📥 Backlog'], ['idee', '💡 Idée']];
-let nlOpenSet = new Set();
+let nlOpenSet = new Set(), nlRoSet = new Set();
 let nlKindFilter = '_none', nlColorFilter = '', nlSort = 'recent', nlSearch = '';
 let nlSub = 'notes', nlNoteFilter = '', nlTodoMode = 'liste', nlEventFor = null;
 
@@ -9508,7 +9503,7 @@ function nlTodoNorm(n){   // le texte déjà écrit devient des cases
 function nlTodoHtml(n){
   nlTodoNorm(n);
   const it = n.items, nd = it.filter(i => i.done).length;
-  return `<div class="nl-tdl">${it.map((i, k) => `<div class="nl-tdi${i.done ? ' done' : ''}" data-k="${k}"><input type="checkbox" class="nl-tchk"${i.done ? ' checked' : ''}><textarea class="nl-ti" rows="1" placeholder="…">${escHtml(i.t || '')}</textarea>${i.done ? '<button class="nl-ib nl-tdel nl-tjet" title="Jeter cet élément">🗑 Jeter</button>' : '<button class="nl-ib nl-tdel" title="Supprimer la ligne">×</button>'}</div>`).join('')}
+  return `<div class="nl-tdl">${it.map((i, k) => `<div class="nl-tdi${i.done ? ' done' : ''}" data-k="${k}"><input type="checkbox" class="nl-tchk"${i.done ? ' checked' : ''}><textarea class="nl-ti" rows="1" placeholder="…">${escHtml(i.t || '')}</textarea><span class="nl-mv"><button class="nl-tmv" data-d="-1" title="Monter">▲</button><button class="nl-tmv" data-d="1" title="Descendre">▼</button></span>${i.done ? '<button class="nl-ib nl-tdel nl-tjet" title="Jeter cet élément">🗑 Jeter</button>' : '<button class="nl-ib nl-tdel" title="Supprimer la ligne">×</button>'}</div>`).join('')}
     <div class="nl-tdi nl-tnew"><span class="nl-tplus">＋</span><textarea class="nl-ti nl-tadd" rows="1" placeholder="Ajouter (retour à la ligne = nouvelle case)"></textarea></div>
     ${it.length ? `<div class="nl-tcnt">${nd}/${it.length} coché${nd > 1 ? 's' : ''}${nd ? ' · <a href="#" class="nl-trm">🗑 jeter les cochés</a>' : ''}</div>` : ''}
     ${nd ? `<select class="nl-tmove"><option value="">➡ Déplacer ${nd > 1 ? 'les ' + nd + ' cochés' : 'le coché'} vers…</option>${NL_KINDS.map(([k, l]) => `<option value="new:${k}">➕ Nouvelle liste ${l}</option>`).join('')}${nlAlive('note').filter(x => x.id !== n.id).map(x => `<option value="${x.id}">${escHtml(x.title || 'Sans titre')} · ${NL_COLOR_NAMES[Math.max(0, NL_COLORS.indexOf(x.color || NL_DEFAULT))]}${x.kind ? ' · ' + (NL_KINDS.find(z => z[0] === x.kind) || [0, x.kind])[1] : ''}</option>`).join('')}</select>` : ''}</div>`;
@@ -9546,7 +9541,7 @@ function nlRenderNotes(){
       <div class="nl-det" style="display:${open ? 'block' : 'none'}">
       <div style="display:flex;gap:4px;align-items:center;"><input class="nl-title" type="text" value="${escHtml(n.title)}" placeholder="Titre" style="flex:1;min-width:0;"><button class="nl-ib${n.pin ? ' nl-ib-on' : ''}" data-act="pin" title="Épingler en haut">📌</button></div>
       <select class="nl-kind" style="margin:4px 0;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:rgba(255,255,255,.6);font:inherit;font-size:0.78rem;"><option value="">— type —</option>${NL_KINDS.map(([k, l]) => `<option value="${k}"${n.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      ${n.kind ? nlTodoHtml(n) : `<textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea>`}
+      ${n.kind ? nlTodoHtml(n) : (nlRoSet.has(n.id) ? `<div class="nl-pars">${String(n.body || '').split('\n').filter(x => x.trim()).map((x, k) => `<div class="nl-para" data-k="${k}"><span>${escHtml(x)}</span><span class="nl-mv"><button class="nl-pmv" data-d="-1">▲</button><button class="nl-pmv" data-d="1">▼</button></span></div>`).join('')}</div><button class="nl-ib" data-act="ro">✔ Terminé</button>` : `<textarea class="nl-body" rows="3" placeholder="Écris ici…">${escHtml(n.body || '')}</textarea><button class="nl-ib" data-act="ro" title="Changer l\'ordre des paragraphes">⇅ Réordonner</button>`)}
       <div class="nl-foot">
         <span class="nl-dots">${NL_COLORS.map(c => `<i data-color="${c}" style="background:${c};${c === n.color ? 'outline:2px solid var(--ink);' : ''}"></i>`).join('')}</span>
         ${nlEvBadge(n)}
@@ -9614,6 +9609,9 @@ function nlRenderNotes(){
     const card = e.target.closest('.nl-card'); if (!card) return; const it = nlGet(card.dataset.id); if (!it) return;
     const fb = e.target.closest('[data-act="sort"]'); if (fb){ it.kind = fb.dataset.k; nlTouch(it); nlRenderNotes(); return; }
     if (e.target.closest('.nl-fold')){ if (nlOpenSet.has(it.id)) nlOpenSet.delete(it.id); else nlOpenSet.add(it.id); nlRenderNotes(); return; }
+    const mv = e.target.closest('.nl-tmv'); if (mv){ const k = +mv.closest('.nl-tdi').dataset.k, j = k + (+mv.dataset.d); if (j >= 0 && j < it.items.length){ const t = it.items[k]; it.items[k] = it.items[j]; it.items[j] = t; nlTouch(it); nlRenderNotes(); } return; }
+    const pm = e.target.closest('.nl-pmv'); if (pm){ const ls = String(it.body || '').split('\n').filter(x => x.trim()), k = +pm.closest('.nl-para').dataset.k, j = k + (+pm.dataset.d); if (j >= 0 && j < ls.length){ const t = ls[k]; ls[k] = ls[j]; ls[j] = t; it.body = ls.join('\n'); nlTouch(it); nlRenderNotes(); } return; }
+    const ro = e.target.closest('[data-act="ro"]'); if (ro){ if (nlRoSet.has(it.id)) nlRoSet.delete(it.id); else nlRoSet.add(it.id); nlRenderNotes(); return; }
     const tdel = e.target.closest('.nl-tdel'); if (tdel){ it.items.splice(+tdel.closest('.nl-tdi').dataset.k, 1); nlTouch(it); nlRenderNotes(); return; }
     if (e.target.closest('.nl-trm')){ e.preventDefault(); it.items = it.items.filter(i => !i.done); nlTouch(it); nlRenderNotes(); return; }
     const dot = e.target.closest('[data-color]'); if (dot){ it.color = dot.dataset.color; nlTouch(it); nlRenderNotes(); return; }
@@ -10204,9 +10202,8 @@ function clRender(){
   const box = document.getElementById('clView');
   if (box){
     document.querySelectorAll('#clSeg button').forEach(b => b.classList.toggle('on', b.dataset.cl === clSub));
-    box.style.display = (clSub === 'prog' || clSub === 'modalite') ? 'none' : '';
+    box.style.display = clSub === 'prog' ? 'none' : '';
     document.getElementById('progView').style.display = clSub === 'prog' ? '' : 'none';
-    const om = document.getElementById('obsModaliteMode'); if (om){ om.style.display = clSub === 'modalite' ? 'block' : 'none'; if (clSub === 'modalite') renderObsModaliteList(); }
     if (clSub === 'liste') box.innerHTML = clHtmlListes(); else if (clSub === 'eleves') box.innerHTML = clHtmlEleves(); else if (clSub === 'anniv') box.innerHTML = clHtmlAnniv();
   }
   if (orgSub === 'team' || orgSub === 'ateliers') orgRefresh();
@@ -10435,6 +10432,54 @@ function pyramidOpen(){
   const C = pyCols();
   h.innerHTML = '<div class="jp-bar"><button data-py="p">🖨 Imprimer</button><button data-py="x">✕ Fermer</button><label class="py-col">👦 Garçons <input type="color" data-pyc="g" value="' + C.g + '"></label><label class="py-col">👧 Filles <input type="color" data-pyc="f" value="' + C.f + '"></label></div><div class="jp-prev">' + pyramidHtml() + '</div>'; h.classList.remove('hide');
 }
+
+
+// ---------- Verrouillage de pages par mot de passe ----------
+const LK_HASH = 'cahier_lock_hash', LK_TABS = 'cahier_lock_tabs', LK_OPEN = 'cahier_lock_open';
+const LK_ALL = [['classe', 'Classe'], ['devoirs', 'Orga'], ['apc', 'Modalités'], ['suivi', 'Suivi'], ['evaluations', 'Évaluations'], ['comportement', 'Comportement'], ['listes', 'Notes'], ['journal', 'Agenda']];
+const lkGet = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
+const lkTabs = () => { try{ return JSON.parse(lkGet(LK_TABS, '["classe","devoirs"]')); }catch(e){ return ['classe', 'devoirs']; } };
+const lkOpen = () => { try{ return JSON.parse(sessionStorage.getItem(LK_OPEN) || '[]'); }catch(e){ return []; } };
+async function lkHash(pw){ const t = 'cahier-cp|' + pw; try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }catch(e){ let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'x' + h; } }
+function lkDialog(html){
+  let d = document.getElementById('lkHost'); if (!d){ d = document.createElement('div'); d.id = 'lkHost'; document.body.appendChild(d); }
+  d.innerHTML = '<div class="lk-box">' + html + '</div>'; d.style.display = 'flex'; return d;
+}
+const lkClose = () => { const d = document.getElementById('lkHost'); if (d) d.style.display = 'none'; };
+function lkAsk(tabLabel){
+  return new Promise(res => {
+    const hasPw = !!lkGet(LK_HASH, '');
+    const d = lkDialog(`<h3>🔒 ${escHtml(tabLabel)}</h3><p>${hasPw ? 'Page verrouillée. Saisis le mot de passe.' : 'Choisis un mot de passe pour verrouiller ces pages.'}</p><input type="password" id="lkPw" placeholder="Mot de passe" autocomplete="off"><div id="lkMsg" class="lk-msg"></div><div class="lk-row"><button id="lkOk">${hasPw ? 'Déverrouiller' : 'Enregistrer'}</button><button id="lkNo">Annuler</button></div>`);
+    const inp = d.querySelector('#lkPw'); setTimeout(() => inp.focus(), 50);
+    const go = async () => { const v = inp.value; if (!v){ return; } if (!hasPw){ try{ localStorage.setItem(LK_HASH, await lkHash(v)); }catch(e){} lkClose(); return res(true); }
+      if (await lkHash(v) === lkGet(LK_HASH, '')){ lkClose(); res(true); } else { d.querySelector('#lkMsg').textContent = 'Mot de passe incorrect.'; inp.value = ''; inp.focus(); } };
+    d.querySelector('#lkOk').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('#lkNo').onclick = () => { lkClose(); res(false); };
+  });
+}
+function lkSettings(){
+  const tabs = lkTabs(), hasPw = !!lkGet(LK_HASH, '');
+  const d = lkDialog(`<h3>🔒 Verrouillage</h3><p>Coche les pages à protéger par mot de passe.</p>${LK_ALL.map(([k, t]) => `<label class="lk-chk"><input type="checkbox" data-lk="${k}"${tabs.includes(k) ? ' checked' : ''}> ${t}</label>`).join('')}
+    <label class="lk-chk" style="margin-top:8px">${hasPw ? 'Nouveau mot de passe (laisser vide pour le garder)' : 'Mot de passe'}</label><input type="password" id="lkNew" autocomplete="off"><div id="lkMsg" class="lk-msg"></div>
+    <div class="lk-row"><button id="lkSave">Enregistrer</button><button id="lkNow">Verrouiller maintenant</button><button id="lkNo">Fermer</button></div>`);
+  d.querySelector('#lkNo').onclick = lkClose;
+  d.querySelector('#lkNow').onclick = () => { try{ sessionStorage.removeItem(LK_OPEN); }catch(e){} lkClose(); const a = document.querySelector('.tab-btn[data-tab="journal"]'); if (a) a.click(); };
+  d.querySelector('#lkSave').onclick = async () => {
+    const nw = d.querySelector('#lkNew').value, sel = Array.from(d.querySelectorAll('[data-lk]')).filter(x => x.checked).map(x => x.dataset.lk);
+    if (!hasPw && !nw && sel.length){ d.querySelector('#lkMsg').textContent = 'Choisis un mot de passe.'; return; }
+    if (hasPw && !lkOpenAll()){ if (!(await lkAsk('Réglages'))) return; }
+    try{ localStorage.setItem(LK_TABS, JSON.stringify(sel)); if (nw) localStorage.setItem(LK_HASH, await lkHash(nw)); }catch(e){}
+    showToast('Verrouillage enregistré'); lkClose();
+  };
+}
+const lkOpenAll = () => lkOpen().includes('*');
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tab-btn'); if (!b) return; const t = b.dataset.tab;
+  if (!lkGet(LK_HASH, '') || !lkTabs().includes(t) || lkOpen().includes(t) || lkOpenAll()) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  lkAsk((LK_ALL.find(x => x[0] === t) || [0, t])[1]).then(ok => { if (!ok) return; try{ sessionStorage.setItem(LK_OPEN, JSON.stringify(lkOpen().concat(t))); }catch(x){} b.click(); });
+}, true);
+document.addEventListener('DOMContentLoaded', () => { const h = document.querySelector('header'); if (h && !document.getElementById('lkBtn')){ const bt = document.createElement('button'); bt.id = 'lkBtn'; bt.textContent = '🔒'; bt.title = 'Verrouiller des pages'; bt.onclick = lkSettings; h.style.position = 'relative'; h.appendChild(bt); } });
+if (document.readyState !== 'loading'){ const h = document.querySelector('header'); if (h && !document.getElementById('lkBtn')){ const bt = document.createElement('button'); bt.id = 'lkBtn'; bt.textContent = '🔒'; bt.title = 'Verrouiller des pages'; bt.onclick = lkSettings; h.style.position = 'relative'; h.appendChild(bt); } }
 
 // ---------- Listes à colonnes ----------
 const CL_TPL = {
@@ -11267,7 +11312,6 @@ function planOnOpen(){
   document.querySelectorAll('.comport-subtab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchComportSubtab(btn.dataset.sub));
   });
-  document.getElementById('comportStudent').addEventListener('change', renderComportEleve);
  } catch(err){
   const main = document.querySelector('main');
   if (main){
