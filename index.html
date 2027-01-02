@@ -1662,7 +1662,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2027-01-02 19h50 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2027-01-02 20h30 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -2582,7 +2582,7 @@ function pxPeek(){
     pxFrameBound = true;
     fr.addEventListener('load', () => { const di = document.getElementById('journalDate'), j = document.getElementById('journal');
       if (di && di.value && j && j.classList.contains('active')) renderJournalCore(di.value);
-      if (agSub === 'devoirs' && document.getElementById('journal').classList.contains('active')){ try{ renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); }catch(e){} }
+      if (agSub === 'devoirs' && document.getElementById('journal').classList.contains('active')){ try{ renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || hwStartMonday(fmtDate(new Date()))); }catch(e){} }
       const ev = document.getElementById('evaluations');
       if (ev && ev.classList.contains('active')){ try{ const ed = document.getElementById('evalDate'); if (ed && ed.value) renderEvaluations(ed.value); if (document.getElementById('evalDomaineMode').style.display !== 'none') renderEvalDomaine(); }catch(e){} } });
   }
@@ -3421,6 +3421,7 @@ const hwPxName = b => { const t = pxCleanTitle(b.n, b.code), c = hwDisc(b) === '
 // Notions (sans doublon) de la semaine située « weeksBack » semaines avant celle de anyDate, du lundi au vendredi
 // « il y a N semaines » = N semaines DE CLASSE : seules les semaines de vacances (calendrier de l'onglet Classe) sont sautées ; une semaine sans nouvel apprentissage compte
 function hwWeekHasClass(monday){ return [0, 1, 3, 4].some(i => !calOffDay(addDays(monday, i))); }
+function hwStartMonday(d){ let m = getMondayOfWeek(d), g = 0; while (!hwWeekHasClass(m) && g++ < 20) m = addDays(m, 7); return m; }
 function hwSchoolMonday(anyDate, weeksBack){
   let m = getMondayOfWeek(anyDate), n = weeksBack, guard = 0;
   while (n > 0 && guard++ < 30){ m = addDays(m, -7); if (hwWeekHasClass(m)) n--; }
@@ -3471,7 +3472,8 @@ function hwDefaultRows(due){
   const lecons = hwPxGroups(L, ['Maths', 'EDL']);
   lecons.forEach(g => rows.push({ m: g.comp, d: '1 minute', t: `Test « Je m'entraîne » (5 questions) : ${g.titles.join(', ')}` }));
   // Facultatif : leçons de maths d'il y a 4 semaines
-  const fac = hwPxDay(addDays(L, -28)).filter(b => b.t === 'L' && hwDisc(b) === 'Maths').map(hwPxName).filter((t, i, a) => t && a.indexOf(t) === i);
+  const L4 = addDays(hwSchoolMonday(L, 4), (new Date(L + 'T12:00:00').getDay() + 6) % 7);   // même jour, 4 semaines de classe avant (vacances sautées)
+  const fac = hwPxDay(L4).filter(b => b.t === 'L' && hwDisc(b) === 'Maths').map(hwPxName).filter((t, i, a) => t && a.indexOf(t) === i);
   rows.push({ m: 'Facultatif', d: '', t: fac.length ? 'Revoir le travail d\'il y a 4 semaines : ' + fac.join(', ') : '' });
   return rows;
 }
@@ -3540,7 +3542,8 @@ function renderDevoirs(mondayStr){
   intro.textContent = "Proposition pré-remplie d'après tes progressions (sons, leçons, dictées) : modifie directement les cases, ajoute ou retire des lignes. Le bouton 📋 copie un tableau au format du porte-vues, à coller dans ton Google Doc.";
   container.appendChild(intro);
 
-  const dueDates = [0,1,3,4,7,8,10,11,14].map(off => addDays(mondayStr, off));
+  const dueDates = [0,1,3,4,7,8,10,11,14].map(off => addDays(mondayStr, off)).filter(d => !calOffDay(d));   // les vacances et jours fériés sont sautés
+  if (!dueDates.length){ const e = document.createElement('div'); e.className = 'empty-note'; e.textContent = '🏖 Vacances : aucun devoir sur cette période. Avance avec → pour atteindre la rentrée.'; container.appendChild(e); }
   dueDates.forEach(due => {
     const rows = hwRowsFor(due);
     const block = document.createElement('div');
@@ -9479,34 +9482,44 @@ function buildComportEleveInto(container, student, rerender){
   });
 }
 
-// ---------- Coop° : Responsabilités ----------
+// ---------- Coop° : Responsabilités (un élève, plusieurs élèves et/ou une équipe) ----------
 const RESP_DEF = ['Distribuer les cahiers', 'Ramasser', 'Date et météo', 'Lumières / fenêtres', 'Plantes', 'Tableau'];
-function respLoad(){ const h = HUB['responsabilites'], d = (h && h.data) || {}; return { jobs: Array.isArray(d.jobs) ? d.jobs : RESP_DEF.map((n, i) => ({ id: 'j' + i, n, who: '' })) }; }
-function respSave(d){ hubPut('responsabilites', 'responsabilites', 'Responsabilités', d); }
+function respNorm(j){ if (!Array.isArray(j.p)) j.p = j.who ? [j.who] : []; if (j.team === undefined) j.team = ''; return j; }
+function respLoad(){ const h = HUB['responsabilites'], d = (h && h.data) || {}; return { jobs: (Array.isArray(d.jobs) ? d.jobs : RESP_DEF.map((n, i) => ({ id: 'j' + i, n, p: [], team: '' }))).map(respNorm) }; }
+function respSave(d){ d.jobs.forEach(j => { j.who = j.p[0] || ''; }); hubPut('responsabilites', 'responsabilites', 'Responsabilités', d); }
+function respTeams(){ try{ const t = atTeams(atLoad()).set; return t ? t.data.teams : []; }catch(e){ return []; } }
 let respDel = -1;
 function respRender(){
-  const box = document.getElementById('orgResp'); if (!box) return; const d = respLoad();
-  box.innerHTML = `<div class="at-bar"><button class="nl-chip" data-rp="turn">🔄 Faire tourner (élève suivant)</button><button class="nl-chip" data-rp="rand">🎲 Tirer au sort</button><button class="nl-chip" data-rp="clear">Vider</button><button class="nl-chip" data-rp="big">⛶ Afficher en grand</button></div>
-    <div class="resp-list">${d.jobs.map((j, i) => `<div class="resp-row"><input class="resp-n" data-rp-n="${i}" value="${escHtml(j.n)}"><select data-rp-w="${i}"><option value="">—</option>${STUDENTS.map(n => `<option${n === j.who ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}</select><button class="nl-ib" data-rp="del" data-i="${i}">${respDel === i ? 'Confirmer ?' : '🗑'}</button></div>`).join('')}</div>
+  const box = document.getElementById('orgResp'); if (!box) return; const d = respLoad(), teams = respTeams();
+  box.innerHTML = `<div class="at-bar"><button class="nl-chip" data-rp="turn">🔄 Faire tourner</button><button class="nl-chip" data-rp="rand">🎲 Tirer au sort</button><button class="nl-chip" data-rp="clear">Vider</button><button class="nl-chip" data-rp="big">⛶ Afficher en grand</button></div>
+    <div class="resp-list">${d.jobs.map((j, i) => `<div class="resp-card"><div class="resp-row"><input class="resp-n" data-rp-n="${i}" value="${escHtml(j.n)}"><button class="nl-ib" data-rp="del" data-i="${i}">${respDel === i ? 'Confirmer ?' : '🗑'}</button></div>
+      <div class="resp-who">${j.team ? `<span class="resp-chip team" data-rp="rmteam" data-i="${i}">👥 ${escHtml(j.team)} ✕</span>` : ''}${j.p.map(n => `<span class="resp-chip" data-rp="rmst" data-i="${i}" data-n="${escHtml(n)}">${escHtml(n)} ✕</span>`).join('')}${!j.team && !j.p.length ? '<small>personne</small>' : ''}</div>
+      <div class="resp-add"><select data-rp-add="${i}"><option value="">＋ élève</option>${STUDENTS.filter(n => !j.p.includes(n)).map(n => `<option>${escHtml(n)}</option>`).join('')}</select>${teams.length ? `<select data-rp-team="${i}"><option value="">＋ équipe</option>${teams.map(t => `<option>${escHtml(t.n)}</option>`).join('')}</select>` : ''}</div></div>`).join('')}</div>
     <div class="nl-addbar"><input type="text" id="respNew" placeholder="Nouvelle responsabilité"><button class="navbtn" id="respAdd">+</button></div>`;
 }
 function respBig(){
-  const d = respLoad(); let h = document.getElementById('atFull'); if (!h){ h = document.createElement('div'); h.id = 'atFull'; document.body.appendChild(h); h.addEventListener('click', e => { if (e.target.closest('[data-at="unfull"]')) atUnfull(); }); }
-  h.innerHTML = '<button class="at-x" data-at="unfull" title="Fermer">⤡</button><div class="resp-big">' + d.jobs.map(j => `<div class="resp-bc"><b>${escHtml(j.n)}</b><span>${escHtml(j.who ? j.who.split(' ')[0] : '—')}</span></div>`).join('') + '</div>';
+  const d = respLoad(), teams = respTeams(); let h = document.getElementById('atFull'); if (!h){ h = document.createElement('div'); h.id = 'atFull'; document.body.appendChild(h); h.addEventListener('click', e => { if (e.target.closest('[data-at="unfull"]')) atUnfull(); }); }
+  h.innerHTML = '<button class="at-x" data-at="unfull" title="Fermer">⤡</button><div class="resp-big">' + d.jobs.map(j => { const t = teams.find(x => x.n === j.team), names = j.p.map(n => n.split(' ')[0]);
+    return `<div class="resp-bc"><b>${escHtml(j.n)}</b>${j.team ? `<span class="rb-team">👥 ${escHtml(j.team)}</span>${t && !names.length ? `<small>${escHtml((t.m || []).map(n => n.split(' ')[0]).join(' · '))}</small>` : ''}` : ''}${names.length ? `<span class="${names.length > 2 ? 'rb-many' : ''}">${escHtml(names.join(' · '))}</span>` : (!j.team ? '<span>—</span>' : '')}</div>`; }).join('') + '</div>';
   h.style.display = 'flex'; try{ (h.requestFullscreen || h.webkitRequestFullscreen || (() => {})).call(h); }catch(e){}
 }
 document.addEventListener('click', e => {
-  if (e.target.id === 'respAdd'){ const i = document.getElementById('respNew'), n = i.value.trim(); if (!n) return; const d = respLoad(); d.jobs.push({ id: 'j' + Date.now().toString(36), n, who: '' }); respSave(d); respRender(); return; }
+  if (e.target.id === 'respAdd'){ const i = document.getElementById('respNew'), n = i.value.trim(); if (!n) return; const d = respLoad(); d.jobs.push({ id: 'j' + Date.now().toString(36), n, p: [], team: '' }); respSave(d); respRender(); return; }
   const b = e.target.closest('#orgResp [data-rp]'); if (!b) return;
-  const d = respLoad(), a = b.dataset.rp;
-  if (a === 'turn'){ const L = STUDENTS; d.jobs.forEach((j, i) => { const k = L.indexOf(j.who); j.who = L.length ? L[k < 0 ? i % L.length : (k + 1) % L.length] : ''; }); respSave(d); respRender(); }
-  else if (a === 'rand'){ const pool = STUDENTS.slice().sort(() => Math.random() - 0.5); d.jobs.forEach((j, i) => { j.who = pool[i % Math.max(1, pool.length)] || ''; }); respSave(d); respRender(); }
-  else if (a === 'clear'){ d.jobs.forEach(j => { j.who = ''; }); respSave(d); respRender(); }
+  const d = respLoad(), a = b.dataset.rp, L = STUDENTS, T = respTeams();
+  if (a === 'turn'){ d.jobs.forEach((j, i) => { if (j.team && T.length){ const k = T.findIndex(t => t.n === j.team); j.team = T[(k + 1) % T.length].n; }
+      j.p = j.p.length ? j.p.map(n => L[(L.indexOf(n) + 1) % L.length]) : (j.team ? [] : [L[i % L.length]]); j.p = j.p.filter((n, k, arr) => n && arr.indexOf(n) === k); }); respSave(d); respRender(); }
+  else if (a === 'rand'){ const pool = L.slice().sort(() => Math.random() - 0.5); let c = 0; d.jobs.forEach(j => { const nb = Math.max(1, j.p.length); if (j.team && T.length) j.team = T[Math.floor(Math.random() * T.length)].n; j.p = j.team && !j.p.length ? [] : Array.from({ length: nb }, () => pool[c++ % Math.max(1, pool.length)]).filter(Boolean); }); respSave(d); respRender(); }
+  else if (a === 'clear'){ d.jobs.forEach(j => { j.p = []; j.team = ''; }); respSave(d); respRender(); }
   else if (a === 'big') respBig();
+  else if (a === 'rmst'){ const j = d.jobs[+b.dataset.i]; j.p = j.p.filter(n => n !== b.dataset.n); respSave(d); respRender(); }
+  else if (a === 'rmteam'){ d.jobs[+b.dataset.i].team = ''; respSave(d); respRender(); }
   else if (a === 'del'){ const i = +b.dataset.i; if (respDel === i){ d.jobs.splice(i, 1); respDel = -1; respSave(d); } else respDel = i; respRender(); }
 });
 document.addEventListener('change', e => { const t = e.target; if (!t.closest || !t.closest('#orgResp')) return; const d = respLoad();
-  if (t.dataset.rpW !== undefined){ d.jobs[+t.dataset.rpW].who = t.value; respSave(d); } else if (t.dataset.rpN !== undefined){ d.jobs[+t.dataset.rpN].n = t.value; respSave(d); } });
+  if (t.dataset.rpAdd !== undefined){ if (t.value){ const j = d.jobs[+t.dataset.rpAdd]; if (!j.p.includes(t.value)) j.p.push(t.value); respSave(d); respRender(); } }
+  else if (t.dataset.rpTeam !== undefined){ if (t.value){ d.jobs[+t.dataset.rpTeam].team = t.value; respSave(d); respRender(); } }
+  else if (t.dataset.rpN !== undefined){ d.jobs[+t.dataset.rpN].n = t.value; respSave(d); } });
 
 // ---------- En classe : barre de sous-vues + onglets regroupés ----------
 function ecSync(){
@@ -10393,7 +10406,7 @@ function agSwitch(sub){
   document.getElementById('agView').style.display = sub === 'cal' ? '' : 'none';
   document.getElementById('agEdt').style.display = sub === 'edt' ? '' : 'none';
   document.getElementById('agDevoirs').style.display = sub === 'devoirs' ? '' : 'none';
-  if (sub === 'devoirs'){ pxPeek(); renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || getMondayOfWeek(fmtDate(new Date()))); }
+  if (sub === 'devoirs'){ pxPeek(); renderDevoirs(document.getElementById('hwWeekLabel').dataset.monday || hwStartMonday(fmtDate(new Date()))); }
   if (sub === 'cal'){ clEnsureInit(); clRender(); }
   if (sub === 'edt'){ syncAllEdtFromSheet(true).then(renderEdtAll); renderEdtAll(); }
   if (sub === 'journal') renderJournal(document.getElementById('journalDate').value);
@@ -11421,8 +11434,8 @@ function planOnOpen(){
   const defaultDate = (todayStr >= allDates[0] && todayStr <= allDates[allDates.length-1]) ? todayStr : allDates[0];
 
   renderJournal(defaultDate);
-  document.getElementById('hwWeekLabel').dataset.monday = getMondayOfWeek(defaultDate);
-  renderDevoirs(getMondayOfWeek(defaultDate));
+  document.getElementById('hwWeekLabel').dataset.monday = hwStartMonday(defaultDate);
+  renderDevoirs(hwStartMonday(defaultDate));
   refreshProgressionData().then(ok => { if (ok) rerenderAfterProgressionRefresh(); });
 
   document.getElementById('journalDate').addEventListener('change', e => renderJournal(e.target.value));
