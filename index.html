@@ -492,6 +492,8 @@
   .lm-list{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; } .lm-st{ border:1px solid var(--line); background:#fff; border-radius:12px; padding:9px 13px; font:inherit; cursor:pointer; } .lm-st.on{ background:#2F62E8; color:#fff; border-color:#2F62E8; font-weight:700; }
   .lm-sel{ display:flex; flex-wrap:wrap; gap:8px; } .lm-pill.big{ background:#E8EEFF; border:2px solid #2F62E8; border-radius:16px; padding:8px 16px; font-size:1.6rem; font-weight:800; }
   .lm-fs{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh; text-align:center; } .lm-ft{ font-size:clamp(2rem,6vw,5rem); font-weight:800; color:#2F62E8; } .lm-fn{ display:flex; flex-wrap:wrap; gap:2vw; justify-content:center; } .lm-fn span{ font-size:clamp(3.5rem,11vw,10rem); font-weight:800; line-height:1.1; background:#E8EEFF; border-radius:24px; padding:.05em .3em; }
+  .atf-nav{ position:fixed; left:0; right:0; bottom:14px; display:flex; justify-content:center; align-items:center; gap:14px; z-index:3; pointer-events:none; } .atf-nav > *{ pointer-events:auto; } .atf-nav button{ border:0; border-radius:40px; background:rgba(46,42,36,.88); color:#fff; font:inherit; font-size:clamp(1.1rem,2.4vw,2rem); padding:12px 26px; cursor:pointer; } .atf-nav span{ background:rgba(255,255,255,.92); border-radius:30px; padding:8px 16px; font-size:clamp(.9rem,1.8vw,1.4rem); }
+  #atFull .atf-grid{ padding-bottom:80px; }
   #atFull{ position:fixed; inset:0; z-index:9800; background:#fff; display:none; padding:10px; box-sizing:border-box; } .at-x{ position:absolute; top:8px; right:8px; z-index:2; width:52px; height:52px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font-size:1.7rem; cursor:pointer; }
   .atf-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:100%; } @media (max-width:800px){ .atf-grid{ grid-template-columns:1fr; } }
   .atf-card{ border-radius:24px; border:6px solid; padding:18px 22px; display:flex; flex-direction:column; gap:10px; overflow:auto; } .atf-card.at-mission{ border-color:#E0A060; background:#FFF4E5; } .atf-card.at-maitresse{ border-color:#7DA8D8; background:#EAF3FF; } .atf-card.at-autonomie{ border-color:#8CC59A; background:#EBF8EE; }
@@ -1662,7 +1664,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2027-01-02 20h30 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2027-01-02 20h50 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -10547,9 +10549,14 @@ function atFull(){
   let h = document.getElementById('atFull'); if (!h){ h = document.createElement('div'); h.id = 'atFull'; document.body.appendChild(h); h.addEventListener('click', e => { if (e.target.closest('[data-at="unfull"]')) atUnfull(); }); }
   h.innerHTML = '<button class="at-x" data-at="unfull" title="Quitter le plein écran">⤡</button><div class="atf-grid">' + AT_POSTS.map((P, pi) => {
     const g = [0, 1, 2].find(x => AT_SEQ[(x + atRot) % 3] === pi), cfg = d.posts[P.k] || { c: '', l: '' }, items = String(cfg.l || '').split('\n').map(x => x.trim()).filter(Boolean);
-    return `<div class="atf-card at-${P.k}"><div class="atf-h"><span>${P.ico}</span><b>${escHtml(P.t)}</b></div><div class="atf-g">${escHtml(gName(g))}</div><div class="atf-m">${gMem(g).map(n => escHtml(n)).join(' · ')}</div><div class="atf-c">${cfg.c ? escHtml(cfg.c).replace(/\n/g, '<br>') : ''}${items.length ? '<ul>' + items.map(x => `<li>${escHtml(x)}</li>`).join('') + '</ul>' : ''}</div></div>`; }).join('') + '</div>';
-  h.style.display = 'flex'; try{ (h.requestFullscreen || h.webkitRequestFullscreen || (() => {})).call(h); }catch(e){}
+    return `<div class="atf-card at-${P.k}"><div class="atf-h"><span>${P.ico}</span><b>${escHtml(P.t)}</b></div><div class="atf-g">${escHtml(gName(g))}</div><div class="atf-m">${gMem(g).map(n => escHtml(n)).join(' · ')}</div><div class="atf-c">${cfg.c ? escHtml(cfg.c).replace(/\n/g, '<br>') : ''}${items.length ? '<ul>' + items.map(x => `<li>${escHtml(x)}</li>`).join('') + '</ul>' : ''}</div></div>`; }).join('') + `</div><div class="atf-nav"><button data-at="fprev">◀</button><span>Rotation ${atRot + 1} / 3</span><button data-at="fnext">Rotation suivante ▶</button></div>`;
+  h.style.display = 'flex'; if (!document.fullscreenElement) try{ (h.requestFullscreen || h.webkitRequestFullscreen || (() => {})).call(h); }catch(e){}
 }
+function atStep(n){ atRot = (atRot + n + 3) % 3; atFull(); try{ renderAteliers(); }catch(e){} }
+document.addEventListener('click', e => { const b = e.target.closest('#atFull [data-at="fnext"], #atFull [data-at="fprev"]'); if (b) atStep(b.dataset.at === 'fnext' ? 1 : -1); });
+document.addEventListener('keydown', e => { const h = document.getElementById('atFull'); if (!h || h.style.display === 'none' || !h.querySelector('.atf-nav')) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); atStep(1); } else if (e.key === 'ArrowLeft'){ atStep(-1); } else if (e.key === 'Escape') atUnfull(); });
+(() => { let x0 = null; document.addEventListener('touchstart', e => { x0 = e.target.closest('#atFull .atf-grid') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) atStep(dx < 0 ? 1 : -1); }, { passive: true }); })();
 function atUnfull(){ const h = document.getElementById('atFull'); if (h) h.style.display = 'none'; try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
 document.addEventListener('fullscreenchange', () => { const h = document.getElementById('atFull'); if (h && !document.fullscreenElement) h.style.display = 'none'; });
 function orgRefresh(){ if (orgSub === 'ateliers') renderAteliers(); else if (orgSub === 'team'){ const b = document.getElementById('orgTeam'); if (b) b.innerHTML = clHtmlTeams(); } }
