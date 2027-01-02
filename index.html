@@ -509,6 +509,8 @@
   .resp-big{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; width:100%; align-content:center; } .resp-bc{ background:#FFF3DE; border:5px solid #E0A060; border-radius:24px; padding:18px; text-align:center; } .resp-bc b{ display:block; font-size:clamp(1.6rem,3.6vw,3rem); } .resp-bc span{ display:block; font-size:clamp(2.4rem,7vw,6rem); font-weight:800; }
   #modSeg{ flex-wrap:wrap; } #modSeg button{ min-width:0; flex:1 1 30%; padding-left:4px; padding-right:4px; font-size:.78rem; } #hubBar{ flex-wrap:wrap; } #hubBar button{ flex:1 1 30%; font-size:.78rem; }
   #hubBar{ position:sticky; top:0; z-index:4; }
+  .lk-hint{ border:0; background:none; color:#8a6d1d; font:inherit; font-size:.85rem; cursor:pointer; padding:6px 0; text-align:left; }
+  .lk-subs{ display:flex; flex-wrap:wrap; gap:2px 12px; margin:-2px 0 6px 26px; } .lk-sub{ font-size:.82rem; opacity:.9; }
   .panel.ro{ position:relative; } .lk-banner{ display:flex; align-items:center; gap:10px; background:#FFF3DE; border:1px solid #E4DCC9; border-radius:12px; padding:8px 12px; margin:0 0 10px; font-size:.85rem; position:sticky; top:0; z-index:5; } .lk-banner button{ margin-left:auto; border:1px solid #E4DCC9; background:#fff; border-radius:10px; padding:6px 12px; font:inherit; cursor:pointer; }
   .panel.ro iframe{ pointer-events:none; } .panel.ro textarea, .panel.ro input:not([type=checkbox]){ caret-color:transparent; }
   #lkBtn{ position:absolute; top:8px; right:8px; border:0; background:rgba(255,255,255,.8); border-radius:12px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
@@ -1660,7 +1662,7 @@
 <header>
   <h1>Cahier de classe — CP</h1>
   <p>Agenda · Prépa · Évaluations · Suivi · Entraînement</p>
-  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2027-01-02 18h10 UTC</p>
+  <p id="buildVersion" style="font-size:0.68rem; color:var(--ink-soft); margin-top:4px; font-family:Comfortaa,-apple-system,sans-serif;">Version app : 2027-01-02 19h50 UTC</p>
 </header>
 
 <div id="pxFsHost" class="hide"></div>
@@ -10620,6 +10622,22 @@ function pyramidOpen(){
 // ---------- Verrouillage de pages par mot de passe ----------
 const LK_HASH = 'cahier_lock_hash', LK_TABS = 'cahier_lock_tabs', LK_OPEN = 'cahier_lock_open';
 const LK_ALL = [['classe', 'Rentrée'], ['devoirs', 'Coop°'], ['apc', 'Modalités'], ['suivi', 'Suivi'], ['evaluations', 'Évaluations'], ['comportement', 'En classe'], ['appel', 'Appel'], ['listes', 'Notes'], ['journal', 'Journal']];
+const LK_SUBS = {
+  classe: [['eleves', 'Élèves'], ['anniv', 'Anniv.'], ['liste', 'Infos'], ['prog', 'Progression']],
+  devoirs: [['resp', 'Responsabilité'], ['ateliers', 'Ateliers'], ['team', 'Équipes'], ['plan', 'Plan de classe']],
+  journal: [['journal', 'Cahier-journal'], ['devoirs', 'Devoirs'], ['cal', 'Calendrier'], ['edt', 'EDT']],
+  apc: [['lm', 'Leçon/Modelage'], ['entr', 'Entraînement'], ['auto', 'Autonomie'], ['valid', 'Validation'], ['mission', 'Mission']],
+  comportement: [['jour', 'Comportement'], ['modalite', 'Observation par modalités']],
+  listes: [['notes', 'Notes'], ['k-todo', 'To-do'], ['k-wishlist', 'Wishlist'], ['k-backlog', 'Backlog'], ['k-idee', 'Idées'], ['courses', 'Courses']]
+};
+function lkSubOf(id){
+  const q = (sel, a) => { const b = document.querySelector(sel); return b ? b.dataset[a] : ''; };
+  if (id === 'classe') return q('#clSeg button.on', 'cl'); if (id === 'devoirs') return q('#orgSeg button.on', 'og');
+  if (id === 'journal') return q('#agSeg button.on', 'ag'); if (id === 'apc') return q('#modSeg button.on', 'mod');
+  if (id === 'listes') return q('#listes .nl-subtab-btn.active', 'lsub');
+  if (id === 'comportement') return q('.comport-subtab-btn.active', 'sub') === 'modalite' ? 'modalite' : 'jour';
+  return '';
+}
 const lkGet = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
 const lkTabs = () => { try{ return JSON.parse(lkGet(LK_TABS, '["classe","devoirs"]')); }catch(e){ return ['classe', 'devoirs']; } };
 const lkOpen = () => { try{ return JSON.parse(sessionStorage.getItem(LK_OPEN) || '[]'); }catch(e){ return []; } };
@@ -10632,17 +10650,19 @@ const lkClose = () => { const d = document.getElementById('lkHost'); if (d) d.st
 function lkAsk(tabLabel){
   return new Promise(res => {
     const hasPw = !!lkGet(LK_HASH, '');
-    const d = lkDialog(`<h3>🔒 ${escHtml(tabLabel)}</h3><p>${hasPw ? 'Page verrouillée. Saisis le mot de passe.' : 'Choisis un mot de passe pour verrouiller ces pages.'}</p><input type="password" id="lkPw" placeholder="Mot de passe" autocomplete="off"><div id="lkMsg" class="lk-msg"></div><div class="lk-row"><button id="lkOk">${hasPw ? 'Déverrouiller' : 'Enregistrer'}</button><button id="lkNo">Annuler</button></div>`);
+    const d = lkDialog(`<h3>🔒 ${escHtml(tabLabel)}</h3><p>${hasPw ? 'Page verrouillée. Saisis le mot de passe.' : 'Choisis un mot de passe pour verrouiller ces pages.'}</p><input type="password" id="lkPw" placeholder="Mot de passe" autocomplete="off"><div id="lkMsg" class="lk-msg"></div>${hasPw && lkGet('cahier_lock_hint', '') ? '<button type="button" id="lkHint" class="lk-hint">💡 Indice</button>' : ''}<div class="lk-row"><button id="lkOk">${hasPw ? 'Déverrouiller' : 'Enregistrer'}</button><button id="lkNo">Annuler</button></div>`);
     const inp = d.querySelector('#lkPw'); setTimeout(() => inp.focus(), 50);
+    const hb = d.querySelector('#lkHint'); if (hb) hb.onclick = () => { hb.textContent = '💡 ' + lkGet('cahier_lock_hint', ''); };
     const go = async () => { const v = inp.value; if (!v){ return; } if (!hasPw){ try{ localStorage.setItem(LK_HASH, await lkHash(v)); }catch(e){} lkClose(); return res(true); }
       if (await lkHash(v) === lkGet(LK_HASH, '')){ lkClose(); res(true); } else { d.querySelector('#lkMsg').textContent = 'Mot de passe incorrect.'; inp.value = ''; inp.focus(); } };
     d.querySelector('#lkOk').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('#lkNo').onclick = () => { lkClose(); res(false); };
   });
 }
 function lkSettings(){
+  lkPull();
   const tabs = lkTabs(), hasPw = !!lkGet(LK_HASH, '');
-  const d = lkDialog(`<h3>🔒 Verrouillage</h3><p>Coche les pages à protéger par mot de passe.</p>${LK_ALL.map(([k, t]) => `<label class="lk-chk"><input type="checkbox" data-lk="${k}"${tabs.includes(k) ? ' checked' : ''}> ${t}</label>`).join('')}
-    <label class="lk-chk" style="margin-top:8px">${hasPw ? 'Nouveau mot de passe (laisser vide pour le garder)' : 'Mot de passe'}</label><input type="password" id="lkNew" autocomplete="off"><div id="lkMsg" class="lk-msg"></div>
+  const d = lkDialog(`<h3>🔒 Verrouillage</h3><p>Coche les pages entières, ou seulement certains sous-onglets, à mettre en lecture seule (modification par mot de passe).</p>${LK_ALL.map(([k, t]) => `<label class="lk-chk"><input type="checkbox" data-lk="${k}"${tabs.includes(k) ? ' checked' : ''}> ${t}</label>` + (LK_SUBS[k] ? `<div class="lk-subs">${LK_SUBS[k].map(([sk, st]) => `<label class="lk-chk lk-sub"><input type="checkbox" data-lk="${k}:${sk}"${tabs.includes(k + ':' + sk) ? ' checked' : ''}> ${st}</label>`).join('')}</div>` : '')).join('')}
+    <label class="lk-chk" style="margin-top:8px">${hasPw ? 'Nouveau mot de passe (laisser vide pour le garder)' : 'Mot de passe'}</label><input type="password" id="lkNew" autocomplete="off"><label class="lk-chk" style="margin-top:8px">💡 Indice du mot de passe (affiché si tu l'oublies)</label><input type="text" id="lkHintIn" autocomplete="off" value="${escHtml(lkGet('cahier_lock_hint', ''))}"><div id="lkMsg" class="lk-msg"></div>
     <div class="lk-row"><button id="lkSave">Enregistrer</button><button id="lkNow">Verrouiller maintenant</button><button id="lkNo">Fermer</button></div>`);
   d.querySelector('#lkNo').onclick = lkClose;
   d.querySelector('#lkNow').onclick = () => { try{ sessionStorage.removeItem(LK_OPEN); }catch(e){} lkClose(); const a = document.querySelector('.tab-btn[data-tab="journal"]'); if (a) a.click(); };
@@ -10650,7 +10670,7 @@ function lkSettings(){
     const nw = d.querySelector('#lkNew').value, sel = Array.from(d.querySelectorAll('[data-lk]')).filter(x => x.checked).map(x => x.dataset.lk);
     if (!hasPw && !nw && sel.length){ d.querySelector('#lkMsg').textContent = 'Choisis un mot de passe.'; return; }
     if (hasPw && !lkOpenAll()){ if (!(await lkAsk('Réglages'))) return; }
-    try{ localStorage.setItem(LK_TABS, JSON.stringify(sel)); if (nw) localStorage.setItem(LK_HASH, await lkHash(nw)); }catch(e){}
+    try{ localStorage.setItem(LK_TABS, JSON.stringify(sel)); if (nw) localStorage.setItem(LK_HASH, await lkHash(nw)); localStorage.setItem('cahier_lock_hint', d.querySelector('#lkHintIn').value.trim()); localStorage.setItem('cahier_lock_ts', String(Date.now())); }catch(e){} lkPush();
     showToast('Verrouillage enregistré'); lkClose();
   };
 }
@@ -10658,15 +10678,27 @@ const lkOpenAll = () => lkOpen().includes('*');
 const LK_INTER = 'button, input, select, textarea, label, summary, [data-act], [data-cl-a], [data-en], [data-ms], [data-mp-a], [data-tt], [data-at], [data-md], [data-og], [data-cl], [data-ag], [data-lsub], [data-sub], [data-dsub], .navbtn, .nl-chip';
 const LK_VIEW = 'summary, .cl-seg button, .comport-subtabs button, .en-seg button, #autoSubtabs button, #orgSeg button, #agSeg button, [data-lsub], [data-sub], [data-cl-go], [data-en="sec"], [data-ms="sec"], [data-at-rot], [data-at="next"], [data-act="fold"], [data-mp-a="tog"], .navbtn[id^="prev"], .navbtn[id^="next"], [data-tt="prev"], [data-tt="next"], .lk-unlock, #lkBtn, .tab-btn';
 function lkRoPanel(){ return document.querySelector('.panel.active.ro'); }
-function lkMarkRO(t){
-  const pn = document.getElementById(t); if (!pn) return; pn.classList.add('ro');
-  if (!pn.querySelector(':scope > .lk-banner')){ const d = document.createElement('div'); d.className = 'lk-banner'; d.innerHTML = '<span>🔒 Lecture seule</span><button class="lk-unlock">🔓 Modifier</button>'; pn.insertBefore(d, pn.firstChild); d.querySelector('button').onclick = () => lkAsk((LK_ALL.find(x => x[0] === t) || [0, t])[1]).then(ok => { if (!ok) return; try{ sessionStorage.setItem(LK_OPEN, JSON.stringify(lkOpen().concat(t))); }catch(x){} pn.classList.remove('ro'); d.remove(); }); }
+// synchronisation du verrou entre appareils (tablette, téléphone, ordinateur) via la feuille Google
+function lkPush(){ try{ hubPut('verrou', 'verrou', 'Verrouillage', { hash: lkGet(LK_HASH, ''), hint: lkGet('cahier_lock_hint', ''), tabs: lkTabs(), ts: +lkGet('cahier_lock_ts', '0') }); }catch(e){} }
+function lkPull(){
+  try{ const h = HUB['verrou'], d = h && h.data; if (!d || !d.hash) return; const lts = +lkGet('cahier_lock_ts', '0');
+    if ((d.ts || 0) > lts || (!lkGet(LK_HASH, '') && d.hash)){ localStorage.setItem(LK_HASH, d.hash); localStorage.setItem(LK_TABS, JSON.stringify(d.tabs || [])); localStorage.setItem('cahier_lock_ts', String(d.ts || 0)); localStorage.setItem('cahier_lock_hint', d.hint || ''); } }catch(e){}
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('.tab-btn'); if (!b) return; const t = b.dataset.tab;
-  if (!lkGet(LK_HASH, '') || !lkTabs().includes(t) || lkOpen().includes(t) || lkOpenAll()) return;
-  setTimeout(() => lkMarkRO(t), 0);   // la page s'ouvre, mais en lecture seule
-}, true);
+function lkLockedKey(){
+  lkPull();
+  const pn = document.querySelector('.panel.active'); if (!pn || !lkGet(LK_HASH, '') || lkOpenAll()) return null;
+  const sub = lkSubOf(pn.id), keys = [pn.id].concat(sub ? [pn.id + ':' + sub] : []), tabs = lkTabs(), op = lkOpen();
+  return keys.find(k => tabs.includes(k) && !op.includes(k)) || null;
+}
+function lkEval(){
+  document.querySelectorAll('.panel.ro').forEach(x => { x.classList.remove('ro'); const bn = x.querySelector(':scope > .lk-banner'); if (bn) bn.remove(); });
+  const k = lkLockedKey(); if (!k) return; const pn = document.querySelector('.panel.active'); pn.classList.add('ro');
+  const [t, sb] = k.split(':'), lab = ((LK_ALL.find(x => x[0] === t) || [0, t])[1]) + (sb ? ' › ' + ((LK_SUBS[t] || []).find(x => x[0] === sb) || [0, sb])[1] : '');
+  const d = document.createElement('div'); d.className = 'lk-banner'; d.innerHTML = '<span>🔒 Lecture seule</span><button class="lk-unlock">🔓 Modifier</button>'; pn.insertBefore(d, pn.firstChild);
+  d.querySelector('button').onclick = () => lkAsk(lab).then(ok => { if (!ok) return; try{ sessionStorage.setItem(LK_OPEN, JSON.stringify(lkOpen().concat([t, t + ':' + lkSubOf(t)]))); }catch(x){} lkEval(); });
+}
+document.addEventListener('click', () => setTimeout(lkEval, 60));
+setTimeout(lkEval, 400);
 ['click', 'mousedown', 'touchstart', 'keydown', 'focusin', 'change', 'input', 'dragstart'].forEach(ev => document.addEventListener(ev, e => {
   const pn = lkRoPanel(); if (!pn || !e.target.closest || !pn.contains(e.target)) return;
   if (ev === 'focusin'){ if (e.target.matches('input, textarea, select') && !e.target.closest('.lk-banner')) e.target.blur(); return; }
